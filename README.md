@@ -1,194 +1,98 @@
 # Parallax publication template
 
-The template for research articles published by [Parallax](https://www.parallx.ai). It is a fork of the [Distill template](https://github.com/distillpub/template), so articles are written the same way, with one script, JSON front matter and the `<d-*>` elements, but they look like www.parallx.ai: the site's header and footer, Inter for text, the site's display serif for headings, and the cream, ink and gold palette. Articles use the light theme only.
+The template for research articles on [parallx.ai](https://www.parallx.ai). It is a fork of the [Distill template](https://github.com/distillpub/template) that looks like the website: its header and footer, Inter and the site's display serif, and the cream, ink and gold palette.
 
-Open `examples/index.html` (see [Local development](#local-development)) for a tour of every element. `examples/kitchen-sink.html` is the upstream Distill demo, kept as a regression page.
+An article is written once, in LaTeX on Overleaf, and becomes both a PDF (for arXiv) and a web page at `parallx.ai/research/<slug>/` whose figures can be interactive. Text only ever moves one way: from Overleaf to the web.
 
-## Writing an article
+## Creating a new article
 
-```html
-<!doctype html>
-<html lang="en-GB">
-<head>
-  <meta charset="utf-8">
-  <script src="https://<where dist/ is served>/template.v2.js"></script>
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-</head>
-<body>
-  <distill-header></distill-header>
-  <d-front-matter>
-    <script type="text/json">{
-      "title": "Article title",
-      "description": "One-sentence summary.",
-      "published": "November 20, 2026",
-      "authors": [{"author": "Name Surname", "affiliations": [{"name": "Parallax", "url": "https://www.parallx.ai/"}]}]
-    }</script>
-  </d-front-matter>
-  <d-title>
-    <h1>Article title</h1>
-    <p>Standfirst.</p>
-  </d-title>
-  <d-byline></d-byline>
-  <d-article>
-    <d-toc></d-toc>
-    …
-  </d-article>
-  <d-appendix>
-    <d-bibliography src="bibliography.bib"></d-bibliography>
-  </d-appendix>
-  <distill-footer></distill-footer>
-</body>
-</html>
-```
+1. **Start the LaTeX project.** Run `npm run starter` and upload `dist/parallax-overleaf-starter.zip` in Overleaf with *New Project → Upload Project*. Its `main.tex` is the authors' guide: it describes every feature by using it, so read its PDF, then replace its text with yours. Share the project with your co-authors. It compiles with pdfLaTeX, so arXiv accepts it as it is.
+2. **Make the article's web folder** in the website repository, `research/<slug>/`, starting from `latex/starter-web/`:
 
-Everything else (`d-cite`, `d-footnote`, `d-math`, `d-code`, `d-figure`, the `l-body`/`l-page`/`l-gutter` layout classes, asides) works as described in the [Distill guide](https://distill.pub/guide/).
+   ```
+   research/<slug>/
+     article.json   {"main": "main.tex", "published": "2026-11-23", "url": "https://www.parallx.ai/research/<slug>/"}
+     source/        the Overleaf project, as downloaded (never edited by hand)
+     figures/       optional web versions of figures
+     data/          files those figures load
+     head.html      optional styles and scripts for the page's <head>
+   ```
 
-Parallax additions:
+   Fill `source/` from Overleaf (*Menu → Download → Source*, unzipped) or with Overleaf's Git integration.
+3. **Add web versions of figures** where the web can do better than the PDF. For `\includegraphics{figures/probe}`, a `figures/probe.html` fragment (drawn with [`figures.v1.js`](#interactive-figures)) or a `figures/probe.png` in the web folder replaces the PDF's image on the page. Figures without one use the project's image.
+4. **Build and preview.** From a checkout of this repository, with [Pandoc](https://pandoc.org) 3.9 and Poppler (`pdftocairo`) installed:
 
-- **Front matter.** Besides title, description, published date and authors, the JSON accepts `url` (canonical address, used in the citation and link previews), `journal` (`{"title": "…"}`, to cite under a name other than "Parallax"), `githubPath` (`"org/repo"`, adds "Updates and Corrections") and `license` (`{"name": "CC-BY 4.0", "url": "…"}`, adds a "Reuse" note). The closing section ends with a citation block and BibTeX once the article has a published date.
-- **Byline.** Authors run together in one block, with affiliations, the date and the DOI (when the front matter has a `doi`) to the side. Mark authors with `"core": true` (*, "Core contributor") and `"corresponding": true` plus an optional `"email"` (†, "Correspondence to …"). If authors have different affiliations, these are numbered and each name carries its numbers. Dates are written the British way (20 November 2026).
-- **Section numbers.** The `h2`, `h3` and `h4` headings of `d-article` are numbered (1, 1.1, 1.1.1), and each number links to its section. Headings without an `id` get one from their text (`"Code and tables"` → `#code-and-tables`). A heading with the `no-toc` attribute stays unnumbered and out of the contents.
-- **Appendices.** Put an `appendix` attribute on the first appendix heading, `<h2 appendix>Appendix</h2>`; from there sections are lettered instead of numbered. One appendix with subsections reads A, A.1, A.2; several `h2`s read A, B, C. Acknowledgements, footnotes, references, updates and corrections and the citation stay in `d-appendix`, the closing section of the page.
-- **Contents.** Add `<d-toc></d-toc>` where the contents should start, usually as the first child of `d-article`. They list the numbered `h2` and `h3` sections in the style of the reading menu on parallx.ai. On screens 1280px and wider they sit in the left margin beside the opening of the article; once they have scrolled away, they fold into a floating button at the bottom right that opens them as a panel. Narrower screens only get the button, and so does an article whose opening has a wide figure next to where the contents would sit.
-- **Figure numbers and cross-references.** Every `figure` in `d-article` with a `figcaption` is numbered, and its caption starts with "Figure N:". Give a figure an `id` and refer to it with an empty link, `Figure <a class="fig-ref" href="#fig-probe"></a>`: the template fills in the number. A `fig-ref` to a section reads "§2.1". References that match nothing read "??" and log a warning.
-- **Section cards.** An optional row of cards under the title, each linking to a section with a picture, as at the top of `examples/index.html`:
+   ```bash
+   npm run article -- build path/to/research/<slug> --out dist/<slug> --template-base ../
+   npm run dev   # then open http://localhost:8088/<slug>/
+   ```
 
-  ```html
-  <d-section-cards>
-    <a href="#figures"><img src="cards/figures.svg" alt=""></a>
-    <a href="#code-and-tables"><img src="cards/code.svg" alt=""> Code</a>
-  </d-section-cards>
-  ```
+   The build checks every formula, citation, reference and figure, and names any LaTeX it cannot convert (TikZ, say). Errors fail the build, but the page is still written so that you can look at it.
+5. **Publish.** Submit the Overleaf project to arXiv for the PDF. Publish the built folder at `parallx.ai/research/<slug>/`, with this template's `dist/` served at `/template/` (the default `--template-base`).
 
-  Place it after `d-title`. Each card shows the section's number and, unless the link has its own text, the section's title. Pictures are fitted into a 3:2 frame; up to six cards share a row on wide screens.
+To change the article later, edit it in Overleaf, replace `source/` with a fresh download and build again. Web-only content (figure versions, data, `head.html`) is edited in the web folder.
+
+### What the class adds to ordinary LaTeX
+
+- `\standfirst{…}` under the title. Under the abstract: `\website{url}`, `\github`, `\huggingface`, `\arxiv` and `\resource`, each taking an optional `[text]` and drawn with a gold icon.
+- `\affiliation{key}{Name}[url]` and `\author[affiliation=key, core, corresponding=email]{Name}` for the byline.
+- `\plxlayout{outset|page|screen}` in a figure sets its width on the web (`figure*` is `page`).
+- The `callout` environment, `\model{…}` and `\dataset{…}` chips, and `\webonly{…}` / `\pdfonly{…}` for text in one version only.
+- `\plxspan{id}{text}` marks text that an interactive figure can update.
+
+Everything else is standard: `\cite`/`\citep`/`\citet` with a `.bib`, `\cref`/`\eqref`, `equation`/`align`, `figure`/`subfigure`, `table`/`tabular`, `lstlisting`, `\footnote`, `\appendix` and `\section*{Acknowledgements}`. Figures, tables, sections, appendices and equations get the same numbers in both versions.
+
+## Writing an article in HTML
+
+Articles can also be written straight in HTML, the Distill way, with one script, JSON front matter and the `<d-*>` elements of the [Distill guide](https://distill.pub/guide/). Start from `examples/index.html`, which uses every element (open it with `npm run dev`). `examples/kitchen-sink.html` is the upstream demo. The Parallax additions:
+
+- **Front matter**: also accepts `url`, `doi`, `journal`, `githubPath` (adds "Updates and corrections") and `license`. Authors can be marked `"core": true` (*) and `"corresponding": true` with an `"email"` (†).
+- **Structure**: `h2`–`h4` are numbered and linked. `<h2 appendix>` starts lettered appendices, and `no-toc` leaves a heading unnumbered. `<d-toc></d-toc>` adds the contents, and `<d-section-cards>` adds picture cards linking to sections.
+- **References**: an empty `<a class="fig-ref" href="#fig-id"></a>` becomes the figure's or table's number, or "§2.1" for a section.
 
 ## Interactive figures
 
-`figures.v1.js` is an optional toolkit for figures drawn in the browser. Load it after the template, from the same folder:
+`figures.v1.js` is an optional toolkit, loaded after the template from the same folder. It defines `plx` (and `d3`), and draws in [plxviz](https://github.com/parallx-ai/plxviz)'s colours:
 
 ```html
-<script src="template.v2.js"></script>
-<script src="figures.v1.js"></script>
-```
-
-It defines `plx`, and `d3` if the page has none, and draws in plxviz's colours:
-
-```html
-<figure id="fig-layers" class="l-page">
-  <div id="layers"></div>
-  <figcaption>Accuracy of the probe by layer.</figcaption>
-</figure>
+<figure id="fig-layers"><div id="layers"></div><figcaption>Accuracy by layer.</figcaption></figure>
 <script>
   const chosen = plx.state({ layer: 16 });
-
   plx.figure("#layers", async (mount, context) => {
     const rows = await plx.load("data/probe.parquet");
     const c = plx.chart(mount, { height: 280 });
-    c.x.domain([0, 32]);
-    c.y.domain([0.4, 1]);
     plx.axes(c, { xLabel: "Layer", yLabel: "Accuracy", yFormat: ".0%" });
-    // ...draw with d3, then follow the state:
     context.watch(chosen, ({ layer }) => { /* move a marker */ });
   });
 </script>
 ```
 
-| Functions | What they do |
-| --- | --- |
-| `plx.figure(mount, draw)` | Draws when the figure comes into view (or is printed), and again when its width changes. `draw(mount, context)` may be async; `context.watch(state, fn)` follows a state for as long as that drawing lasts. Errors show in place of the figure. |
-| `plx.chart`, `plx.axes`, `plx.labelEnds`, `plx.errorBars`, `plx.colorbar` | An SVG with margins and scales; axes with light gridlines; line names at their ends instead of a legend; error bars, as plxviz's whiskers (ink, with caps) or as its round coloured lines; a stepped colour bar. |
-| `plx.color`, `plx.roles`, `plx.series`, `plx.ramp`, `plx.tint`, `plx.textOn` | plxviz's colours: by name or by role (`roles({control: "Base", intervention: "Steered"})`), the series order, the ordered ramp, pale tints, readable text on a fill. |
-| `plx.sequential`, `plx.diverging`, `plx.tone` | plxviz's heatmap scales. |
-| `plx.tooltip`, `plx.hover`, `plx.nearest` | One tooltip for the page, readouts on hover, and the point nearest the pointer. |
-| `plx.state`, `plx.slider`, `plx.toggle`, `plx.dragNumber` | State shared between figures, and controls bound to it: a slider, a row of buttons, and a number readers drag left or right, in a sentence for instance (it also takes the arrow keys, and is announced as a slider). |
-| `plx.load`, `plx.npy`, `plx.parquet` | Files read once per page and parsed by extension: JSON, CSV and TSV (typed), text, NumPy `.npy` (floats from 16 to 64 bits, integers, booleans) and Parquet (rows as objects; Snappy or uncompressed, the pandas and pyarrow defaults). |
-| `plx.tokens`, `plx.token`, `plx.topk` | Model text shaded token by token as plxviz draws it, with a colour bar and a tooltip per token (`update(values)` recolours it); ranked lists of tokens with a bar for each value, such as a model's likeliest next tokens, coloured like plxviz's bar charts (`update(items)` redraws them). |
-| `plx.fit`, `plx.captionKey`, `plx.lazy` | Scale a fixed-size figure to its column; colour words of a caption to serve as its legend; run something when an element comes into view. |
+It covers:
+- **Drawing**: `plx.figure` draws when the figure comes into view and redraws when its width changes.
+- **Charts**: charts, axes, error bars and colour bars.
+- **Colours**: plxviz's colours and heatmap scales.
+- **Reading**: tooltips and hover readouts.
+- **Controls**: shared state, with sliders, toggles and numbers that readers drag within a sentence.
+- **Data**: readers for JSON, CSV, NumPy and Parquet files.
+- **Model text**: text shaded token by token, and ranked top-k token lists.
 
-D3 selections also get a few shortcuts: `append("div.note")` with classes and an id, `at({...})` and `st({...})` for several attributes or styles at once, `translate([x, y])` and `appendMany(tag, data)`.
+The functions are described in `src/figures/`, and Figures 3 and 4 of `examples/index.html` use most of them. Changes that could break published figures go into a new `figures.v2.js`.
 
-The colours come from plxviz: `src/figures/palette.json` is a copy of plxviz's `docs/palette.json` (`viz colors --json`). When plxviz's palette changes, run `node bin/sync-palette.js path/to/plxviz` and rebuild; the tests check the colour formulas against reference values computed by plxviz. Every page made with the template also has these colours as CSS properties, `--plx-chart-gold`, `--plx-chart-control`, `--plx-chart-grid` and so on, with or without the toolkit.
-
-The file name carries the major version, so published articles keep working: changes that could break existing figures go into `figures.v2.js`. Figures 3 and 4 of `examples/index.html`, and the sentence between them, use most of the toolkit; `examples/data/make_data.py` writes their data.
-
-## Writing in LaTeX
-
-Articles can also be written in LaTeX, in Overleaf, and converted to this template, so that one source gives both a PDF (for arXiv, say) and the web article, whose figures can be interactive. The text only ever moves one way, from the LaTeX project to the web.
-
-- `latex/starter/` is the Overleaf starter project. `npm run starter` packs it as `dist/parallax-overleaf-starter.zip`, ready for Overleaf's *New Project → Upload Project*. Its `main.tex` describes how to write an article, using every feature it describes; `parallax.cls` is the class, adapted from the template Goodfire released with arXiv:2611.23112, with its running text set as in the NeurIPS style. It compiles with pdfLaTeX.
-- `latex/starter-web/` is the starter's web folder, the half of an article that lives with the website: `article.json` (the main file, publication date, URL), `figures/` (web versions of figures), `data/` (files the figures load) and an optional `head.html` (styles and scripts for the page's head).
-- `bin/plx-article.js` builds the page: `plx-article build <web folder> --out <folder> --template-base <URL of the template's folder>`. It needs [Pandoc](https://pandoc.org) 3.9 (or set `PANDOC` to its path), and Poppler's `pdftocairo` for PDF images without a web version.
-
-Authors write ordinary LaTeX, with a few commands from the class:
-
-| In the LaTeX project | On the web |
-|---|---|
-| `\title`, `\standfirst`, `\abstract` | Title block, standfirst and the abstract |
-| `\website{url}[text]`, `\github`, `\huggingface`, `\arxiv`, `\resource` | Links under the abstract, each with a gold icon (a link to the page itself is left out on the web) |
-| `\affiliation{key}{Name}[url]`, `\author[affiliation=key, core, corresponding=email]{Name}` | The byline |
-| `\section`, `\subsection`, `\subsubsection`, `\paragraph`, `\section*` | Numbered sections, run-in labels, unnumbered sections |
-| `\appendix`, then sections | Lettered appendices |
-| `\section*{Acknowledgements}`, `Author contributions`, `Updates and corrections` | The closing section |
-| `\cite`, `\citep`, `\citet` and the `.bib` file | Citations and references |
-| `\label` with `\ref`, `\cref`, `\Cref`, `\autoref`, `\eqref` | The same numbers, linked |
-| Inline maths, `equation`, `align`, `gather`, `multline`, `\[...\]`, your `\newcommand`s | KaTeX, numbered as in the PDF |
-| `\footnote`, `\marginpar` | Footnotes, and margin notes (footnotes in the PDF) |
-| `figure`, `figure*`, `subfigure` with `\includegraphics{figures/name}` | Figures (wide for `figure*`); `figures/name.html` or an image of that name in the web folder replaces the project's image |
-| `\plxlayout{outset\|page\|screen}` in a figure | Its width on the web |
-| `table` with `tabular` | Numbered tables, captioned below the table in both versions |
-| `lstlisting`, `verbatim` | Code blocks on a light gold panel, with a copy button on the web |
-| `callout` environment, `\model{...}`, `\dataset{...}` | A callout box, and names in chips |
-| `\plxspan{id}{text}` | Text a figure can update |
-| `\webonly{...}`, `\pdfonly{...}` | Text for one version only |
-
-The build checks every formula against the KaTeX the template loads, every citation key against the bibliography, every reference against the labels, and every figure against the files, and names any LaTeX it cannot convert, such as TikZ drawings. Errors fail the build, but the page is written anyway so that it can be previewed.
-
-## Design tokens
-
-All colours and fonts are CSS custom properties (`src/styles/parallax-tokens.css`), mirrored from the website's `global.css` and namespaced with `--plx-`. Articles can use them in their own CSS and SVG.
-
-| Token | Value | Use |
-| --- | --- | --- |
-| `--plx-cream` | `#f4f1ea` | page |
-| `--plx-paper` | `#eef1ed` | inline code, panels |
-| `--plx-ink` | `#111411` | headings, emphasis |
-| `--plx-ink-1` | `#303631` | body text |
-| `--plx-ink-2` | `#606a63` | captions, secondary text |
-| `--plx-rule` / `--plx-rule-soft` | `#cfd6d0` / `#e1e6e1` | hairlines |
-| `--plx-gold` | `#c89a2a` | rules, underlines, markers |
-| `--plx-gold-deep` | `#a37f1f` | hover, accents |
-| `--plx-gold-ink` | `#896600` | small gold text: links, citation marks |
-| `--plx-code-bg` | `#151c19` | code blocks (with `--plx-code-*` colours) |
-| `--plx-card` / `--plx-card-figure` | `#fbf8f0` / `#eee8da` | section cards, from the website's research cards |
-| `--plx-font-display` | Iowan Old Style, Palatino, … | headings |
-| `--plx-font-body` | Inter, system UI | text |
-| `--plx-font-mono` | ui-monospace, SF Mono, … | code |
-
-`--plx-gold-ink` is the one deliberate departure from the website: the site's `#a37f1f` reaches 3.3:1 on cream, below WCAG AA for running text, so link text uses a darker gold (4.7:1) while underlines and accents keep the site's gold.
-
-Charts use plxviz's palette, as `--plx-chart-*` properties (see [Interactive figures](#interactive-figures)).
-
-Names, links, the legal line and the logos live in `src/distill-components/parallax-brand.js`; keep it in sync with `SiteNav.astro` and `SiteFooter.astro` on the website.
-
-## Local development
+## Developing the template
 
 ```bash
 npm ci
-npm run dev    # watches src/ and serves dist/ + examples/ on http://localhost:8088
-npm run build  # one-off build into dist/
-npm test       # the converter's tests need Pandoc
-npm run starter  # packs the Overleaf starter project into dist/
-npm run article -- build latex/starter-web --out dist/starter --template-base ../
+npm run dev      # watches src/ and serves dist/ and examples/ on http://localhost:8088
+npm run build    # builds dist/: template.v2.js, figures.v1.js, fonts/ and katex/
+npm test         # the converter's tests need Pandoc
+npm run starter  # zips latex/starter/ into dist/ for Overleaf
 ```
 
-The template is built with Rollup; the figures toolkit, `src/figures/`, with esbuild (`bin/build-figures.js`), because d3 and hyparquet need a newer JavaScript parser. Both run in `npm run dev` and `npm run build`.
-
-## Deploying
-
-Serve the contents of `dist/` together: `template.v2.js` plus the `fonts/` folder next to it, and `figures.v1.js` for articles with interactive figures. The template loads Inter from that folder, relative to its own URL, so no third-party font service is contacted (fonts are sent with CORS headers by GitHub Pages and most static hosts). The logos are bundled into the script.
-
-KaTeX 0.16 is self-hosted too, in the `katex/` folder next to the template (it numbers equations with `\tag`). Only the polyfills for very old browsers are still loaded from distill.pub, as in the upstream template.
+- **Deploying**: serve `dist/` as one folder. The template loads Inter and KaTeX from it, so no font or maths service is contacted; only the polyfills for very old browsers still come from distill.pub.
+- **Brand**: colours and fonts are CSS properties in `src/styles/parallax-tokens.css` (`--plx-*`, mirrored from the website's `global.css`), and articles can use them too. Names, links and logos are in `src/distill-components/parallax-brand.js`; keep them in sync with the website's `SiteNav.astro` and `SiteFooter.astro`. One departure from the website: link text uses a darker gold, `#896600`, to reach WCAG AA contrast on cream.
+- **Chart palette**: `src/figures/palette.json` is a copy of plxviz's. Update it with `node bin/sync-palette.js path/to/plxviz` and rebuild; the tests check the colours against plxviz's reference values.
+- **Converter**: the converter lives in `convert/` (Pandoc with a Lua filter, then Node) and its command is `bin/plx-article.js`.
 
 ## Licences
 
-The code is the Distill template's, under the [Apache License 2.0](LICENSE); files changed for Parallax say so in their headers. Inter is under the SIL Open Font License (`src/assets/fonts/inter/OFL.txt`). `figures.v1.js` bundles d3 (ISC, with d3-ease under BSD-3-Clause) and hyparquet (MIT); their licences are at the end of the file. KaTeX is under the MIT License (`dist/katex/LICENSE`). `latex/starter/parallax.cls` adapts `goodfire.cls` and `goodfire.sty`, the Goodfire paper template distributed with arXiv:2611.23112 under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/); its header lists the changes. The Parallax name, wordmark and mark in `src/assets/parallax/` belong to Parallax and are not covered by the Apache License.
+The code is the Distill template's, under the [Apache License 2.0](LICENSE); files changed for Parallax say so in their headers. Inter is under the SIL Open Font License, KaTeX under MIT, and `figures.v1.js` bundles d3 (ISC, d3-ease BSD-3-Clause) and hyparquet (MIT), with their licences at the end of the file. `latex/starter/parallax.cls` adapts the Goodfire paper template distributed with arXiv:2611.23112 under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/); its header lists the changes. The Parallax name, wordmark and mark in `src/assets/parallax/` belong to Parallax and are not covered by the Apache License.
