@@ -39,15 +39,17 @@
 
   /* Code blocks: a dark panel in the footer's ink, with the plxviz palette
      lightened for it (each 6.5:1 or more). Inline code stays on paper. */
-  --plx-code-bg: #151c19;
-  --plx-code-text: #eff1e9;
-  --plx-code-comment: #a9b0aa;
-  --plx-code-keyword: #d7aa3d;
-  --plx-code-string: #87a795;
-  --plx-code-number: #7ba5c0;
-  --plx-code-function: #ae96c1;
-  --plx-code-tag: #de896f;
-  --plx-code-punctuation: #a9b0aa;
+  /* Code blocks: a light gold panel, as in the PDF. */
+  --plx-code-bg: #fbf6e9;
+  --plx-code-border: #e9ddbc;
+  --plx-code-text: #111411;
+  --plx-code-comment: #606a63;
+  --plx-code-keyword: #896600;
+  --plx-code-string: #303631;
+  --plx-code-number: #111411;
+  --plx-code-function: #111411;
+  --plx-code-tag: #8f4a2e;
+  --plx-code-punctuation: #606a63;
 
   /* Cards: the research cards of parallx.ai, on warm paper with a gold
      hairline that deepens on hover. */

@@ -17,12 +17,17 @@ import { Mutating } from '../mixins/mutating.js';
 import { Template } from '../mixins/template.js';
 
 import style from '../styles/d-math.css';
+import { templateBase } from '../helpers/fonts.js';
 
 // attaches renderMathInElement to window
 import { renderMathInElement } from '../helpers/katex-auto-render';
 
-export const katexJSURL = 'https://distill.pub/third-party/katex/katex.min.js';
-export const katexCSSTag = '<link rel="stylesheet" href="https://distill.pub/third-party/katex/katex.min.css" crossorigin="anonymous">';
+// KaTeX is self-hosted next to the template, in katex/ (KaTeX 0.16, which
+// numbers equations with \tag). Without a known base, the old copy on
+// distill.pub is used.
+const KATEX_BASE = (templateBase() || 'https://distill.pub/third-party/') + 'katex/';
+export const katexJSURL = KATEX_BASE + 'katex.min.js';
+export const katexCSSTag = '<link rel="stylesheet" href="' + KATEX_BASE + 'katex.min.css" crossorigin="anonymous">';
 
 const T = Template('d-math', `
 ${katexCSSTag}
@@ -47,12 +52,12 @@ export class DMath extends Mutating(T(HTMLElement)) {
 
   static set katexOptions(options) {
     DMath._katexOptions = options;
-    if (DMath.katexOptions.delimiters) {
-      if (!DMath.katexAdded) {
-        DMath.addKatex();
-      } else {
-        DMath.katexLoadedCallback();
-      }
+    if (!DMath.katexAdded) {
+      if (DMath.katexOptions.delimiters) DMath.addKatex();
+    } else if (typeof katex !== 'undefined') {
+      // KaTeX may have loaded before the front matter was read; render
+      // again now that the article's macros are known.
+      DMath.katexLoadedCallback();
     }
   }
 
@@ -66,6 +71,11 @@ export class DMath extends Mutating(T(HTMLElement)) {
   }
 
   static katexLoadedCallback() {
+    // Wait for the page, and so the front matter with the article's macros.
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', () => DMath.katexLoadedCallback(), { once: true });
+      return;
+    }
     // render all d-math tags
     const mathTags = document.querySelectorAll('d-math');
     for (const mathTag of mathTags) {
@@ -106,7 +116,13 @@ export class DMath extends Mutating(T(HTMLElement)) {
   renderContent() {
     if (typeof katex !== 'undefined') {
       const container = this.root.querySelector('#katex-container');
-      katex.render(this.textContent, container, this.options);
+      try {
+        katex.render(this.textContent, container, this.options);
+      } catch (error) {
+        // Show the faulty source in red rather than leaving a gap.
+        console.warn('d-math: ' + error.message);
+        katex.render(this.textContent, container, Object.assign({}, this.options, { throwOnError: false }));
+      }
     }
   }
 

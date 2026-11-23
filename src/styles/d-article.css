@@ -300,6 +300,7 @@ d-article pre {
   letter-spacing: 0;
   color: var(--plx-code-text);
   background: var(--plx-code-bg);
+  border: 1px solid var(--plx-code-border);
   border-radius: 6px;
   padding: 1.1em 1.4em;
   margin: 0 0 1.5em;
@@ -410,4 +411,125 @@ d-article table caption {
   font-size: 13px;
   line-height: 1.5;
   color: var(--plx-ink-2);
+}
+
+/* From LaTeX articles (see convert/): the abstract and the links under it,
+   references to equations, numbered tables, callouts, chips and
+   subfigures. */
+
+d-article a.eq-ref {
+  font-variant-numeric: lining-nums tabular-nums;
+  white-space: nowrap;
+}
+
+d-article .eq-anchor {
+  scroll-margin-top: 6rem;
+}
+
+d-article figure.plx-table {
+  overflow-x: auto;
+}
+
+d-article figure.plx-table figcaption {
+  margin: 0.75rem 0 0;
+}
+
+d-article figure.plx-table table {
+  margin-bottom: 0;
+}
+
+d-article .plx-callout {
+  margin: 0.25em 0 1.4em;
+  padding: 1rem 1.25rem 0.05rem;
+  background: var(--plx-card);
+  border: 1px solid var(--plx-gold);
+  border-radius: 8px;
+}
+
+d-article .plx-callout > p {
+  margin-bottom: 0.95em;
+}
+
+d-article .plx-callout .plx-callout__title {
+  margin-bottom: 0.35em;
+  font-weight: 600;
+  color: var(--plx-gold-ink);
+}
+
+d-article code.plx-chip {
+  padding: 0.08em 0.4em;
+  border-radius: 4px;
+  color: var(--plx-ink);
+}
+
+d-article code.plx-chip--model {
+  background: var(--plx-card-figure);
+}
+
+d-article code.plx-chip--dataset {
+  background: var(--plx-paper-2);
+}
+
+d-article figure.plx-subfigures {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr));
+  gap: 1rem 1.5rem;
+  counter-reset: subfigure;
+}
+
+d-article figure.plx-subfigures > figcaption {
+  grid-column: 1 / -1;
+}
+
+d-article figure.plx-subfigures > figure {
+  margin: 0;
+}
+
+d-article figure.plx-subfigures > figure > figcaption::before {
+  counter-increment: subfigure;
+  content: "(" counter(subfigure, lower-alpha) ") ";
+  font-weight: 600;
+  color: var(--plx-ink);
+}
+
+d-article .plx-abstract {
+  margin-bottom: 1.5em;
+  font-size: 19px;
+  line-height: 1.6;
+  color: var(--plx-ink-1);
+}
+
+d-article .plx-abstract p {
+  margin-bottom: 0.9em;
+}
+
+d-article p.plx-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4em 1.5em;
+  font-size: 15px;
+  line-height: 1.5;
+}
+
+d-article a.plx-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45em;
+  color: var(--plx-gold-ink);
+  text-decoration: none;
+}
+
+d-article a.plx-link span {
+  border-bottom: 1px solid transparent;
+}
+
+d-article a.plx-link:hover span,
+d-article a.plx-link:focus-visible span {
+  border-bottom-color: var(--plx-gold);
+}
+
+d-article a.plx-link .plx-link__icon {
+  flex: none;
+  width: 1.15em;
+  height: 1.15em;
 }

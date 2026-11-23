@@ -1,0 +1,199 @@
+\documentclass{parallax}
+
+% Your own macros work in the PDF and on the web.
+\newcommand{\probe}{p_W}
+\DeclareMathOperator{\softmax}{softmax}
+
+\title{Writing for Parallax in \LaTeX}
+\standfirst{How to write an article in Overleaf that becomes both a PDF and a page on parallx.ai.}
+
+\affiliation{parallax}{Parallax}[https://www.parallx.ai/]
+\affiliation{elsewhere}{A University}
+
+\author[affiliation=parallax, core]{Alex Example}
+\author[affiliation={parallax, elsewhere}, core, corresponding=sam@example.com]{Sam Placeholder}
+\author[affiliation=parallax]{Robin Sample}
+
+\abstract{%
+This project is the starting point for a Parallax article. You write it in Overleaf like any paper, and the same source becomes a PDF and an article on parallx.ai, where figures can be interactive. This document describes itself: the front matter, sections and figures, citations and maths, and how an article is published. Copy the project, keep \texttt{parallax.cls} and the \texttt{parallax-assets} folder, and replace the rest with your own.
+}
+\website{https://www.parallx.ai/research/writing-for-parallax/}
+\github{https://github.com/parallx-ai/blog-template}
+\huggingface{https://huggingface.co/parallx-ai}[Example models]
+
+\begin{document}
+
+\maketitle
+
+The article is ordinary \LaTeX{} with a class of its own. Text, maths, citations, footnotes and cross-references are written as in any paper; a few commands described below take care of what only the web version can do. The class adapts the template Goodfire released with its work on neuron communities~\citep{shilov2026neuron}.
+
+\section{The page}
+\label{sec:page}
+
+The first page opens with a panel holding the title, an optional standfirst, the authors and the abstract. On the web, the same information fills the title block and the byline: the headline is set in the website's display serif, core contributors carry an asterisk and the corresponding author a dagger, and affiliations and the date sit to the side.
+\marginpar{Margin notes are written with \texttt{\textbackslash marginpar}. On the web they go in the margin, or into the text column on narrow screens; in the PDF they become footnotes.}
+
+\subsection{Front matter}
+\label{sec:front-matter}
+
+Everything above \texttt{\textbackslash begin\{document\}} describes the article:
+
+\begin{itemize}
+  \item \texttt{\textbackslash title} and, if you like, \texttt{\textbackslash standfirst} for a line under it;
+  \item \texttt{\textbackslash affiliation\{key\}\{Name\}[url]} once for each affiliation;
+  \item \texttt{\textbackslash author[affiliation=key, core, corresponding=email]\{Name\}} for each author, in order, with \texttt{affiliation=\{a, b\}} for several;
+  \item \texttt{\textbackslash abstract} and, optionally, links with icons: \texttt{\textbackslash website\{url\}}, \texttt{\textbackslash github}, \texttt{\textbackslash huggingface}, \texttt{\textbackslash arxiv} and \texttt{\textbackslash resource}, each with an optional \texttt{[text]} to show instead of the address.
+\end{itemize}
+
+Affiliations are numbered only when the authors do not all share the same ones, as here. The running text of the PDF is set as in the NeurIPS style, so that it sits close to the maths.
+
+\subsection{Sections and contents}
+
+Sections, subsections and subsubsections are numbered, and on the web the contents sit in the left margin, folding into a button as you read.
+
+\paragraph{Run-in headings.} A \texttt{\textbackslash paragraph} starts a paragraph with a bold label, in the PDF and on the web.
+
+\subsection{Lists, quotations and callouts}
+
+\begin{itemize}
+  \item Bulleted lists carry gold markers.
+  \item Numbered lists use muted numerals.
+\end{itemize}
+
+\begin{quote}
+Quotations are set off by a gold rule, in the PDF and on the web.
+\end{quote}
+
+\begin{callout}{A finding worth stating on its own}
+A \texttt{callout} box holds a result or a definition the reader should not miss. It works in both versions, with or without a title.
+\end{callout}
+
+Names of models and datasets can go in small chips: we probe \model{Llama-3.1-8B} on \dataset{TinyStories}.
+
+\section{Figures}
+\label{sec:figures}
+
+Charts made with plxviz share the palette of the page: gold for the condition a figure is about, grey for the control, as in \cref{fig:probe}. A \texttt{figure*} spans the page on the web.
+
+\begin{figure*}[t]
+  \centering
+  \includegraphics[width=0.9\linewidth, alt={Line chart of probe accuracy by layer: a linear probe rises from 52\% at layer 0 to 88\% at layer 16, then falls to 66\% at layer 32, while a probe trained on shuffled labels stays near 50\%. Example data.}]{figures/probe-light}
+  \caption{A chart in the Parallax style, made with plxviz from example data. Probing classifiers~\citep{alain2016understanding,belinkov2022probing} are a common first look inside a model.}
+  \label{fig:probe}
+\end{figure*}
+
+Diagrams can be drawn once for both versions, or twice: the PDF uses the image in \texttt{figures/}, and the web uses a file with the same name in the article's folder on the website when there is one. \Cref{fig:parallax} is a PDF here and inline SVG on the web, drawn with the website's colours.
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=0.7\linewidth, alt={Two viewpoints see one object against two different points of a distant background.}]{figures/parallax-diagram}
+  \caption{Parallax: seen from A and from B, the object O falls on different points of the background, A$'$ and B$'$.}
+  \label{fig:parallax}
+\end{figure}
+
+\subsection{Cross-references}
+
+Label figures, tables, sections and equations as usual and refer to them with \texttt{\textbackslash cref}, \texttt{\textbackslash ref} or \texttt{\textbackslash eqref}. Both versions number them the same way: \cref{fig:probe}, \cref{sec:code}, \cref{tab:probe}, \cref{app:convert} and \eqref{eq:loss}.
+
+\subsection{Interactive figures}
+\label{sec:interactive}
+
+On the web, a figure can be drawn in the browser with \texttt{figures.v1.js}. \Cref{fig:explorer} is a screenshot here; on the web it is a chart and a text you can explore, linked by one slider.\pdfonly{ The interactive version is at the address under the abstract.}
+
+\begin{figure*}[t]
+  \centering
+  \includegraphics[width=\linewidth, alt={Accuracy of a linear probe and of a control by layer, and an exchange shaded by the probe's score at layer 16.}]{figures/probe-explorer}
+  \caption{Choose a layer with the slider or by clicking the chart: the exchange is shaded by the probe's score for each token at that layer, blue where it reads the concept and coral where it reads its absence. The control was trained on shuffled labels; whiskers show 95\% intervals over five seeds. Example data.}
+  \label{fig:explorer}
+\end{figure*}
+
+Text can follow the same state: at layer \plxspan{layer-number}{16}, the linear probe is right \plxspan{layer-probe}{88\%} of the time and the control \plxspan{layer-control}{51\%}, and the likeliest next token after ``All the tests'' is \plxspan{layer-next}{``failed''}. On the web, readers drag the layer number and \cref{fig:explorer,fig:lens} move with it.
+
+\begin{figure}[t]
+  \centering
+  \plxlayout{outset}
+  \includegraphics[width=\linewidth, alt={The likeliest next tokens after the reply so far, at layer 16 and at the last layer.}]{figures/logit-lens}
+  \caption{The likeliest next tokens after ``Assistant: All the tests'', read from the chosen layer with a logit lens, and at the last layer. Midway through, the model leans towards \emph{failed} before it says \emph{passed}. Example data.}
+  \label{fig:lens}
+\end{figure}
+
+\section{Notes, citations and maths}
+\label{sec:notes}
+
+Citations come from \texttt{references.bib}: \citet{olah2020zoom} appear in the PDF by author and year, and on the web as numbered references with a preview on hover. Footnotes work the same way.\footnote{Footnotes can hold maths, $\sigma(Wx + b)$, and citations~\citep{elhage2021mathematical}.}
+
+Inline maths such as $h_\ell = f_\ell(h_{\ell-1})$ or $\hat{y} = \softmax(W h_\ell)$ is set with KaTeX on the web. Numbered equations keep their numbers:
+\begin{equation}
+  \mathcal{L}(W) = -\frac{1}{N} \sum_{i=1}^{N} \log \probe\!\left(y_i \mid h_\ell^{(i)}\right),
+  \label{eq:loss}
+\end{equation}
+and so do aligned ones, line by line:
+\begin{align}
+  h_\ell &= h_{\ell-1} + \mathrm{Attn}_\ell(h_{\ell-1}) + \mathrm{MLP}_\ell(h_{\ell-1}), \label{eq:residual}\\
+  \hat{y} &= \softmax(W_U h_L). \notag
+\end{align}
+Unnumbered displays use \texttt{equation*}, \texttt{align*} or \texttt{\textbackslash[\ldots\textbackslash]}:
+\[
+  \operatorname{sel}(\ell) = \mathrm{acc}_{\text{probe}}(\ell) - \mathrm{acc}_{\text{control}}(\ell).
+\]
+
+\section{Code and tables}
+\label{sec:code}
+
+Code listings are written with \texttt{lstlisting}. Both versions set them on a light gold panel, and on the web each has a button that copies it.
+
+\begin{lstlisting}[language=Python]
+import torch
+
+def probe_accuracy(probe, activations, labels):
+    """Share of examples the probe labels correctly."""
+    with torch.no_grad():
+        predictions = probe(activations).argmax(dim=-1)
+    return (predictions == labels).float().mean().item()
+\end{lstlisting}
+
+Tables use \texttt{booktabs} rules, as in \cref{tab:probe}.
+
+\begin{table}[t]
+  \centering
+  \begin{tabular}{rrrr}
+    \toprule
+    Layer & Probe accuracy & Shuffled labels & Selectivity \\
+    \midrule
+    8 & 69.0\% & 50.0\% & 19.0 \\
+    16 & 88.0\% & 51.0\% & 37.0 \\
+    24 & 79.0\% & 52.0\% & 27.0 \\
+    \bottomrule
+  \end{tabular}
+  \caption{Example data, as in \cref{fig:probe}.}
+  \label{tab:probe}
+\end{table}
+
+\section{Publishing}
+\label{sec:publishing}
+
+Each article has a folder on the website, holding the web versions of its figures and their data. Pressing Sync copies the project from Overleaf, builds the page and opens a preview; merging publishes it. The text only ever moves one way, from Overleaf to the website, so edit it here. The PDF compiles with pdf\LaTeX, so the same project can go to arXiv.
+
+\webonly{This paragraph appears only on the web: \texttt{\textbackslash webonly} and \texttt{\textbackslash pdfonly} hold text for one version.}
+
+\appendix
+
+\section{What converts}
+\label{app:convert}
+
+\subsection{Supported}
+
+Sections, \texttt{\textbackslash paragraph}, lists, quotations, emphasis, links, footnotes, margin notes, citations, labels and references, inline and display maths with your own macros, figures and subfigures with \texttt{\textbackslash includegraphics}, tables built with \texttt{tabular}, code in \texttt{lstlisting} or \texttt{verbatim}, and the class's own commands.
+
+\subsection{Not supported}
+
+Drawings in TikZ or PGFPlots, custom environments and complex table layouts do not convert. Turn drawings into images, and the sync will name anything else it cannot convert.
+
+\section*{Acknowledgements}
+
+This class adapts the template Goodfire released with arXiv:2611.23112 under CC BY 4.0. Inter is by Rasmus Andersson and the Inter Project Authors, under the SIL Open Font License.
+
+\bibliographystyle{plainnat}
+\bibliography{references}
+
+\end{document}

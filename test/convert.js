@@ -1,0 +1,199 @@
+// Copyright 2026 Parallax
+//
+// Licensed under the Apache License, Version 2.0 (the "License");
+// you may not use this file except in compliance with the License.
+// You may obtain a copy of the License at
+//
+//      http://www.apache.org/licenses/LICENSE-2.0
+//
+// Unless required by applicable law or agreed to in writing, software
+// distributed under the License is distributed on an "AS IS" BASIS,
+// WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+// See the License for the specific language governing permissions and
+// limitations under the License.
+
+/* The LaTeX converter (convert/): how it reads the preamble, numbers
+   equations and resolves references, and a build of the starter article,
+   which needs Pandoc (set PANDOC to its path if it is not on the PATH). */
+
+const fs = require("fs");
+const os = require("os");
+const path = require("path");
+const { spawnSync } = require("child_process");
+const expect = require("chai").expect;
+const latex = require("../convert/latex");
+const { build, renderReference, authorText } = require("../convert/build");
+
+describe("LaTeX converter", function() {
+  describe("source", function() {
+    it("should drop comments but keep \\% and verbatim text", function() {
+      const s = latex.stripComments("50\\% done % a comment\nnext\n\\begin{verbatim}\n% kept\n\\end{verbatim}\n");
+      expect(s).to.equal("50\\% done next\n\\begin{verbatim}\n% kept\n\\end{verbatim}\n");
+    });
+
+    it("should read authors, affiliations and rows from the preamble", function() {
+      const front = latex.readFrontMatter(String.raw`
+        \title{A \emph{title}}
+        \standfirst{One line.}
+        \affiliation{plx}{Parallax}[https://www.parallx.ai/]
+        \affiliation{uni}{A University}
+        \author[affiliation=plx, core]{Alex Example}
+        \author[affiliation={plx, uni}, corresponding=sam@example.com]{Sam Placeholder}
+        \abstract{An abstract.}
+        \github{https://github.com/parallx-ai/blog-template}
+        \huggingface{https://huggingface.co/parallx-ai}[Models]`);
+      expect(front.title).to.equal("A \\emph{title}");
+      expect(front.standfirst).to.equal("One line.");
+      expect(front.affiliations.plx).to.deep.equal({ name: "Parallax", url: "https://www.parallx.ai/" });
+      expect(front.authors.map(a => [a.name, a.affiliations, a.core, a.corresponding, a.email])).to.deep.equal([
+        ["Alex Example", ["plx"], true, false, undefined],
+        ["Sam Placeholder", ["plx", "uni"], false, true, "sam@example.com"],
+      ]);
+      expect(front.links).to.deep.equal([
+        { kind: "github", url: "https://github.com/parallx-ai/blog-template", text: undefined },
+        { kind: "huggingface", url: "https://huggingface.co/parallx-ai", text: "Models" },
+      ]);
+    });
+
+    it("should pass the preamble's macros to KaTeX", function() {
+      const m = latex.readMacros(String.raw`\newcommand{\probe}{p_W}
+        \newcommand{\vect}[1]{\mathbf{#1}}
+        \DeclareMathOperator{\softmax}{softmax}
+        \DeclareMathOperator*{\argmax}{arg\,max}
+        \newcommand{\opt}[2][x]{#1#2}`);
+      expect(m.katex).to.deep.equal({
+        "\\probe": "p_W", "\\vect": "\\mathbf{#1}",
+        "\\softmax": "\\operatorname{softmax}", "\\argmax": "\\operatorname*{arg\\,max}",
+      });
+      expect(m.unsupported).to.deep.equal(["\\opt"]);
+    });
+  });
+
+  describe("equations", function() {
+    const body = String.raw`Text \\[2pt] more, $$x$$ and \[ y \].
+\begin{equation} a = b \label{eq:one} \end{equation}
+\begin{align} a &= b \label{eq:two} \\ c &= d \notag \\ e &= f \tag{*} \label{eq:star} \\ g &= h \end{align}
+\begin{equation*} z \end{equation*}
+\begin{verbatim} \begin{equation} kept \end{equation} \end{verbatim}`;
+    const out = latex.numberEquations(body);
+
+    it("should number rows as LaTeX does", function() {
+      expect(out.equations.map(e => e.tex)).to.deep.equal([
+        "x", "y", "a = b \\tag{1}",
+        "\\begin{align*}\na &= b \\tag{2} \\\\\nc &= d \\\\\ne &= f \\tag{*} \\\\\ng &= h \\tag{3}\n\\end{align*}",
+        "z",
+      ]);
+      expect(out.labels).to.deep.equal({
+        "eq:one": { kind: "equation", number: "1" },
+        "eq:two": { kind: "equation", number: "2" },
+        "eq:star": { kind: "equation", number: "*" },
+      });
+    });
+
+    it("should leave line breaks, verbatim text and starred displays alone", function() {
+      expect(out.body).to.contain("Text \\\\[2pt] more");
+      expect(out.body).to.contain("\\begin{equation} kept \\end{equation}");
+      expect(out.body.match(/\\plxmath\{\d+\}/g)).to.have.length(5);
+    });
+
+    it("should give KaTeX every row it can render", function() {
+      const katex = require("katex");
+      for (const eq of out.equations) {
+        expect(() => katex.renderToString(eq.tex, { displayMode: true, throwOnError: true })).not.to.throw();
+      }
+    });
+  });
+
+  describe("references", function() {
+    const labels = latex.scanLabels(String.raw`
+      \section{Intro}\label{sec:intro}
+      \begin{figure}\begin{subfigure}{.5\linewidth}\caption{L}\label{fig:a}\end{subfigure}
+        \begin{subfigure}{.5\linewidth}\caption{R}\label{fig:b}\end{subfigure}\caption{Both}\label{fig:ab}\end{figure}
+      \begin{table}\caption{T}\label{tab:t}\end{table}
+      \appendix
+      \section{More}\label{app:more}`);
+    const report = { errors: [], warnings: [], error(m) { this.errors.push(m); }, warn(m) { this.warnings.push(m); } };
+    Object.assign(labels, { "eq:x": { kind: "equation", number: "4" } });
+
+    it("should know what each label names", function() {
+      expect(labels["sec:intro"]).to.include({ kind: "section", appendix: false });
+      expect(labels["app:more"]).to.include({ kind: "section", appendix: true });
+      expect(labels["fig:ab"]).to.deep.equal({ kind: "figure" });
+      expect(labels["fig:b"]).to.deep.equal({ kind: "subfigure", parent: "fig:ab", letter: "b" });
+      expect(labels["tab:t"]).to.deep.equal({ kind: "table" });
+    });
+
+    it("should name references as cleveref does", function() {
+      expect(renderReference("cref", "fig:ab", labels, report))
+        .to.equal('Figure&nbsp;<a class="fig-ref" href="#fig-ab"></a>');
+      expect(renderReference("cref", "fig:ab,tab:t,app:more", labels, report)).to.equal(
+        'Figure&nbsp;<a class="fig-ref" href="#fig-ab"></a>, Table&nbsp;<a class="fig-ref" href="#tab-t"></a> and ' +
+        'Appendix&nbsp;<a class="fig-ref" data-ref-style="plain" href="#app-more"></a>');
+      expect(renderReference("eqref", "eq:x", labels, report)).to.equal('<a class="eq-ref" href="#eq-x">(4)</a>');
+      expect(renderReference("ref", "fig:b", labels, report)).to.equal('<a class="fig-ref" href="#fig-ab"></a>b');
+      expect(report.errors).to.have.length(0);
+      renderReference("cref", "fig:missing", labels, report);
+      expect(report.errors).to.deep.equal(["reference to a label that does not exist: fig:missing"]);
+    });
+
+    it("should name authors in text as natbib does", function() {
+      expect(authorText({ author: "Olah, Chris" })).to.equal("Olah");
+      expect(authorText({ author: "Chris Olah and Shan Carter" })).to.equal("Olah and Carter");
+      expect(authorText({ author: "Olah, Chris and Cammarata, Nick and Schubert, Ludwig" })).to.equal("Olah et al.");
+    });
+  });
+
+  describe("the starter article", function() {
+    const pandoc = process.env.PANDOC || "pandoc";
+    const available = !spawnSync(pandoc, ["--version"]).error;
+    const it_ = available ? it : it.skip;
+    let result;
+    let html;
+
+    before(function() {
+      if (!available) return;
+      this.timeout(60000);
+      const out = fs.mkdtempSync(path.join(os.tmpdir(), "plx-starter-"));
+      result = build(path.join(__dirname, "..", "latex", "starter-web"), out, { templateBase: "../" });
+      html = fs.readFileSync(result.outFile, "utf8");
+    });
+
+    it_("should build without errors", function() {
+      expect(result.errors).to.deep.equal([]);
+    });
+
+    it_("should keep the figures, their widths and web versions", function() {
+      expect(html).to.contain('<figure id="fig-probe" class="l-page">');
+      expect(html).to.contain('<figure id="fig-explorer" class="l-page">\n<div id="probe-explorer"></div>');
+      expect(html).to.contain('<figure id="fig-lens" class="l-body-outset">');
+      expect(html).to.contain('<svg class="parallax-diagram"');
+      expect(html).to.match(/<figure id="tab-probe" class="plx-table">\s*<table[\s\S]*?<\/table>\s*<figcaption>Example data/);
+    });
+
+    it_("should number equations and point references at them", function() {
+      expect(html).to.contain('<span id="eq-loss" class="eq-anchor"></span><d-math block="">');
+      expect(html).to.contain("\\tag{1}");
+      expect(html).to.contain('<a class="eq-ref" href="#eq-loss">(1)</a>');
+    });
+
+    it_("should move the acknowledgements to the closing section and mark the appendix", function() {
+      expect(html).to.match(/<d-appendix>\s*<h3>Acknowledgements<\/h3>/);
+      expect(html).to.contain('<h2 id="app-convert" appendix="">');
+    });
+
+    it_("should link the code and models, but not the page itself, with icons", function() {
+      const links = html.match(/<p class="plx-links">([\s\S]*?)<\/p>/)[1];
+      expect(links).to.contain('<a class="plx-link" href="https://github.com/parallx-ai/blog-template"><svg class="plx-link__icon"');
+      expect(links).to.contain("<span>github.com/parallx-ai/blog-template</span>");
+      expect(links).to.contain("<span>Example models</span>");
+      expect(links).not.to.contain("writing-for-parallax");
+    });
+
+    it_("should write the byline from the authors", function() {
+      const json = JSON.parse(html.match(/<script type="text\/json">([\s\S]*?)<\/script>/)[1]);
+      expect(json.authors.map(a => a.author)).to.deep.equal(["Alex Example", "Sam Placeholder", "Robin Sample"]);
+      expect(json.authors[1]).to.include({ core: true, corresponding: true, email: "sam@example.com" });
+      expect(json.katex.macros).to.deep.equal({ "\\probe": "p_W", "\\softmax": "\\operatorname{softmax}" });
+    });
+  });
+});

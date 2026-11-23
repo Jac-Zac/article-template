@@ -111,6 +111,38 @@ The colours come from plxviz: `src/figures/palette.json` is a copy of plxviz's `
 
 The file name carries the major version, so published articles keep working: changes that could break existing figures go into `figures.v2.js`. Figures 3 and 4 of `examples/index.html`, and the sentence between them, use most of the toolkit; `examples/data/make_data.py` writes their data.
 
+## Writing in LaTeX
+
+Articles can also be written in LaTeX, in Overleaf, and converted to this template, so that one source gives both a PDF (for arXiv, say) and the web article, whose figures can be interactive. The text only ever moves one way, from the LaTeX project to the web.
+
+- `latex/starter/` is the Overleaf starter project. `npm run starter` packs it as `dist/parallax-overleaf-starter.zip`, ready for Overleaf's *New Project → Upload Project*. Its `main.tex` describes how to write an article, using every feature it describes; `parallax.cls` is the class, adapted from the template Goodfire released with arXiv:2611.23112, with its running text set as in the NeurIPS style. It compiles with pdfLaTeX.
+- `latex/starter-web/` is the starter's web folder, the half of an article that lives with the website: `article.json` (the main file, publication date, URL), `figures/` (web versions of figures), `data/` (files the figures load) and an optional `head.html` (styles and scripts for the page's head).
+- `bin/plx-article.js` builds the page: `plx-article build <web folder> --out <folder> --template-base <URL of the template's folder>`. It needs [Pandoc](https://pandoc.org) 3.9 (or set `PANDOC` to its path), and Poppler's `pdftocairo` for PDF images without a web version.
+
+Authors write ordinary LaTeX, with a few commands from the class:
+
+| In the LaTeX project | On the web |
+|---|---|
+| `\title`, `\standfirst`, `\abstract` | Title block, standfirst and the abstract |
+| `\website{url}[text]`, `\github`, `\huggingface`, `\arxiv`, `\resource` | Links under the abstract, each with a gold icon (a link to the page itself is left out on the web) |
+| `\affiliation{key}{Name}[url]`, `\author[affiliation=key, core, corresponding=email]{Name}` | The byline |
+| `\section`, `\subsection`, `\subsubsection`, `\paragraph`, `\section*` | Numbered sections, run-in labels, unnumbered sections |
+| `\appendix`, then sections | Lettered appendices |
+| `\section*{Acknowledgements}`, `Author contributions`, `Updates and corrections` | The closing section |
+| `\cite`, `\citep`, `\citet` and the `.bib` file | Citations and references |
+| `\label` with `\ref`, `\cref`, `\Cref`, `\autoref`, `\eqref` | The same numbers, linked |
+| Inline maths, `equation`, `align`, `gather`, `multline`, `\[...\]`, your `\newcommand`s | KaTeX, numbered as in the PDF |
+| `\footnote`, `\marginpar` | Footnotes, and margin notes (footnotes in the PDF) |
+| `figure`, `figure*`, `subfigure` with `\includegraphics{figures/name}` | Figures (wide for `figure*`); `figures/name.html` or an image of that name in the web folder replaces the project's image |
+| `\plxlayout{outset\|page\|screen}` in a figure | Its width on the web |
+| `table` with `tabular` | Numbered tables, captioned below the table in both versions |
+| `lstlisting`, `verbatim` | Code blocks on a light gold panel, with a copy button on the web |
+| `callout` environment, `\model{...}`, `\dataset{...}` | A callout box, and names in chips |
+| `\plxspan{id}{text}` | Text a figure can update |
+| `\webonly{...}`, `\pdfonly{...}` | Text for one version only |
+
+The build checks every formula against the KaTeX the template loads, every citation key against the bibliography, every reference against the labels, and every figure against the files, and names any LaTeX it cannot convert, such as TikZ drawings. Errors fail the build, but the page is written anyway so that it can be previewed.
+
 ## Design tokens
 
 All colours and fonts are CSS custom properties (`src/styles/parallax-tokens.css`), mirrored from the website's `global.css` and namespaced with `--plx-`. Articles can use them in their own CSS and SVG.
@@ -144,7 +176,9 @@ Names, links, the legal line and the logos live in `src/distill-components/paral
 npm ci
 npm run dev    # watches src/ and serves dist/ + examples/ on http://localhost:8088
 npm run build  # one-off build into dist/
-npm test
+npm test       # the converter's tests need Pandoc
+npm run starter  # packs the Overleaf starter project into dist/
+npm run article -- build latex/starter-web --out dist/starter --template-base ../
 ```
 
 The template is built with Rollup; the figures toolkit, `src/figures/`, with esbuild (`bin/build-figures.js`), because d3 and hyparquet need a newer JavaScript parser. Both run in `npm run dev` and `npm run build`.
@@ -153,8 +187,8 @@ The template is built with Rollup; the figures toolkit, `src/figures/`, with esb
 
 Serve the contents of `dist/` together: `template.v2.js` plus the `fonts/` folder next to it, and `figures.v1.js` for articles with interactive figures. The template loads Inter from that folder, relative to its own URL, so no third-party font service is contacted (fonts are sent with CORS headers by GitHub Pages and most static hosts). The logos are bundled into the script.
 
-KaTeX and the polyfills for very old browsers are still loaded from distill.pub, as in the upstream template.
+KaTeX 0.16 is self-hosted too, in the `katex/` folder next to the template (it numbers equations with `\tag`). Only the polyfills for very old browsers are still loaded from distill.pub, as in the upstream template.
 
 ## Licences
 
-The code is the Distill template's, under the [Apache License 2.0](LICENSE); files changed for Parallax say so in their headers. Inter is under the SIL Open Font License (`src/assets/fonts/inter/OFL.txt`). `figures.v1.js` bundles d3 (ISC, with d3-ease under BSD-3-Clause) and hyparquet (MIT); their licences are at the end of the file. The Parallax name, wordmark and mark in `src/assets/parallax/` belong to Parallax and are not covered by the Apache License.
+The code is the Distill template's, under the [Apache License 2.0](LICENSE); files changed for Parallax say so in their headers. Inter is under the SIL Open Font License (`src/assets/fonts/inter/OFL.txt`). `figures.v1.js` bundles d3 (ISC, with d3-ease under BSD-3-Clause) and hyparquet (MIT); their licences are at the end of the file. KaTeX is under the MIT License (`dist/katex/LICENSE`). `latex/starter/parallax.cls` adapts `goodfire.cls` and `goodfire.sty`, the Goodfire paper template distributed with arXiv:2611.23112 under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/); its header lists the changes. The Parallax name, wordmark and mark in `src/assets/parallax/` belong to Parallax and are not covered by the Apache License.

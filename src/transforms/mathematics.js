@@ -46,7 +46,10 @@ export default function(dom, data) {
   }
 
   if (needsCSS) {
-    const katexCSSTag = '<link rel="stylesheet" href="https://distill.pub/third-party/katex/katex.min.css" crossorigin="anonymous">';
+    // Next to the template script, as d-math loads it in the browser.
+    const script = dom.querySelector('script[src*="template.v2.js"]');
+    const base = script ? script.getAttribute('src').replace(/template\.v2\.js.*$/, '') : 'https://distill.pub/third-party/';
+    const katexCSSTag = '<link rel="stylesheet" href="' + base + 'katex/katex.min.css" crossorigin="anonymous">';
     dom.head.insertAdjacentHTML('beforeend', katexCSSTag);
   }
 

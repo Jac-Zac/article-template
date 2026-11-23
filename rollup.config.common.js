@@ -51,6 +51,26 @@ function copyFonts({ from = "src/assets/fonts/inter", to = "dist/fonts" } = {}) 
   };
 }
 
+// KaTeX is self-hosted too, in dist/katex/: the script, its styles and the
+// WOFF2 fonts (every browser the template supports reads WOFF2).
+function copyKatex({ from = "node_modules/katex/dist", to = "dist/katex" } = {}) {
+  return {
+    name: "parallax-copy-katex",
+    writeBundle() {
+      fs.mkdirSync(path.join(to, "fonts"), { recursive: true });
+      for (const file of ["katex.min.js", "katex.min.css"]) {
+        fs.copyFileSync(path.join(from, file), path.join(to, file));
+      }
+      for (const file of fs.readdirSync(path.join(from, "fonts"))) {
+        if (file.endsWith(".woff2")) {
+          fs.copyFileSync(path.join(from, "fonts", file), path.join(to, "fonts", file));
+        }
+      }
+      fs.copyFileSync("node_modules/katex/LICENSE", path.join(to, "LICENSE"));
+    }
+  };
+}
+
 // plxviz's palette (src/figures/palette.json) gives the --plx-chart-* properties.
 function json() {
   return {
@@ -67,6 +87,7 @@ const defaultConfig = {
     json(),
     dataURI(),
     copyFonts(),
+    copyKatex(),
     resolve({
       jsnext: true,
       browser: true

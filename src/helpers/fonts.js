@@ -48,6 +48,11 @@ function findTemplateBase() {
 
 const TEMPLATE_BASE = findTemplateBase();
 
+/* The folder template.v2.js is served from, or null if unknown. */
+export function templateBase() {
+  return TEMPLATE_BASE;
+}
+
 export function fontFaceCSS(base) {
   return FACES.map(({ file, style, range }) => `@font-face {
   font-family: "Inter";

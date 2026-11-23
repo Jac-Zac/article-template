@@ -161,12 +161,13 @@ export function numberSections(dom) {
 
 /*
   Numbers every captioned figure in d-article (nested figures excepted) and
-  starts its caption with "Figure N:".
+  starts its caption with "Figure N:". Figures with the class plx-table, as
+  tables from LaTeX articles are, are numbered on their own as "Table N:".
 */
 export function numberFigures(dom) {
   const article = dom.querySelector('d-article');
   if (!article) return 0;
-  let count = 0;
+  const counts = { Figure: 0, Table: 0 };
   for (const figure of Array.from(article.querySelectorAll('figure'))) {
     if (hasAncestor(figure, isA('FIGURE'), article)) continue;
     const caption = childWith(figure, isA('FIGCAPTION'));
@@ -174,17 +175,18 @@ export function numberFigures(dom) {
       figure.removeAttribute('data-fignum');
       continue;
     }
-    count += 1;
-    figure.setAttribute('data-fignum', String(count));
+    const kind = figure.classList.contains('plx-table') ? 'Table' : 'Figure';
+    counts[kind] += 1;
+    figure.setAttribute('data-fignum', String(counts[kind]));
     let label = caption.firstElementChild;
     if (!(label && label.tagName === 'SPAN' && label.classList.contains('fig-num'))) {
       label = dom.createElement('span');
       label.className = 'fig-num';
       caption.insertBefore(label, caption.firstChild);
     }
-    label.textContent = 'Figure ' + count + ': ';
+    label.textContent = kind + ' ' + counts[kind] + ': ';
   }
-  return count;
+  return counts.Figure;
 }
 
 function hashTarget(link) {
@@ -200,7 +202,8 @@ function hashTarget(link) {
   Fills in cross-references: <a class="fig-ref" href="#fig-probe"></a>
   becomes the figure's number, and a link to a section becomes "§2.1". With
   data-ref="probe", the figure #fig-probe is tried first, then the section
-  #probe. Unresolved references read "??".
+  #probe. With data-ref-style="plain", a section's number has no "§", for
+  text such as "Section 2.1". Unresolved references read "??".
 */
 export function resolveCrossRefs(dom) {
   for (const link of Array.from(dom.querySelectorAll('a.fig-ref'))) {
@@ -214,7 +217,8 @@ export function resolveCrossRefs(dom) {
       if (target.hasAttribute('data-fignum')) {
         text = target.getAttribute('data-fignum');
       } else if (target.hasAttribute('data-secnum')) {
-        text = '§' + target.getAttribute('data-secnum');
+        const plain = link.getAttribute('data-ref-style') === 'plain';
+        text = (plain ? '' : '§') + target.getAttribute('data-secnum');
       } else {
         continue;
       }

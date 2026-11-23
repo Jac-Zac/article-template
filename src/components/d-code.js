@@ -35,6 +35,11 @@ const T = Template('d-code', `
   letter-spacing: 0;
 }
 
+:host([block]) {
+  position: relative;
+  display: block;
+}
+
 code {
   white-space: nowrap;
   font-family: var(--plx-font-mono);
@@ -60,17 +65,58 @@ pre code {
   padding: 1.1em 1.4em;
   color: var(--plx-code-text);
   background: var(--plx-code-bg);
+  border: 1px solid var(--plx-code-border);
   border-radius: 6px;
 }
 
-/* Highlighting colours are for the dark block panel; inline code stays
-   in plain ink on paper. */
+.copy {
+  position: absolute;
+  top: 0.55em;
+  right: 0.55em;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35em;
+  padding: 0.3em 0.6em;
+  font: 500 12px/1 var(--plx-font-body);
+  color: var(--plx-ink-2);
+  background: var(--plx-code-bg);
+  border: 1px solid var(--plx-code-border);
+  border-radius: 5px;
+  cursor: pointer;
+}
+
+.copy svg {
+  width: 13px;
+  height: 13px;
+}
+
+.copy:hover {
+  color: var(--plx-gold-ink);
+  border-color: var(--plx-gold);
+}
+
+.copy:focus-visible {
+  outline: 2px solid var(--plx-gold);
+  outline-offset: 2px;
+}
+
+.copy.is-copied {
+  color: var(--plx-gold-ink);
+}
+
+@media print {
+  .copy {
+    display: none;
+  }
+}
+
+/* Highlighting colours are for the light gold block panel, as in the
+   PDF; inline code stays in plain ink on paper. */
 pre .token.comment,
 pre .token.prolog,
 pre .token.doctype,
 pre .token.cdata {
   color: var(--plx-code-comment);
-  font-style: italic;
 }
 
 pre .token.punctuation,
@@ -108,6 +154,10 @@ pre .token.keyword {
   color: var(--plx-code-keyword);
 }
 
+pre .token.keyword {
+  font-weight: 600;
+}
+
 pre .token.function,
 pre .token.class-name {
   color: var(--plx-code-function);
@@ -134,6 +184,28 @@ pre .token.italic {
 
 `);
 
+/* Copies text, with the older execCommand route where the Clipboard API is
+   missing or refused (in some embedded frames, say). Resolves to success. */
+function copyToClipboard(text) {
+  const fallback = () => {
+    const area = document.createElement('textarea');
+    area.value = text;
+    area.setAttribute('readonly', '');
+    area.style.position = 'fixed';
+    area.style.opacity = '0';
+    document.body.appendChild(area);
+    area.select();
+    let ok = false;
+    try { ok = document.execCommand('copy'); } catch (e) { ok = false; }
+    document.body.removeChild(area);
+    return ok;
+  };
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    return navigator.clipboard.writeText(text).then(() => true, () => fallback());
+  }
+  return Promise.resolve(fallback());
+}
+
 export class Code extends Mutating(T(HTMLElement)) {
 
   renderContent() {
@@ -154,11 +226,15 @@ export class Code extends Mutating(T(HTMLElement)) {
     const codeTag = this.shadowRoot.querySelector('#code-container');
 
     if (this.hasAttribute('block')) {
-      // normalize the tab indents
-      content = content.replace(/\n/, '');
-      const tabs = content.match(/\s*/);
-      content = content.replace(new RegExp('\n' + tabs, 'g'), '\n');
-      content = content.trim();
+      // Drop blank lines before the code, then the indent of its first line
+      // from every line (so code indented with the HTML around it reads
+      // flush left), and trailing whitespace. Blank lines inside stay.
+      content = content.replace(/^\s*\n/, '');
+      const indent = content.match(/^[ \t]*/)[0];
+      if (indent) {
+        content = content.split('\n').map(line => line.startsWith(indent) ? line.slice(indent.length) : line).join('\n');
+      }
+      content = content.replace(/\s+$/, '');
       // wrap code block in pre tag if needed
       if (codeTag.parentNode instanceof ShadowRoot) {
         const preTag = document.createElement('pre');
@@ -171,6 +247,34 @@ export class Code extends Mutating(T(HTMLElement)) {
 
     codeTag.className = `language-${this.languageName}`;
     codeTag.innerHTML = Prism.highlight(content, language);
+    if (this.hasAttribute('block')) this.addCopyButton(content);
+  }
+
+  /* A button that copies the block's code; it says so for a moment after. */
+  addCopyButton(content) {
+    this.copyText = content;
+    if (this.shadowRoot.querySelector('.copy')) return;
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.className = 'copy';
+    button.setAttribute('aria-label', 'Copy code');
+    button.innerHTML = '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">' +
+      '<rect x="5.5" y="5.5" width="8" height="8" rx="1.5"/><path d="M10.5 3.5v-.5A1.5 1.5 0 0 0 9 1.5H4A1.5 1.5 0 0 0 2.5 3v5A1.5 1.5 0 0 0 4 9.5h.5"/></svg>' +
+      '<span>Copy</span>';
+    const label = button.querySelector('span');
+    let timer = null;
+    button.addEventListener('click', () => {
+      copyToClipboard(this.copyText).then(ok => {
+        label.textContent = ok ? 'Copied' : 'Press Ctrl+C';
+        button.classList.toggle('is-copied', ok);
+        clearTimeout(timer);
+        timer = setTimeout(() => {
+          label.textContent = 'Copy';
+          button.classList.remove('is-copied');
+        }, 1600);
+      });
+    });
+    this.shadowRoot.appendChild(button);
   }
 
 }

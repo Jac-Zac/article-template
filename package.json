@@ -4,7 +4,8 @@
   "description": "Template for Parallax research articles, adapted from the Distill template.",
   "main": "dist/template.v2.js",
   "bin": {
-    "distill-render": "./bin/render.js"
+    "distill-render": "./bin/render.js",
+    "plx-article": "./bin/plx-article.js"
   },
   "author": "Parallax (adapted from the Distill template by Shan Carter and contributors)",
   "homepage": "https://github.com/parallx-ai/blog-template#readme",
@@ -18,7 +19,9 @@
     "lint": "eslint",
     "build": "rollup -c rollup.config.prod.js && node bin/build-figures.js",
     "prepare": "npm run build",
-    "build:figures": "node bin/build-figures.js"
+    "build:figures": "node bin/build-figures.js",
+    "article": "node bin/plx-article.js",
+    "starter": "cd latex/starter && rm -f ../../dist/parallax-overleaf-starter.zip && mkdir -p ../../dist && zip -qr ../../dist/parallax-overleaf-starter.zip . -x 'main.pdf' '*.aux' '*.log' '*.out' '*.bbl' '*.blg' '*.fls' '*.fdb_latexmk' '*.synctex.gz'"
   },
   "repository": {
     "url": "git+https://github.com/parallx-ai/blog-template.git",
@@ -35,6 +38,7 @@
     "js-yaml": "^3.13.1",
     "jsdom": "11.3.0",
     "jsdom-global": "3.0.2",
+    "katex": "^0.16.47",
     "marked": "^0.8.2",
     "mocha": "^5.2.0",
     "prismjs": "^1.20.0",
@@ -63,7 +67,6 @@
     "escape-html": "^1.0.3",
     "hyparquet": "^1.33.1",
     "intersection-observer": "^0.4.3",
-    "jsdom-wc": "^11.0.0-alpha-1",
-    "katex": "^0.8.3"
+    "jsdom-wc": "^11.0.0-alpha-1"
   }
 }
