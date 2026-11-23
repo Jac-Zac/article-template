@@ -15,9 +15,8 @@
 % three; commands for the web version (\plxspan, \plxlayout, \webonly,
 % \pdfonly); the Silico mark and other Goodfire-specific commands removed.
 %
-% The icons in parallax-assets/ come from Simple Icons (GitHub and arXiv,
-% CC0) and Noto Emoji (Hugging Face, SIL Open Font License); the globe and
-% link icons are Parallax's own.
+% The GitHub, Hugging Face and arXiv icons in parallax-assets/ come from
+% Simple Icons (CC0); the globe and link icons are Parallax's own.
 %
 % The Parallax name, wordmark and mark in parallax-assets/ belong to Parallax
 % and are not covered by the licence above.
@@ -48,7 +47,8 @@
 % Computer Modern maths. Inter, the website's text face, sets the title
 % panel and captions; TeX Gyre Pagella (a Palatino, close to the website's
 % display serif) the title and headings; Inconsolata the code.
-\RequirePackage{inter}
+% Proportional figures: the default tabular ones give hyphens a figure's width.
+\RequirePackage[proportional]{inter}
 \renewcommand{\rmdefault}{ptm}
 \renewcommand{\familydefault}{\rmdefault}
 \RequirePackage[scaled=0.95, varqu, var0]{inconsolata}
@@ -206,8 +206,9 @@
 \newcommand{\plx@links}{}
 \newcommand{\plx@icon}[1]{%
   \raisebox{-0.18em}{\includegraphics[height=1.1em]{parallax-assets/icon-#1}}}
+% One link per line, in the order they are declared.
 \newcommand{\plx@link}[3]{%
-  \mbox{\href{#2}{\plx@icon{#1}\hspace{0.4em}\textcolor{plxgoldink}{#3}}}\hspace{1.5em}}
+  \mbox{\href{#2}{\plx@icon{#1}\hspace{0.4em}\textcolor{plxgoldink}{#3}}}\par}
 % The address without its scheme, "www." or final slash.
 \newcommand{\plx@urltext}[1]{%
   \StrDel{#1}{https://}[\plx@u]\StrDel{\plx@u}{http://}[\plx@u]%
@@ -361,7 +362,7 @@
       {\setstretch{1.3}\small\color{plxink1}\plx@abstract\par}}
     \ifdefempty{\plx@links}{}{%
       \vskip 0.3cm
-      {\raggedright\small\plx@links\par}}
+      {\raggedright\small\setlength{\parskip}{3pt}\plx@links}}
   \end{tcolorbox}
   \vskip 0.7cm
   \thispagestyle{plain}%
@@ -390,8 +391,8 @@
   before={\par\vspace{2.5mm}\noindent}, after={\par\vspace{2.5mm}},
   arc=6pt, boxrule=0.8pt, colback=plxcard, colframe=plxgold,
   left=0.45cm, right=0.45cm, top=0.3cm, bottom=0.3cm,
-  fontupper=\small, before upper={\setlength{\parskip}{4pt}},
-  IfBlankTF={#1}{}{title={#1}, coltitle=plxgoldink, fonttitle=\sffamily\bfseries,
+  before upper={\setlength{\parskip}{4pt}},
+  IfBlankTF={#1}{}{title={#1}, coltitle=plxgoldink, fonttitle=\bfseries,
     attach title to upper=\par, after title={\vspace{1mm}}},
 }
 

@@ -503,10 +503,12 @@ d-article .plx-abstract p {
   margin-bottom: 0.9em;
 }
 
+/* One link per line, as in the PDF. */
 d-article p.plx-links {
   display: flex;
-  flex-wrap: wrap;
-  gap: 0.4em 1.5em;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.35em;
   font-size: 15px;
   line-height: 1.5;
 }
