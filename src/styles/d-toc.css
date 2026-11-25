@@ -241,9 +241,39 @@ d-article > d-toc {
     padding-bottom: 0.5rem;
   }
 
-  /* A wide figure beside the opening leaves no room: start folded. */
+  /* With the script, d-toc becomes a rail from where the contents start to
+     the end of the article, and the contents stick in it below the header,
+     scrolling on their own when they are taller than the window. */
+  d-article > d-toc.is-railed {
+    position: absolute;
+    grid-column: auto;
+    top: var(--plx-toc-start, 0);
+    bottom: 0;
+    left: var(--plx-toc-left, 0);
+    width: var(--plx-toc-width, auto);
+    height: auto;
+    align-self: stretch;
+  }
+
+  d-toc.is-railed > .plx-toc {
+    position: sticky;
+    top: var(--plx-toc-top, 5rem);
+    margin-left: auto;
+    max-height: calc(100vh - var(--plx-toc-top, 5rem) - 1.5rem);
+    overflow-y: auto;
+    scrollbar-width: thin;
+  }
+
+  d-toc > .plx-toc {
+    transition: opacity 180ms ease, visibility 0s linear 0s;
+  }
+
+  /* A wide figure is passing beside them: they fade into the button. */
   d-toc.is-folded > .plx-toc {
+    opacity: 0;
     visibility: hidden;
+    pointer-events: none;
+    transition: opacity 180ms ease, visibility 0s linear 180ms;
   }
 }
 
@@ -407,7 +437,8 @@ d-article > d-toc {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .plx-toc-toggle {
+  .plx-toc-toggle,
+  d-toc > .plx-toc {
     transition: none;
   }
 }
@@ -430,6 +461,9 @@ d-article > d-toc {
     width: auto;
     padding: 0.8rem 0 0 0.5rem;
     border: 0;
+    max-height: none;
+    overflow: visible;
+    opacity: 1;
     visibility: visible;
   }
 }

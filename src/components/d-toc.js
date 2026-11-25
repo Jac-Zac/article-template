@@ -17,10 +17,12 @@
 
 /*
   <d-toc> marks where the contents start. On wide screens they sit in the
-  left margin beside the opening of the article; once they have scrolled
-  away, or when a wide figure leaves no room for them, they fold into a
-  floating button that opens the same list as a panel. The markup is built
-  by renderTOC (also used when prerendering); enhanceTOC adds the button.
+  left margin and stay there as the article scrolls, as on the website's
+  pages, until the article ends. While a wide figure passes beside them they
+  fade into a floating button that opens the same list as a panel, and come
+  back once the margin is clear; on narrow screens the button is all there
+  is. The markup is built by renderTOC (also used when prerendering);
+  enhanceTOC adds the pinning and the button.
 */
 
 const ICON_OPEN = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 3v18M9 8h6v13"/><circle cx="9" cy="3" r="1.25"/><circle cx="15" cy="12" r="1.25"/><circle cx="15" cy="18" r="1.25"/></svg>';
@@ -140,23 +142,34 @@ export function enhanceTOC(doc) {
     toggle.setAttribute('aria-label', open ? 'Close contents' : 'Open contents');
   };
   const headerBottom = () => header ? Math.max(0, header.getBoundingClientRect().bottom) : 0;
-  const sidebarShown = () =>
-    win.getComputedStyle(toc).display !== 'none' && !toc.classList.contains('is-folded');
+  const GAP = 24;  // between the header and the pinned contents
 
-  /* Fold the margin contents when a wide element would run into them. */
-  const checkRoom = () => {
-    toc.classList.remove('is-folded');
-    if (win.getComputedStyle(toc).display === 'none') return;
+  /* In the margin, d-toc becomes a rail down the rest of the article, in
+     which the contents stick below the header (see d-toc.css). Which parts
+     of the article reach into that column (wide figures, mostly) changes
+     only with the layout, so it is measured here and not on every scroll. */
+  let inMargin = false;
+  let wide = [];
+  const measure = () => {
+    toc.classList.remove('is-railed', 'is-folded');
+    inMargin = win.getComputedStyle(toc).display !== 'none';
+    wide = [];
+    if (!inMargin || !article) return;
+    // The rail takes exactly the place the contents have in the flow, so
+    // nothing moves when the script takes over.
     const box = sidebar.getBoundingClientRect();
-    if (!box.height) return;
-    for (let el = toc.nextElementSibling; el; el = el.nextElementSibling) {
+    const place = toc.getBoundingClientRect();
+    const origin = article.getBoundingClientRect();
+    toc.style.setProperty('--plx-toc-start', (place.top - origin.top - article.clientTop) + 'px');
+    toc.style.setProperty('--plx-toc-left', (place.left - origin.left - article.clientLeft) + 'px');
+    toc.style.setProperty('--plx-toc-width', place.width + 'px');
+    toc.style.setProperty('--plx-toc-top', (headerBottom() + GAP) + 'px');
+    for (const el of article.children) {
+      if (el === toc) continue;
       const r = el.getBoundingClientRect();
-      if (r.top >= box.bottom) break;
-      if (r.width && r.height && r.bottom > box.top && r.left < box.right - 1) {
-        toc.classList.add('is-folded');
-        break;
-      }
+      if (r.width && r.height && r.left < box.right - 1) wide.push(el);
     }
+    toc.classList.add('is-railed');
   };
 
   let frame = 0;
@@ -174,21 +187,31 @@ export function enhanceTOC(doc) {
       else link.removeAttribute('aria-current');
     }
 
-    // The button appears once the margin contents (or, when they are not
-    // shown, the start of the article) have scrolled under the header.
-    const edge = sidebarShown()
-      ? sidebar.getBoundingClientRect().bottom
-      : (article ? article.getBoundingClientRect().top : 0);
-    const folded = edge < top + 24;
-    toggle.classList.toggle('is-visible', folded);
-    if (!folded && isOpen()) setOpen(false);
+    // In the margin, the contents fade out while a wide element passes
+    // beside them, and the button stands in for them then and once the
+    // article has ended. Without the margin, the button appears once the
+    // start of the article has scrolled under the header.
+    let showButton;
+    if (inMargin) {
+      const box = sidebar.getBoundingClientRect();
+      const blocked = wide.some(el => {
+        const r = el.getBoundingClientRect();
+        return r.bottom > box.top && r.top < box.bottom;
+      });
+      toc.classList.toggle('is-folded', blocked);
+      showButton = blocked || box.bottom < top + GAP;
+    } else {
+      showButton = (article ? article.getBoundingClientRect().top : 0) < top + GAP;
+    }
+    toggle.classList.toggle('is-visible', showButton);
+    if (!showButton && isOpen()) setOpen(false);
   };
   const schedule = () => {
     if (!frame) frame = win.requestAnimationFrame(update);
   };
   const relayout = () => {
-    checkRoom();
-    schedule();
+    measure();
+    update();
   };
 
   toggle.addEventListener('click', () => {
@@ -237,8 +260,9 @@ export function enhanceTOC(doc) {
   // Printed contents should not mark the section being read.
   win.addEventListener('beforeprint', () => {
     for (const link of links) link.removeAttribute('aria-current');
+    toc.classList.remove('is-railed', 'is-folded');
   });
-  win.addEventListener('afterprint', schedule);
+  win.addEventListener('afterprint', relayout);
 
   win.addEventListener('scroll', schedule, { passive: true });
   win.addEventListener('resize', relayout, { passive: true });

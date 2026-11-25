@@ -18,7 +18,11 @@
 
 d-article {
   contain: layout style;
+  /* Wide figures must not scroll the page sideways. clip, unlike hidden,
+     does not make the article a scroll container, which would keep the
+     margin contents from sticking (d-toc.css). */
   overflow-x: hidden;
+  overflow-x: clip;
   border-top: 1px solid var(--plx-rule-soft);
   padding-top: 2rem;
   color: var(--plx-ink-1);
@@ -492,15 +496,34 @@ d-article figure.plx-subfigures > figure > figcaption::before {
   color: var(--plx-ink);
 }
 
+/* The abstract and its links, on a pastel gold panel that sets them apart
+   from the article. */
 d-article .plx-abstract {
-  margin-bottom: 1.5em;
-  font-size: 19px;
-  line-height: 1.6;
+  box-sizing: border-box;
+  margin-bottom: 2.25rem;
+  padding: 1.5rem 1.75rem;
+  border: 1px solid var(--plx-abstract-border);
+  border-radius: 10px;
+  background: var(--plx-abstract-bg);
   color: var(--plx-ink-1);
 }
 
 d-article .plx-abstract p {
   margin-bottom: 0.9em;
+}
+
+d-article .plx-abstract > :last-child {
+  margin-bottom: 0;
+}
+
+d-article .plx-abstract a.plx-link {
+  color: var(--plx-abstract-link);
+}
+
+@media (max-width: 520px) {
+  d-article .plx-abstract {
+    padding: 1.15rem 1.2rem;
+  }
 }
 
 /* One link per line, as in the PDF. */

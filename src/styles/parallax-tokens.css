@@ -39,6 +39,12 @@
 
   /* Code blocks: a dark panel in the footer's ink, with the plxviz palette
      lightened for it (each 6.5:1 or more). Inline code stays on paper. */
+  /* The abstract's panel, in a pastel gold, with links a shade deeper than
+     --plx-gold-ink to keep 4.6:1 on it. */
+  --plx-abstract-bg: #f1e8d1;
+  --plx-abstract-border: #e2d2a6;
+  --plx-abstract-link: #846200;
+
   /* Code blocks: a light gold panel, as in the PDF. */
   --plx-code-bg: #fbf6e9;
   --plx-code-border: #e9ddbc;
