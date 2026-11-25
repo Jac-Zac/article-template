@@ -86,7 +86,7 @@ function comments(packages) {
   const safe = s => s.replace(/\*\//g, '* /');
   const list = packages.map(p => p.name + ' ' + p.version + ' (' + p.license + ')').join(', ');
   const banner = '/*! Parallax figures toolkit v' + version + ' | Apache-2.0 | ' +
-    'https://github.com/parallx-ai/blog-template\n' +
+    'https://github.com/parallx-ai/article-template\n' +
     ' * Bundles ' + list + '.\n * Their licences are at the end of this file. */';
   const sections = Array.from(byText.entries()).map(([text, group]) =>
     '---- ' + group.map(p => p.name + ' ' + p.version).join(', ') + '\n\n' + safe(text));

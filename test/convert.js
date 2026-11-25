@@ -40,7 +40,7 @@ describe("LaTeX converter", function() {
         \author[affiliation=plx, core]{Alex Example}
         \author[affiliation={plx, uni}, corresponding=sam@example.com]{Sam Placeholder}
         \abstract{An abstract.}
-        \github{https://github.com/parallx-ai/blog-template}
+        \github{https://github.com/parallx-ai/article-template}
         \huggingface{https://huggingface.co/parallx-ai}[Models]`);
       expect(front.title).to.equal("A \\emph{title}");
       expect(front.standfirst).to.equal("One line.");
@@ -50,7 +50,7 @@ describe("LaTeX converter", function() {
         ["Sam Placeholder", ["plx", "uni"], false, true, "sam@example.com"],
       ]);
       expect(front.links).to.deep.equal([
-        { kind: "github", url: "https://github.com/parallx-ai/blog-template", text: undefined },
+        { kind: "github", url: "https://github.com/parallx-ai/article-template", text: undefined },
         { kind: "huggingface", url: "https://huggingface.co/parallx-ai", text: "Models" },
       ]);
     });
@@ -183,8 +183,8 @@ describe("LaTeX converter", function() {
 
     it_("should link the code and models, but not the page itself, with icons", function() {
       const links = html.match(/<p class="plx-links">([\s\S]*?)<\/p>/)[1];
-      expect(links).to.contain('<a class="plx-link" href="https://github.com/parallx-ai/blog-template"><svg class="plx-link__icon"');
-      expect(links).to.contain("<span>github.com/parallx-ai/blog-template</span>");
+      expect(links).to.contain('<a class="plx-link" href="https://github.com/parallx-ai/article-template"><svg class="plx-link__icon"');
+      expect(links).to.contain("<span>github.com/parallx-ai/article-template</span>");
       expect(links).to.contain("<span>Example models</span>");
       expect(links).not.to.contain("writing-for-parallax");
     });

@@ -1,5 +1,5 @@
 {
-  "name": "parallax-blog-template",
+  "name": "parallax-article-template",
   "version": "2.8.0",
   "description": "Template for Parallax research articles, adapted from the Distill template.",
   "main": "dist/template.v2.js",
@@ -8,9 +8,9 @@
     "plx-article": "./bin/plx-article.js"
   },
   "author": "Parallax (adapted from the Distill template by Shan Carter and contributors)",
-  "homepage": "https://github.com/parallx-ai/blog-template#readme",
+  "homepage": "https://github.com/parallx-ai/article-template#readme",
   "bugs": {
-    "url": "https://github.com/parallx-ai/blog-template/issues"
+    "url": "https://github.com/parallx-ai/article-template/issues"
   },
   "scripts": {
     "dev": "rollup -c rollup.config.dev.js -w",
@@ -24,7 +24,7 @@
     "starter": "cd latex/starter && rm -f ../../dist/parallax-overleaf-starter.zip && mkdir -p ../../dist && zip -qr ../../dist/parallax-overleaf-starter.zip . -x 'main.pdf' '*.aux' '*.log' '*.out' '*.bbl' '*.blg' '*.fls' '*.fdb_latexmk' '*.synctex.gz'"
   },
   "repository": {
-    "url": "git+https://github.com/parallx-ai/blog-template.git",
+    "url": "git+https://github.com/parallx-ai/article-template.git",
     "type": "git"
   },
   "devDependencies": {

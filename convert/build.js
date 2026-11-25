@@ -483,7 +483,7 @@ function build(articleDir, outDir, options) {
   const bibliographyTag = bibFiles.length
     ? '<d-bibliography src="' + escapeHTML(path.basename(bibFiles[0])) + '"></d-bibliography>\n' : '';
   const page = `<!doctype html>
-<!-- Built from ${escapeHTML(path.basename(mainFile))} by blog-template's plx-article: edit the LaTeX, not this file. -->
+<!-- Built from ${escapeHTML(path.basename(mainFile))} by article-template's plx-article: edit the LaTeX, not this file. -->
 <html lang="${escapeHTML(settings.lang || 'en-GB')}">
 <head>
 <meta charset="utf-8">
