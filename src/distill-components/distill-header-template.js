@@ -30,6 +30,7 @@ distill-header {
   box-sizing: border-box;
   color: var(--plx-ink);
   font-family: var(--plx-font-body);
+  /* Beige, as on the rest of the website, over the white article. */
   background-color: var(--plx-cream);
   background-color: color-mix(in srgb, var(--plx-cream) 88%, transparent);
   -webkit-backdrop-filter: blur(12px) saturate(1.4);

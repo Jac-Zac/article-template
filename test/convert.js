@@ -41,7 +41,9 @@ describe("LaTeX converter", function() {
         \author[affiliation={plx, uni}, corresponding=sam@example.com]{Sam Placeholder}
         \abstract{An abstract.}
         \github{https://github.com/parallx-ai/article-template}
-        \huggingface{https://huggingface.co/parallx-ai}[Models]`);
+        \huggingface{https://huggingface.co/parallx-ai}[Models]
+        \sectioncard{sec:intro}{cards/intro}
+        \sectioncard{sec:results}{cards/results}[What we found]`);
       expect(front.title).to.equal("A \\emph{title}");
       expect(front.standfirst).to.equal("One line.");
       expect(front.affiliations.plx).to.deep.equal({ name: "Parallax", url: "https://www.parallx.ai/" });
@@ -52,6 +54,10 @@ describe("LaTeX converter", function() {
       expect(front.links).to.deep.equal([
         { kind: "github", url: "https://github.com/parallx-ai/article-template", text: undefined },
         { kind: "huggingface", url: "https://huggingface.co/parallx-ai", text: "Models" },
+      ]);
+      expect(front.cards).to.deep.equal([
+        { label: "sec:intro", picture: "cards/intro", text: undefined },
+        { label: "sec:results", picture: "cards/results", text: "What we found" },
       ]);
     });
 
@@ -167,7 +173,41 @@ describe("LaTeX converter", function() {
       expect(html).to.contain('<figure id="fig-explorer" class="l-page">\n<div id="probe-explorer"></div>');
       expect(html).to.contain('<figure id="fig-lens" class="l-body-outset">');
       expect(html).to.contain('<svg class="parallax-diagram"');
-      expect(html).to.match(/<figure id="tab-probe" class="plx-table">\s*<table[\s\S]*?<\/table>\s*<figcaption>Example data/);
+      expect(html).to.match(/<figure id="tab-probe" class="plx-table"><div class="plx-table-scroll"><table[\s\S]*?<\/table><\/div>\s*<figcaption>Example data/);
+    });
+
+    it_("should keep a narrower figure's width, in the text column only", function() {
+      expect(html).to.match(/<figure id="fig-selectivity">\s*<img src="figures\/selectivity.png" alt="[^"]+" style="width: 55%">/);
+      expect(html).to.match(/<figure id="fig-probe" class="l-page">\s*<img src="figures\/probe-light.png" alt="[^"]+">/);
+    });
+
+    it_("should widen a table* and keep a header of two rows", function() {
+      const table = html.match(/<figure id="tab-models" class="plx-table l-page">([\s\S]*?)<\/figure>/)[1];
+      const head = table.match(/<thead>([\s\S]*?)<\/thead>/)[1];
+      expect(head.match(/<tr>/g)).to.have.length(2);
+      expect(head).to.contain('<th colspan="4" style="text-align: center;">Probe accuracy at depth (%)</th>');
+      expect(head).to.contain('<th style="text-align: left;">Model</th>');
+      expect(table).not.to.contain("4-7");
+      expect(table.match(/<tbody>([\s\S]*?)<\/tbody>/)[1].match(/<tr>/g)).to.have.length(5);
+    });
+
+    it_("should turn \\tablesection into section rows and mark the best results", function() {
+      const table = html.match(/<figure id="tab-models"[^>]*>([\s\S]*?)<\/figure>/)[1];
+      expect(table.match(/<tr class="plx-table-section"><th colspan="10" scope="rowgroup"><span class="plx-table-section__label">[^<]+<\/span><\/th><\/tr>/g)).to.have.length(2);
+      expect(table).to.contain('<span class="plx-table-section__label">Larger models</span>');
+      expect(table.match(/<mark class="plx-best">/g)).to.have.length(5);
+      expect(table.match(/<mark class="plx-secondbest">/g)).to.have.length(5);
+      expect(table).to.contain('<mark class="plx-best">91.2</mark>');
+    });
+
+    it_("should put a card under the title for each \\sectioncard", function() {
+      const cards = html.match(/<d-section-cards>([\s\S]*?)<\/d-section-cards>/)[1];
+      expect(cards.match(/<a href="#[^"]+">/g)).to.deep.equal([
+        '<a href="#sec-page">', '<a href="#sec-figures">', '<a href="#sec-notes">', '<a href="#sec-code">', '<a href="#sec-publishing">',
+      ]);
+      expect(cards).to.contain('<img src="cards/notes.svg" alt="">Notes and citations</a>');
+      expect(fs.existsSync(path.join(path.dirname(result.outFile), "cards", "page.svg"))).to.equal(true);
+      expect(html.indexOf("<d-section-cards>")).to.be.below(html.indexOf("<d-byline>"));
     });
 
     it_("should number equations and point references at them", function() {

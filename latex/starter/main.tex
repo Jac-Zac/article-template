@@ -21,6 +21,13 @@ This project is the starting point for a Parallax article. You write it in Overl
 \github{https://github.com/parallx-ai/article-template}
 \huggingface{https://huggingface.co/parallx-ai}[Example models]
 
+% Picture cards under the title, on the web only: one per section.
+\sectioncard{sec:page}{cards/page}
+\sectioncard{sec:figures}{cards/figures}
+\sectioncard{sec:notes}{cards/notes}[Notes and citations]
+\sectioncard{sec:code}{cards/code}
+\sectioncard{sec:publishing}{cards/publishing}
+
 \begin{document}
 
 \maketitle
@@ -42,7 +49,8 @@ Everything above \texttt{\textbackslash begin\{document\}} describes the article
   \item \texttt{\textbackslash title} and, if you like, \texttt{\textbackslash standfirst} for a line under it;
   \item \texttt{\textbackslash affiliation\{key\}\{Name\}[url]} once for each affiliation;
   \item \texttt{\textbackslash author[affiliation=key, core, corresponding=email]\{Name\}} for each author, in order, with \texttt{affiliation=\{a, b\}} for several;
-  \item \texttt{\textbackslash abstract} and, optionally, links with icons: \texttt{\textbackslash website\{url\}}, \texttt{\textbackslash github}, \texttt{\textbackslash huggingface}, \texttt{\textbackslash arxiv} and \texttt{\textbackslash resource}, each with an optional \texttt{[text]} to show instead of the address.
+  \item \texttt{\textbackslash abstract} and, optionally, links with icons: \texttt{\textbackslash website\{url\}}, \texttt{\textbackslash github}, \texttt{\textbackslash huggingface}, \texttt{\textbackslash arxiv} and \texttt{\textbackslash resource}, each with an optional \texttt{[text]} to show instead of the address;
+  \item \texttt{\textbackslash sectioncard\{sec:label\}\{picture\}[text]}, if you like, for a picture card under the title on the web that links to a section. Cards take the section's number and title, or \texttt{[text]} instead; the pictures go in the article's folder on the website, and the PDF has no cards.
 \end{itemize}
 
 Affiliations are numbered only when the authors do not all share the same ones, as here. The running text of the PDF is set as in the NeurIPS style, so that it sits close to the maths.
@@ -89,6 +97,15 @@ Diagrams can be drawn once for both versions, or twice: the PDF uses the image i
   \includegraphics[width=0.7\linewidth, alt={Two viewpoints see one object against two different points of a distant background.}]{figures/parallax-diagram}
   \caption{Parallax: seen from A and from B, the object O falls on different points of the background, A$'$ and B$'$.}
   \label{fig:parallax}
+\end{figure}
+
+Figures take the width of the text. One drawn narrower keeps its width on the web too, as a share of the text column: \cref{fig:selectivity} is set at 55\% of the line in both versions.
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=0.55\linewidth, alt={Bar chart of the probe's selectivity, its accuracy minus the control's, by layer: 2 points at layer 0, rising to 37 at layer 16, then falling to 16 at layer 32. Example data.}]{figures/selectivity}
+  \caption{A smaller figure, at 55\% of the line: the accuracy of the probe in \cref{fig:probe} minus the control's, layer by layer. Example data.}
+  \label{fig:selectivity}
 \end{figure}
 
 \subsection{Cross-references}
@@ -169,10 +186,35 @@ Tables use \texttt{booktabs} rules, as in \cref{tab:probe}.
   \label{tab:probe}
 \end{table}
 
+A larger table can be wider than the text on the web. Like a figure, a \texttt{table*} spans the page there, and \texttt{\textbackslash plxlayout} sets another width; in the PDF it stays within the text, set smaller. In any table, \texttt{\textbackslash best} and \texttt{\textbackslash secondbest} shade the best result and the second best in gold, and \texttt{\textbackslash tablesection\{n\}\{label\}} starts a group of rows on a tinted band, in both versions. \Cref{tab:models} compares five models.
+
+\begin{table*}[t]
+  \centering
+  \small
+  \setlength{\tabcolsep}{4.5pt}
+  \begin{tabular}{lrrrrrrrrr}
+    \toprule
+    & & & \multicolumn{4}{c}{Probe accuracy at depth (\%)} & & & \\
+    \cmidrule(lr){4-7}
+    Model & Parameters & Layers & 25\% & 50\% & 75\% & 100\% & Best layer & Control (\%) & Selectivity \\
+    \midrule
+    \tablesection{10}{Up to 8B parameters} \\
+    Example XS & 125M & 12 & 61.2 & 66.4 & 63.0 & 58.1 & 6 & 50.4 & 16.0 \\
+    Example S & 1B & 16 & 64.5 & 74.9 & 70.2 & 62.3 & 8 & 50.8 & 24.1 \\
+    Example M & 8B & 32 & 69.0 & 88.0 & 79.0 & 66.0 & 16 & 51.0 & 37.0 \\
+    \tablesection{10}{Larger models} \\
+    Example L & 70B & 80 & \secondbest{72.4} & \best{91.2} & \secondbest{84.3} & \best{72.9} & 40 & 50.6 & \best{40.6} \\
+    Example XL & 405B & 126 & \best{73.9} & \secondbest{90.8} & \best{86.0} & \secondbest{72.5} & 63 & 50.9 & \secondbest{39.9} \\
+    \bottomrule
+  \end{tabular}
+  \caption{A larger table, wider than the text on the web: the probe of \cref{fig:probe} on five models of different sizes, by relative depth, against the shuffled-label control at the best layer. Selectivity is the difference, in points. Gold marks the best result in each column, pale gold the second. Example data.}
+  \label{tab:models}
+\end{table*}
+
 \section{Publishing}
 \label{sec:publishing}
 
-Each article has a folder on the website, holding the web versions of its figures and their data. Pressing Sync copies the project from Overleaf, builds the page and opens a preview; merging publishes it. The text only ever moves one way, from Overleaf to the website, so edit it here. The PDF compiles with pdf\LaTeX, so the same project can go to arXiv.
+Each article has a folder on the website, holding the web versions of its figures, their data and the pictures for its cards. There, \texttt{npm run sync} copies the project from Overleaf and builds the page for a preview. The text only ever moves one way, from Overleaf to the website, so edit it here. The PDF compiles with pdf\LaTeX, so the same project can go to arXiv.
 
 \webonly{This paragraph appears only on the web: \texttt{\textbackslash webonly} and \texttt{\textbackslash pdfonly} hold text for one version.}
 

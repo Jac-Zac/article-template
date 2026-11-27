@@ -165,7 +165,7 @@
   height: 6px;
   border: 1px solid var(--toc-rule);
   border-radius: 50%;
-  background: var(--plx-cream);
+  background: var(--plx-page);
   transform: translate(-50%, -50%);
   transition: border-color 140ms ease, background 140ms ease;
 }
@@ -378,7 +378,7 @@ d-article > d-toc {
   overflow-y: auto;
   overscroll-behavior: contain;
   border: 1px solid var(--toc-rule);
-  background: color-mix(in srgb, var(--plx-cream) 94%, transparent);
+  background: color-mix(in srgb, var(--plx-page) 94%, transparent);
   box-shadow: 0 0.6rem 2rem rgb(0 0 0 / 12%);
   -webkit-backdrop-filter: blur(14px);
   backdrop-filter: blur(14px);

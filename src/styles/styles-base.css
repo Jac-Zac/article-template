@@ -22,7 +22,7 @@ html {
   font-feature-settings: "ss01", "cv11", "kern";
   letter-spacing: -0.006em;
   color: var(--plx-ink);
-  background-color: var(--plx-cream);
+  background-color: var(--plx-page);
   text-rendering: optimizeLegibility;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
@@ -36,7 +36,7 @@ html {
 body {
   margin: 0;
   color: var(--plx-ink);
-  background-color: var(--plx-cream);
+  background-color: var(--plx-page);
 }
 
 a {

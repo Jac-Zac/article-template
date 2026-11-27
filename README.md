@@ -14,6 +14,7 @@ An article is written once, in LaTeX on Overleaf, and becomes both a PDF (for ar
      article.json   {"main": "main.tex", "published": "2026-11-23", "url": "https://www.parallx.ai/research/<slug>/"}
      source/        the Overleaf project, as downloaded (never edited by hand)
      figures/       optional web versions of figures
+     cards/         pictures for the section cards (\sectioncard)
      data/          files those figures load
      head.html      optional styles and scripts for the page's <head>
    ```
@@ -36,11 +37,13 @@ To change the article later, edit it in Overleaf, replace `source/` with a fresh
 
 - `\standfirst{…}` under the title. Under the abstract: `\website{url}`, `\github`, `\huggingface`, `\arxiv` and `\resource`, each taking an optional `[text]` and drawn with a gold icon.
 - `\affiliation{key}{Name}[url]` and `\author[affiliation=key, core, corresponding=email]{Name}` for the byline.
-- `\plxlayout{outset|page|screen}` in a figure sets its width on the web (`figure*` is `page`).
+- `\sectioncard{sec:label}{picture}[text]` in the preamble adds a picture card under the title on the web, linking to a section and taking its number and title (or `[text]`). The picture is looked up in the article's web folder, then in the project; the PDF has no cards.
+- `\plxlayout{outset|page|screen}` in a figure or table sets its width on the web (`figure*` and `table*` are `page`). In the PDF both stay within the text.
+- In tables, `\best{…}` and `\secondbest{…}` shade the best result and the second best in gold (the best in bold), and `\tablesection{n}{Label}` starts a group of rows on a tinted band across `n` columns. Both versions draw them; on the web, tables follow the evaluation tables of thinkingmachines.ai, and a table wider than the screen scrolls with its labels kept in view.
 - The `callout` environment, `\model{…}` and `\dataset{…}` chips, and `\webonly{…}` / `\pdfonly{…}` for text in one version only.
 - `\plxspan{id}{text}` marks text that an interactive figure can update.
 
-Everything else is standard: `\cite`/`\citep`/`\citet` with a `.bib`, `\cref`/`\eqref`, `equation`/`align`, `figure`/`subfigure`, `table`/`tabular`, `lstlisting`, `\footnote`, `\appendix` and `\section*{Acknowledgements}`. Figures, tables, sections, appendices and equations get the same numbers in both versions.
+Everything else is standard: `\cite`/`\citep`/`\citet` with a `.bib`, `\cref`/`\eqref`, `equation`/`align`, `figure`/`subfigure`, `table`/`tabular` (with `booktabs` rules, `\multicolumn` and headers of several rows), `lstlisting`, `\footnote`, `\appendix` and `\section*{Acknowledgements}`. Figures, tables, sections, appendices and equations get the same numbers in both versions. A figure at the width of the text keeps a narrower `\includegraphics` width on the web, as a share of the column.
 
 ## Writing an article in HTML
 
@@ -49,6 +52,7 @@ Articles can also be written straight in HTML, the Distill way, with one script,
 - **Front matter**: also accepts `url`, `doi`, `journal`, `githubPath` (adds "Updates and corrections") and `license`. Authors can be marked `"core": true` (*) and `"corresponding": true` with an `"email"` (†).
 - **Structure**: `h2`–`h4` are numbered and linked. `<h2 appendix>` starts lettered appendices, and `no-toc` leaves a heading unnumbered. `<d-toc></d-toc>` adds the contents, and `<d-section-cards>` adds picture cards linking to sections.
 - **References**: an empty `<a class="fig-ref" href="#fig-id"></a>` becomes the figure's or table's number, or "§2.1" for a section.
+- **Tables**: `<mark class="plx-best">` and `<mark class="plx-secondbest">` shade results in gold, and a `<tr class="plx-table-section">` holding one `<th colspan>` starts a group of rows.
 
 ## Interactive figures
 

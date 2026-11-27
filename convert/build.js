@@ -170,24 +170,100 @@ function findFile(base, types) {
   return null;
 }
 
-/* Copies (or converts) an image into the output; returns its web path. */
-function publishImage(file, outDir, report) {
+/* Copies (or converts) an image into the output, in `folder`; returns its web path. */
+function publishImage(file, outDir, report, folder = 'figures') {
   const name = path.basename(file);
   const ext = path.extname(file).toLowerCase();
-  fs.mkdirSync(path.join(outDir, 'figures'), { recursive: true });
+  fs.mkdirSync(path.join(outDir, folder), { recursive: true });
   if (ext !== '.pdf') {
-    fs.copyFileSync(file, path.join(outDir, 'figures', name));
-    return 'figures/' + name;
+    fs.copyFileSync(file, path.join(outDir, folder, name));
+    return folder + '/' + name;
   }
   const stem = path.basename(file, ext);
-  const svg = path.join(outDir, 'figures', stem + '.svg');
+  const svg = path.join(outDir, folder, stem + '.svg');
   const result = spawnSync('pdftocairo', ['-svg', file, svg]);
-  if (!result.error && result.status === 0) return 'figures/' + stem + '.svg';
-  const png = path.join(outDir, 'figures', stem);
+  if (!result.error && result.status === 0) return folder + '/' + stem + '.svg';
+  const png = path.join(outDir, folder, stem);
   const raster = spawnSync('pdftoppm', ['-png', '-r', '200', '-singlefile', file, png]);
-  if (!raster.error && raster.status === 0) return 'figures/' + stem + '.png';
+  if (!raster.error && raster.status === 0) return folder + '/' + stem + '.png';
   report.error('cannot convert ' + file + ' for the web: install Poppler (pdftocairo), or add a web version');
-  return 'figures/' + name;
+  return folder + '/' + name;
+}
+
+/*
+  Tables, before Pandoc reads them. It ends a table's header at a partial
+  rule (\cmidrule, \cline), leaking the rule's columns into the next cell,
+  and reads one header row at most. The rules go (the web shows grouped
+  columns by spanning header cells), and every row between \toprule and the
+  first \midrule is marked, to become a header row after Pandoc.
+*/
+function prepareTables(body) {
+  const spans = latex.verbatimSpans(body);
+  return body.replace(/\\begin\{tabular\*?\}[\s\S]*?\\end\{tabular\*?\}/g, (tabular, offset) => {
+    if (latex.inSpans(spans, offset)) return tabular;
+    const t = tabular.replace(/\\(cmidrule|cline)(\([^)]*\))?\{[^}]*\}/g, '');
+    const top = /\\toprule(\s*\[[^\]]*\])?/.exec(t);
+    const mid = top ? t.indexOf('\\midrule', top.index + top[0].length) : -1;
+    if (!top || mid < 0) return t;
+    const start = top.index + top[0].length;
+    const pieces = t.slice(start, mid).split(/\\\\(?:\s*\[[^\]]*\])?/);
+    if (pieces.filter(p => p.trim()).length < 2) return t;
+    const head = pieces.map(p => (p.trim() ? '\\plxheadrow ' + p.replace(/^\s+/, '') : p)).join('\\\\');
+    return t.slice(0, start) + head + t.slice(mid);
+  });
+}
+
+/* Rows marked by prepareTables go into the table's header, as header cells. */
+function liftHeaderRows(doc, article) {
+  for (const table of Array.from(article.querySelectorAll('table'))) {
+    const marks = Array.from(table.querySelectorAll('span[data-plx-head-row]'));
+    if (!marks.length) continue;
+    let thead = table.querySelector('thead');
+    if (!thead) {
+      thead = doc.createElement('thead');
+      table.insertBefore(thead, table.querySelector('tbody'));
+    }
+    for (const mark of marks) {
+      let row = mark.parentNode;
+      while (row && row.tagName !== 'TR') row = row.parentNode;
+      mark.parentNode.removeChild(mark);
+      if (!row) continue;
+      for (const cell of Array.from(row.children)) {
+        if (cell.tagName !== 'TD') continue;
+        const th = doc.createElement('th');
+        for (const attr of Array.from(cell.attributes)) th.setAttribute(attr.name, attr.value);
+        th.innerHTML = cell.innerHTML.trim();
+        row.replaceChild(th, cell);
+      }
+      thead.appendChild(row);
+    }
+  }
+}
+
+/*
+  Section rows: a \tablesection, or a row whose one cell spans the table,
+  becomes a header cell across the table on a tinted band.
+*/
+function sectionRows(doc, article) {
+  for (const table of Array.from(article.querySelectorAll('table'))) {
+    const rows = Array.from(table.querySelectorAll('tr'));
+    const span = cell => parseInt(cell.getAttribute('colspan') || '1', 10);
+    const columns = Math.max(0, ...rows.map(r => Array.from(r.children).reduce((n, c) => n + span(c), 0)));
+    for (const row of rows) {
+      if (row.parentNode.tagName === 'THEAD') continue;
+      const mark = row.querySelector('span[data-plx-table-section]');
+      const cells = Array.from(row.children);
+      const filled = cells.filter(c => c.textContent.trim() || c.querySelector('img, mark'));
+      if (!mark && !(columns > 1 && filled.length === 1 && span(filled[0]) === columns)) continue;
+      const th = doc.createElement('th');
+      th.setAttribute('colspan', String(columns));
+      th.setAttribute('scope', 'rowgroup');
+      th.innerHTML = '<span class="plx-table-section__label">' + (mark ? mark.innerHTML : filled[0].innerHTML.trim()) + '</span>';
+      while (row.firstChild) row.removeChild(row.firstChild);
+      row.appendChild(th);
+      row.className = 'plx-table-section';
+    }
+  }
 }
 
 // -------------------------------------------------------------------- build --
@@ -214,11 +290,12 @@ function build(articleDir, outDir, options) {
   for (const name of macros.unsupported) {
     report.warn(name + ' has an optional argument, which KaTeX does not support in display equations');
   }
-  // A figure* spans the page on the web: Pandoc reads it as a plain figure.
+  // A figure* or table* spans the page on the web: Pandoc reads them as
+  // plain figures and tables.
   const widened = rawBody
-    .replace(/\\begin\{figure\*\}(\s*\[[^\]]*\])?/g, (w, place) => '\\begin{figure}' + (place || '') + '\\plxlayout{wide}')
-    .replace(/\\end\{figure\*\}/g, '\\end{figure}');
-  const numbered = latex.numberEquations(widened);
+    .replace(/\\begin\{(figure|table)\*\}(\s*\[[^\]]*\])?/g, (w, env, place) => '\\begin{' + env + '}' + (place || '') + '\\plxlayout{wide}')
+    .replace(/\\end\{(figure|table)\*\}/g, '\\end{$1}');
+  const numbered = latex.numberEquations(prepareTables(widened));
   const labels = Object.assign(latex.scanLabels(numbered.body), numbered.labels);
 
   // The body, through Pandoc.
@@ -348,6 +425,14 @@ function build(articleDir, outDir, options) {
       img = replacement;
     }
     img.removeAttribute('style');
+    // A width given as a fraction of the line (width=0.5\linewidth) is kept
+    // in figures at the width of the text; wider layouts fill their width.
+    const share = img.getAttribute('data-plx-width');
+    img.removeAttribute('data-plx-width');
+    let holder = img.parentNode;
+    while (holder && holder.tagName !== 'FIGURE') holder = holder.parentNode;
+    const widened = holder && /(^|\s)l-(?!body(\s|$))/.test(holder.className);
+    if (share && !widened) img.setAttribute('style', 'width: ' + share + '%');
     if (img.getAttribute('alt')) {
       img.setAttribute('alt', img.getAttribute('alt').replace(/\\([%&$#_{}])/g, '$1').replace(/~/g, '\u00a0'));
     }
@@ -381,6 +466,9 @@ function build(articleDir, outDir, options) {
     }
   }
 
+  liftHeaderRows(doc, article);
+  sectionRows(doc, article);
+
   // Tables with captions become numbered tables.
   for (const div of Array.from(article.querySelectorAll('div[id]'))) {
     const table = Array.from(div.children).find(c => c.tagName === 'TABLE');
@@ -388,9 +476,13 @@ function build(articleDir, outDir, options) {
     const figure = doc.createElement('figure');
     figure.id = div.id;
     figure.className = ['plx-table'].concat(Array.from(div.classList).map(c => LAYOUTS[c]).filter(Boolean)).join(' ');
-    // The caption goes under the table, as in the PDF.
+    // The caption goes under the table, as in the PDF. The table scrolls
+    // sideways on its own when it is wider than the column; the caption stays.
     const caption = table.querySelector('caption');
-    figure.appendChild(table);
+    const scroller = doc.createElement('div');
+    scroller.className = 'plx-table-scroll';
+    scroller.appendChild(table);
+    figure.appendChild(scroller);
     if (caption) {
       const figcaption = doc.createElement('figcaption');
       figcaption.innerHTML = caption.innerHTML.replace(/^\s*<p>([\s\S]*)<\/p>\s*$/, '$1');
@@ -475,6 +567,21 @@ function build(articleDir, outDir, options) {
   const head = fs.existsSync(headFile) ? fs.readFileSync(headFile, 'utf8') : '';
   if (head) interactive = true;
 
+  // Picture cards under the title, one per section (\sectioncard). The
+  // template numbers them and takes the section's title unless given text.
+  const cardLinks = front.cards.map(card => {
+    const info = labels[card.label];
+    if (!info) report.error('\\sectioncard for a label that does not exist: ' + card.label);
+    else if (info.kind !== 'section') report.error('\\sectioncard must point at a section: ' + card.label);
+    const picture = findFile(path.join(articleDir, card.picture), WEB_IMAGE_TYPES) ||
+      findFile(path.join(sourceDir, card.picture), SOURCE_IMAGE_TYPES);
+    if (!picture) report.error('card picture not found in the web folder or the project: ' + card.picture);
+    const img = picture ? '<img src="' + escapeHTML(publishImage(picture, outDir, report, 'cards')) + '" alt="">' : '';
+    const text = card.text ? escapeHTML(textOf(fragmentToHTML(card.text, macros.latex, cwd, report, true))) : '';
+    return '<a href="#' + latex.toId(card.label) + '">' + img + text + '</a>';
+  });
+  const cardsBlock = cardLinks.length ? '<d-section-cards>\n' + cardLinks.join('\n') + '\n</d-section-cards>\n' : '';
+
   // The page.
   const base = opts.templateBase.replace(/\/?$/, '/');
   const abstractBlock = abstractHTML || links.length ? '<div class="plx-abstract">\n' + abstractHTML +
@@ -500,7 +607,7 @@ ${head}
 <d-title>
 <h1>${titleHTML}</h1>
 ${standfirstHTML ? '<p>' + standfirstHTML + '</p>\n' : ''}</d-title>
-<d-byline></d-byline>
+${cardsBlock}<d-byline></d-byline>
 <d-article>
 ${toc}${abstractBlock}${article.innerHTML.trim()}
 </d-article>

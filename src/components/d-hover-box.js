@@ -45,8 +45,8 @@ const T = Template('d-hover-box', `
   width: 100%;
   border: 1px solid var(--plx-rule);
   border: 1px solid color-mix(in srgb, var(--plx-gold-deep) 45%, var(--plx-rule));
-  background-color: var(--plx-cream);
-  background-color: color-mix(in srgb, var(--plx-cream) 95%, transparent);
+  background-color: var(--plx-page);
+  background-color: color-mix(in srgb, var(--plx-page) 95%, transparent);
   box-shadow: 0 0.6rem 2rem rgba(0, 0, 0, 0.12);
   border-radius: 8px;
   box-sizing: border-box;

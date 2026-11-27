@@ -12,6 +12,9 @@
 
   /* Surfaces */
   --plx-cream: #f4f1ea;
+  /* Articles sit on white; the beige (--plx-cream) marks the site's menu bar
+     and the abstract. Anything drawn "on the page" uses --plx-page. */
+  --plx-page: #ffffff;
   --plx-paper: #eef1ed;
   --plx-paper-2: #e5e9e4;
   --plx-white: #fff;
@@ -39,11 +42,17 @@
 
   /* Code blocks: a dark panel in the footer's ink, with the plxviz palette
      lightened for it (each 6.5:1 or more). Inline code stays on paper. */
-  /* The abstract's panel, in a pastel gold, with links a shade deeper than
-     --plx-gold-ink to keep 4.6:1 on it. */
-  --plx-abstract-bg: #f1e8d1;
-  --plx-abstract-border: #e2d2a6;
-  --plx-abstract-link: #846200;
+  /* The abstract's panel: beige on the white page. */
+  --plx-abstract-bg: var(--plx-cream);
+  --plx-abstract-border: color-mix(in srgb, var(--plx-ink) 8%, var(--plx-cream));
+
+  /* Tables: the best result and the second best (\best, \secondbest), the
+     band of a section row and the tint of the row under the pointer. */
+  --plx-best: color-mix(in srgb, var(--plx-gold-soft) 75%, var(--plx-page));
+  --plx-secondbest: color-mix(in srgb, var(--plx-gold-soft) 32%, var(--plx-page));
+  --plx-table-section: color-mix(in srgb, var(--plx-ink) 5%, var(--plx-page));
+  --plx-table-hover: color-mix(in srgb, var(--plx-ink) 3%, transparent);
+  --plx-table-hover-solid: color-mix(in srgb, var(--plx-ink) 3%, var(--plx-page));
 
   /* Code blocks: a light gold panel, as in the PDF. */
   --plx-code-bg: #fbf6e9;

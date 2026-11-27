@@ -104,7 +104,7 @@
   padding: 0.5rem 0.7rem;
   border: 1px solid color-mix(in srgb, var(--plx-gold-deep, #a37f1f) 30%, var(--plx-rule, #cfd6d0));
   border-radius: 8px;
-  background: color-mix(in srgb, var(--plx-cream, #f4f1ea) 96%, transparent);
+  background: color-mix(in srgb, var(--plx-page, #fff) 96%, transparent);
   box-shadow: 0 0.4rem 1.4rem rgb(0 0 0 / 10%);
   -webkit-backdrop-filter: blur(10px);
   backdrop-filter: blur(10px);

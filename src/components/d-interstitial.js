@@ -28,7 +28,7 @@ const T = Template('d-interstitial', `
   height: 100%;
   top: 0;
   left: 0;
-  background: var(--plx-cream);
+  background: var(--plx-page);
   color: var(--plx-ink-1);
   font-family: var(--plx-font-body);
 

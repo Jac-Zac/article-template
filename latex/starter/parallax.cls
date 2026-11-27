@@ -13,7 +13,7 @@
 % the website converter can read them; a standfirst; links with icons instead
 % of metadata rows; margin notes set as footnotes; one callout box instead of
 % three; commands for the web version (\plxspan, \plxlayout, \webonly,
-% \pdfonly); the Silico mark and other Goodfire-specific commands removed.
+% \pdfonly, \sectioncard); the Silico mark and other Goodfire-specific commands removed.
 %
 % The GitHub, Hugging Face and arXiv icons in parallax-assets/ come from
 % Simple Icons (CC0); the globe and link icons are Parallax's own.
@@ -93,12 +93,29 @@
 \definecolor{plxgoldsoft}{HTML}{E8C97A}
 \definecolor{plxmodelbg}{HTML}{F4EBD6}
 \definecolor{plxdatabg}{HTML}{E9EDE8}
+% Tables: the best result and the second best, and the band of a section row
+% (as on the web, mixed here on white paper).
+\definecolor{plxbest}{HTML}{EED69B}
+\definecolor{plxsecondbest}{HTML}{F8EFD7}
+\definecolor{plxtablesection}{HTML}{F0EFEC}
 \AtBeginDocument{\color{plxink}}
 
 % -------------------------------------------------------------- packages --
 \RequirePackage{mathtools,amssymb,amsfonts,amsthm,bm}
 \RequirePackage{subcaption,float}
 \RequirePackage{booktabs,multirow}
+
+% \best{x} and \secondbest{x}: the best result and the second best, shading
+% their cell in a table (the best also in bold), or marking them in a line
+% of text such as a caption. \tablesection{n}{Label}: a row across n columns
+% on a tinted band, starting a group of rows; write \\ after it.
+\def\plx@tabulars{,tabular,tabular*,tabularx,longtable,array,}
+\newcommand{\plx@shade}[2]{%
+  \edef\plx@test{\noexpand\in@{,\@currenvir,}{\plx@tabulars}}\plx@test
+  \ifin@\cellcolor{#1}#2\else{\setlength{\fboxsep}{1.5pt}\colorbox{#1}{#2}}\fi}
+\DeclareRobustCommand{\best}[1]{\plx@shade{plxbest}{\textbf{#1}}}
+\DeclareRobustCommand{\secondbest}[1]{\plx@shade{plxsecondbest}{#1}}
+\newcommand{\tablesection}[2]{\rowcolor{plxtablesection}\multicolumn{#1}{l}{\textbf{#2}}}
 \RequirePackage{enumitem}
 \RequirePackage[most]{tcolorbox}
 \RequirePackage{etoolbox}
@@ -195,6 +212,9 @@
 %                                 optional links under the abstract, each
 %                                 with a gold icon; the text defaults to the
 %                                 address
+%   \sectioncard{label}{picture}[text]
+%                                 a picture card under the title on the web,
+%                                 linking to a section; nothing in the PDF
 % and \maketitle at the start of the document.
 
 \newcommand{\plx@title}{}
@@ -229,6 +249,9 @@
   \IfValueTF{#2}{\plx@declarelink{arxiv}{#1}[#2]}{\plx@declarelink{arxiv}{#1}}}
 \NewDocumentCommand{\resource}{m o}{%
   \IfValueTF{#2}{\plx@declarelink{link}{#1}[#2]}{\plx@declarelink{link}{#1}}}
+
+% Section cards are for the web only: the converter reads them.
+\NewDocumentCommand{\sectioncard}{m m o}{}
 
 \NewDocumentCommand{\affiliation}{m m o}{%
   \expandafter\gdef\csname plx@aff@name@#1\endcsname{#2}%

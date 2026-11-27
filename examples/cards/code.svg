@@ -1,12 +1,13 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 200" fill="none">
-  <rect x="34" y="26" width="164" height="118" rx="6" fill="#151c19"/>
+  <rect x="34.5" y="26.5" width="163" height="117" rx="6" fill="#fbf6e9" stroke="#e2d2a6"/>
+  <rect x="168" y="33" width="22" height="9" rx="2.5" fill="#fbf6e9" stroke="#d8cfb9"/>
   <g stroke-width="4" stroke-linecap="round">
-    <path d="M50 46h22" stroke="#d7aa3d"/><path d="M80 46h48" stroke="#eff1e9"/>
-    <path d="M50 62h26" stroke="#d7aa3d"/><path d="M84 62h40" stroke="#ae96c1"/><path d="M132 62h22" stroke="#eff1e9"/>
-    <path d="M64 78h40" stroke="#a9b0aa"/>
-    <path d="M64 94h30" stroke="#d7aa3d"/><path d="M102 94h50" stroke="#eff1e9"/>
-    <path d="M78 110h44" stroke="#eff1e9"/><path d="M130 110h20" stroke="#7ba5c0"/>
-    <path d="M64 126h28" stroke="#d7aa3d"/><path d="M100 126h34" stroke="#87a795"/>
+    <path d="M50 46h22" stroke="#896600"/><path d="M80 46h48" stroke="#303631"/>
+    <path d="M50 62h26" stroke="#896600"/><path d="M84 62h40" stroke="#303631"/><path d="M132 62h22" stroke="#9aa19b"/>
+    <path d="M64 78h40" stroke="#9aa19b"/>
+    <path d="M64 94h30" stroke="#896600"/><path d="M102 94h50" stroke="#303631"/>
+    <path d="M78 110h44" stroke="#303631"/><path d="M130 110h20" stroke="#606a63"/>
+    <path d="M64 126h28" stroke="#896600"/><path d="M100 126h34" stroke="#606a63"/>
   </g>
   <rect x="150" y="96.5" width="118" height="82" rx="3" fill="#fffdf8" stroke="#d8cfb9"/>
   <path d="M162 117h94" stroke="#606a63" stroke-width="1.2"/>

@@ -368,44 +368,108 @@ d-figure {
   display: inline-block;
 }
 
-/* Tables */
+/* Tables, after the evaluation tables of thinkingmachines.ai: tall rows
+   with fine rules and no frame, a rule after the label column, tinted
+   section rows (\tablesection) and gold blocks for the best results (\best,
+   \secondbest). */
 
 d-article table {
-  border-collapse: collapse;
+  border-collapse: separate;
+  border-spacing: 0;
   margin-bottom: 1.5rem;
-  font-size: 15px;
-  line-height: 1.5;
+  font-size: 14px;
+  line-height: 1.35;
   font-variant-numeric: tabular-nums;
-  border-bottom: 1px solid var(--plx-rule);
-}
-
-d-article table th {
-  font-weight: 600;
-  color: var(--plx-ink);
-  border-bottom: 1px solid var(--plx-rule);
-}
-
-d-article table td {
-  border-bottom: 1px solid var(--plx-rule-soft);
-}
-
-d-article table tr:last-of-type td {
-  border-bottom: none;
 }
 
 d-article table th,
 d-article table td {
-  padding: 0.45em 1.25em 0.45em 0;
-  vertical-align: top;
+  box-sizing: border-box;
+  height: 2.75rem;
+  padding: 0.25rem 1rem;
+  vertical-align: middle;
+  border-bottom: 1px solid var(--plx-rule-soft);
 }
 
-d-article table th:last-child,
-d-article table td:last-child {
-  padding-right: 0;
+d-article table th {
+  font-weight: 500;
+  color: var(--plx-ink);
 }
 
-d-article table tbody :first-child td {
-  padding-top: 0.6em;
+d-article table thead tr:last-child th {
+  border-bottom-color: var(--plx-rule);
+}
+
+d-article table tbody tr:last-child > * {
+  border-bottom: none;
+}
+
+/* The labels are ruled off from the results. */
+d-article table :is(th, td):first-child {
+  box-shadow: inset -1px 0 0 var(--plx-rule-soft);
+}
+
+d-article table tbody tr:hover {
+  background-color: var(--plx-table-hover);
+}
+
+/* A section row: one cell across the table, on a tinted band. */
+d-article table tr.plx-table-section > * {
+  height: 2.5rem;
+  background-color: var(--plx-table-section);
+  font-weight: 600;
+  text-align: left;
+  box-shadow: none;
+  border-bottom: none;
+}
+
+/* The best result and the second best: a gold block filling the cell,
+   or a gold mark in running text. */
+d-article mark.plx-best,
+d-article mark.plx-secondbest {
+  color: inherit;
+  background-color: var(--plx-best);
+  padding: 0 0.2em;
+  border-radius: 2px;
+}
+
+d-article mark.plx-best {
+  font-weight: 600;
+}
+
+d-article mark.plx-secondbest {
+  background-color: var(--plx-secondbest);
+}
+
+d-article table :is(td, th) > mark:is(.plx-best, .plx-secondbest):only-child {
+  display: block;
+  margin: 0 -0.5rem;
+  padding: 0.35rem 0.5rem;
+  border-radius: 0;
+}
+
+/* Tables wider than the column scroll sideways; their labels, and the
+   labels of section rows, stay put. */
+d-article figure.plx-table :is(th, td):first-child {
+  position: sticky;
+  left: 0;
+  z-index: 1;
+  white-space: nowrap;
+  background-color: var(--plx-page);
+}
+
+d-article figure.plx-table tbody tr:hover > :first-child {
+  background-color: var(--plx-table-hover-solid);
+}
+
+d-article figure.plx-table tr.plx-table-section > :first-child {
+  position: static;
+  background-color: var(--plx-table-section);
+}
+
+d-article .plx-table-section__label {
+  position: sticky;
+  left: 1rem;
 }
 
 d-article table caption {
@@ -430,7 +494,7 @@ d-article .eq-anchor {
   scroll-margin-top: 6rem;
 }
 
-d-article figure.plx-table {
+d-article figure.plx-table .plx-table-scroll {
   overflow-x: auto;
 }
 
@@ -440,6 +504,38 @@ d-article figure.plx-table figcaption {
 
 d-article figure.plx-table table {
   margin-bottom: 0;
+}
+
+/* Headers of several rows: only cells spanning columns are ruled off, as
+   \cmidrule does in the PDF. */
+d-article table thead tr:not(:last-child) th {
+  border-bottom: none;
+  padding-bottom: 0.2em;
+}
+
+d-article table thead tr:not(:last-child) th[colspan] {
+  border-bottom: 1px solid var(--plx-rule);
+}
+
+/* A table set wider than the text (table*, or \plxlayout) fills its width. */
+d-article figure.plx-table:is(.l-body-outset, .l-page, .l-page-outset, .l-screen, .l-screen-inset) table {
+  width: 100%;
+}
+
+/* An image given a share of the column (width=0.5\linewidth in LaTeX) is
+   centred in it. */
+d-article figure img[style*="width"] {
+  display: block;
+  margin-left: auto;
+  margin-right: auto;
+}
+
+/* On phones a share of the column gets small: such images take at least
+   20rem (or the whole column). */
+@media (max-width: 640px) {
+  d-article figure img[style*="width"] {
+    min-width: min(100%, 20rem);
+  }
 }
 
 d-article .plx-callout {
@@ -514,10 +610,6 @@ d-article .plx-abstract p {
 
 d-article .plx-abstract > :last-child {
   margin-bottom: 0;
-}
-
-d-article .plx-abstract a.plx-link {
-  color: var(--plx-abstract-link);
 }
 
 @media (max-width: 520px) {

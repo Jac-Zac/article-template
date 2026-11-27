@@ -40,6 +40,7 @@ local IGNORED = {
   linebreak = true, crefalias = true, crefname = true, Crefname = true,
   phantomsection = true, addcontentsline = true, nocite = true,
   setlength = true, addtolength = true, captionsetup = true, ['break'] = true,
+  rowcolor = true, cellcolor = true, rowcolors = true,
 }
 
 local UNSUPPORTED_ENVIRONMENTS = {
@@ -158,6 +159,17 @@ local function convert_command(text, block)
   if CHIPS[bare] then
     return html_inline('<code class="plx-chip plx-chip--' .. CHIPS[bare] .. '">' ..
       escape_html(m[1] or '') .. '</code>')
+  end
+  if bare == 'best' or bare == 'secondbest' then
+    return html_inline('<mark class="plx-' .. bare .. '">' .. fragment_html(m[1] or '', true) .. '</mark>')
+  end
+  if bare == 'tablesection' then
+    -- Becomes a section row (see sectionRows in build.js).
+    return html_inline('<span data-plx-table-section>' .. fragment_html(m[2] or '', true) .. '</span>')
+  end
+  if bare == 'plxheadrow' then
+    -- Marks a header row of a table (see prepareTables in build.js).
+    return html_inline('<span data-plx-head-row></span>')
   end
   if bare == 'plxspan' then
     return html_inline('<span id="' .. escape_html(m[1] or '') .. '">' ..
@@ -293,9 +305,15 @@ filter = {
 
   Image = function(el)
     -- Written by hand so that PDF images keep their description: Pandoc
-    -- would embed them without one. The build finds the file.
+    -- would embed them without one. The build finds the file. A width that
+    -- is a fraction of the line (Pandoc gives it as a percentage) is kept.
+    local width = ''
+    local share = tonumber((el.attributes.width or ''):match('^([%d.]+)%%$'))
+    if share and share > 0 and share < 100 then
+      width = ' data-plx-width="' .. string.format('%g', share) .. '"'
+    end
     return html_inline('<img src="' .. escape_html(el.src) .. '" alt="' ..
-      escape_html(pandoc.utils.stringify(el.caption)) .. '">')
+      escape_html(pandoc.utils.stringify(el.caption)) .. '"' .. width .. '>')
   end,
 
   Math = function(el)
@@ -406,11 +424,24 @@ filter = {
 
   Blocks = function(blocks)
     -- \paragraph{Label.} becomes a bold label at the start of its paragraph.
+    -- A \plxlayout in a table: Pandoc moves it out, before the table, and it
+    -- goes back to the table here (figures keep theirs; see Figure).
     local out = pandoc.Blocks({})
+    local layout = nil
     local i = 1
     while i <= #blocks do
       local b = blocks[i]
       local nextb = blocks[i + 1]
+      if b.t == 'RawBlock' and raw_latex(b) then
+        layout = b.text:match('^%s*\\plxlayout{(%a+)}%s*$') or layout
+      elseif b.t == 'Div' and layout then
+        for _, c in ipairs(b.content) do
+          if c.t == 'Table' then b.classes:insert('plx-layout-' .. layout) break end
+        end
+        layout = nil
+      else
+        layout = nil
+      end
       if b.t == 'Header' and b.level >= 5 and nextb and nextb.t == 'Para' then
         local inlines = pandoc.Inlines({ pandoc.Strong(b.content), pandoc.Space() })
         inlines:extend(nextb.content)
