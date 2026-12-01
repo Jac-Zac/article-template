@@ -210,18 +210,6 @@ function readFrontMatter(preamble) {
     const text = args.slice(args.indexOf(url) + 1).find(a => a.optional);
     links.push({ kind: kinds[lm[1]], url: url.text.trim(), text: text ? text.text.trim() : undefined });
   }
-  // Picture cards under the title, on the web only: \sectioncard{label}{picture}[text].
-  const cards = [];
-  const cardRe = /\\sectioncard(?![A-Za-z@])/g;
-  let cm;
-  while ((cm = cardRe.exec(preamble))) {
-    const { args, end } = readArgs(preamble, cm.index + cm[0].length, 3);
-    cardRe.lastIndex = end;
-    const required = args.filter(a => !a.optional);
-    if (required.length < 2) continue;
-    const text = args.slice(args.indexOf(required[1]) + 1).find(a => a.optional);
-    cards.push({ label: required[0].text.trim(), picture: required[1].text.trim(), text: text ? text.text.trim() : undefined });
-  }
   const bibliography = (findCommands(preamble, 'addbibresource', 1)[0] || { args: [] }).args.map(a => a.text)[0];
   return {
     title: one('title'),
@@ -231,7 +219,6 @@ function readFrontMatter(preamble) {
     affiliations,
     authors,
     links,
-    cards,
     bibliography,
   };
 }

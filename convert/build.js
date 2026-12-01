@@ -567,25 +567,32 @@ function build(articleDir, outDir, options) {
   const head = fs.existsSync(headFile) ? fs.readFileSync(headFile, 'utf8') : '';
   if (head) interactive = true;
 
-  // Picture cards under the title, one per section (\sectioncard). The
-  // template numbers them and takes the section's title unless given text.
-  const cardLinks = front.cards.map(card => {
-    const info = labels[card.label];
-    if (!info) report.error('\\sectioncard for a label that does not exist: ' + card.label);
-    else if (info.kind !== 'section') report.error('\\sectioncard must point at a section: ' + card.label);
-    const picture = findFile(path.join(articleDir, card.picture), WEB_IMAGE_TYPES) ||
-      findFile(path.join(sourceDir, card.picture), SOURCE_IMAGE_TYPES);
-    if (!picture) report.error('card picture not found in the web folder or the project: ' + card.picture);
+  // Picture cards under the title, one per section: the web version's own,
+  // so they are listed in article.json ("cards") and their pictures sit in
+  // the web folder. The template numbers them and takes the section's title
+  // unless given text.
+  const cardLinks = (Array.isArray(settings.cards) ? settings.cards : []).map(card => {
+    const label = String(card.section || '');
+    const info = labels[label];
+    if (!info) report.error('a card for a section label that does not exist: ' + (label || '(none)'));
+    else if (info.kind !== 'section') report.error('a card must point at a section: ' + label);
+    const picture = card.picture ? findFile(path.join(articleDir, card.picture), WEB_IMAGE_TYPES) : null;
+    if (!picture) report.error('card picture not found in the web folder: ' + (card.picture || '(none)'));
     const img = picture ? '<img src="' + escapeHTML(publishImage(picture, outDir, report, 'cards')) + '" alt="">' : '';
-    const text = card.text ? escapeHTML(textOf(fragmentToHTML(card.text, macros.latex, cwd, report, true))) : '';
-    return '<a href="#' + latex.toId(card.label) + '">' + img + text + '</a>';
+    return '<a href="#' + latex.toId(label) + '">' + img + escapeHTML(card.text || '') + '</a>';
   });
   const cardsBlock = cardLinks.length ? '<d-section-cards>\n' + cardLinks.join('\n') + '\n</d-section-cards>\n' : '';
 
   // The page.
   const base = opts.templateBase.replace(/\/?$/, '/');
-  const abstractBlock = abstractHTML || links.length ? '<div class="plx-abstract">\n' + abstractHTML +
-    (links.length ? '\n<p class="plx-links">' + links.join('\n') + '</p>' : '') + '\n</div>\n' : '';
+  // The abstract, labelled as in the PDF, then the links.
+  const abstractLabel = abstractHTML
+    ? '<div class="plx-abstract__label" id="plx-abstract-label">Abstract</div>\n' : '';
+  const abstractBlock = abstractHTML || links.length
+    ? '<div class="plx-abstract"' + (abstractHTML ? ' role="region" aria-labelledby="plx-abstract-label"' : '') + '>\n' +
+      abstractLabel + abstractHTML +
+      (links.length ? '\n<p class="plx-links">' + links.join('\n') + '</p>' : '') + '\n</div>\n'
+    : '';
   const toc = settings.toc === false ? '' : '<d-toc></d-toc>\n';
   const bibliographyTag = bibFiles.length
     ? '<d-bibliography src="' + escapeHTML(path.basename(bibFiles[0])) + '"></d-bibliography>\n' : '';

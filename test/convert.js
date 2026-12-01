@@ -41,9 +41,7 @@ describe("LaTeX converter", function() {
         \author[affiliation={plx, uni}, corresponding=sam@example.com]{Sam Placeholder}
         \abstract{An abstract.}
         \github{https://github.com/parallx-ai/article-template}
-        \huggingface{https://huggingface.co/parallx-ai}[Models]
-        \sectioncard{sec:intro}{cards/intro}
-        \sectioncard{sec:results}{cards/results}[What we found]`);
+        \huggingface{https://huggingface.co/parallx-ai}[Models]`);
       expect(front.title).to.equal("A \\emph{title}");
       expect(front.standfirst).to.equal("One line.");
       expect(front.affiliations.plx).to.deep.equal({ name: "Parallax", url: "https://www.parallx.ai/" });
@@ -54,10 +52,6 @@ describe("LaTeX converter", function() {
       expect(front.links).to.deep.equal([
         { kind: "github", url: "https://github.com/parallx-ai/article-template", text: undefined },
         { kind: "huggingface", url: "https://huggingface.co/parallx-ai", text: "Models" },
-      ]);
-      expect(front.cards).to.deep.equal([
-        { label: "sec:intro", picture: "cards/intro", text: undefined },
-        { label: "sec:results", picture: "cards/results", text: "What we found" },
       ]);
     });
 
@@ -200,7 +194,7 @@ describe("LaTeX converter", function() {
       expect(table).to.contain('<mark class="plx-best">91.2</mark>');
     });
 
-    it_("should put a card under the title for each \\sectioncard", function() {
+    it_("should put a card under the title for each card in article.json", function() {
       const cards = html.match(/<d-section-cards>([\s\S]*?)<\/d-section-cards>/)[1];
       expect(cards.match(/<a href="#[^"]+">/g)).to.deep.equal([
         '<a href="#sec-page">', '<a href="#sec-figures">', '<a href="#sec-notes">', '<a href="#sec-code">', '<a href="#sec-publishing">',
@@ -219,6 +213,10 @@ describe("LaTeX converter", function() {
     it_("should move the acknowledgements to the closing section and mark the appendix", function() {
       expect(html).to.match(/<d-appendix>\s*<h3>Acknowledgements<\/h3>/);
       expect(html).to.contain('<h2 id="app-convert" appendix="">');
+    });
+
+    it_("should label the abstract, as in the PDF", function() {
+      expect(html).to.match(/<div class="plx-abstract" role="region" aria-labelledby="plx-abstract-label">\s*<div class="plx-abstract__label" id="plx-abstract-label">Abstract<\/div>\s*<p>This project is the starting point/);
     });
 
     it_("should link the code and models, but not the page itself, with icons", function() {

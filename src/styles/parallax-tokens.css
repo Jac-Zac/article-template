@@ -12,8 +12,8 @@
 
   /* Surfaces */
   --plx-cream: #f4f1ea;
-  /* Articles sit on white; the beige (--plx-cream) marks the site's menu bar
-     and the abstract. Anything drawn "on the page" uses --plx-page. */
+  /* Articles sit on white; the beige (--plx-cream) marks the site's menu
+     bar. Anything drawn "on the page" uses --plx-page. */
   --plx-page: #ffffff;
   --plx-paper: #eef1ed;
   --plx-paper-2: #e5e9e4;
@@ -42,10 +42,6 @@
 
   /* Code blocks: a dark panel in the footer's ink, with the plxviz palette
      lightened for it (each 6.5:1 or more). Inline code stays on paper. */
-  /* The abstract's panel: beige on the white page. */
-  --plx-abstract-bg: var(--plx-cream);
-  --plx-abstract-border: color-mix(in srgb, var(--plx-ink) 8%, var(--plx-cream));
-
   /* Tables: the best result and the second best (\best, \secondbest), the
      band of a section row and the tint of the row under the pointer. */
   --plx-best: color-mix(in srgb, var(--plx-gold-soft) 75%, var(--plx-page));

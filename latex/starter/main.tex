@@ -21,13 +21,6 @@ This project is the starting point for a Parallax article. You write it in Overl
 \github{https://github.com/parallx-ai/article-template}
 \huggingface{https://huggingface.co/parallx-ai}[Example models]
 
-% Picture cards under the title, on the web only: one per section.
-\sectioncard{sec:page}{cards/page}
-\sectioncard{sec:figures}{cards/figures}
-\sectioncard{sec:notes}{cards/notes}[Notes and citations]
-\sectioncard{sec:code}{cards/code}
-\sectioncard{sec:publishing}{cards/publishing}
-
 \begin{document}
 
 \maketitle
@@ -49,8 +42,7 @@ Everything above \texttt{\textbackslash begin\{document\}} describes the article
   \item \texttt{\textbackslash title} and, if you like, \texttt{\textbackslash standfirst} for a line under it;
   \item \texttt{\textbackslash affiliation\{key\}\{Name\}[url]} once for each affiliation;
   \item \texttt{\textbackslash author[affiliation=key, core, corresponding=email]\{Name\}} for each author, in order, with \texttt{affiliation=\{a, b\}} for several;
-  \item \texttt{\textbackslash abstract} and, optionally, links with icons: \texttt{\textbackslash website\{url\}}, \texttt{\textbackslash github}, \texttt{\textbackslash huggingface}, \texttt{\textbackslash arxiv} and \texttt{\textbackslash resource}, each with an optional \texttt{[text]} to show instead of the address;
-  \item \texttt{\textbackslash sectioncard\{sec:label\}\{picture\}[text]}, if you like, for a picture card under the title on the web that links to a section. Cards take the section's number and title, or \texttt{[text]} instead; the pictures go in the article's folder on the website, and the PDF has no cards.
+  \item \texttt{\textbackslash abstract} and, optionally, links with icons: \texttt{\textbackslash website\{url\}}, \texttt{\textbackslash github}, \texttt{\textbackslash huggingface}, \texttt{\textbackslash arxiv} and \texttt{\textbackslash resource}, each with an optional \texttt{[text]} to show instead of the address.
 \end{itemize}
 
 Affiliations are numbered only when the authors do not all share the same ones, as here. The running text of the PDF is set as in the NeurIPS style, so that it sits close to the maths.
@@ -214,13 +206,13 @@ A larger table can be wider than the text on the web. Like a figure, a \texttt{t
 \section{Publishing}
 \label{sec:publishing}
 
-Each article has a folder on the website, holding the web versions of its figures, their data and the pictures for its cards. There, \texttt{npm run sync} copies the project from Overleaf and builds the page for a preview. The text only ever moves one way, from Overleaf to the website, so edit it here. The PDF compiles with pdf\LaTeX, so the same project can go to arXiv.
+Each article has a folder on the website, holding the web versions of its figures, their data, and the picture cards that open the web page, one per section. There, \texttt{npm run sync} copies the project from Overleaf and builds the page for a preview. The text only ever moves one way, from Overleaf to the website, so edit it here. The PDF compiles with pdf\LaTeX, so the same project can go to arXiv.
 
 \webonly{This paragraph appears only on the web: \texttt{\textbackslash webonly} and \texttt{\textbackslash pdfonly} hold text for one version.}
 
 \appendix
 
-\section{What converts}
+\section{\LaTeX{} to HTML Conversion}
 \label{app:convert}
 
 \subsection{Supported}

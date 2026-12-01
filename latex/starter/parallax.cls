@@ -13,7 +13,7 @@
 % the website converter can read them; a standfirst; links with icons instead
 % of metadata rows; margin notes set as footnotes; one callout box instead of
 % three; commands for the web version (\plxspan, \plxlayout, \webonly,
-% \pdfonly, \sectioncard); the Silico mark and other Goodfire-specific commands removed.
+% \pdfonly); the Silico mark and other Goodfire-specific commands removed.
 %
 % The GitHub, Hugging Face and arXiv icons in parallax-assets/ come from
 % Simple Icons (CC0); the globe and link icons are Parallax's own.
@@ -212,9 +212,6 @@
 %                                 optional links under the abstract, each
 %                                 with a gold icon; the text defaults to the
 %                                 address
-%   \sectioncard{label}{picture}[text]
-%                                 a picture card under the title on the web,
-%                                 linking to a section; nothing in the PDF
 % and \maketitle at the start of the document.
 
 \newcommand{\plx@title}{}
@@ -249,9 +246,6 @@
   \IfValueTF{#2}{\plx@declarelink{arxiv}{#1}[#2]}{\plx@declarelink{arxiv}{#1}}}
 \NewDocumentCommand{\resource}{m o}{%
   \IfValueTF{#2}{\plx@declarelink{link}{#1}[#2]}{\plx@declarelink{link}{#1}}}
-
-% Section cards are for the web only: the converter reads them.
-\NewDocumentCommand{\sectioncard}{m m o}{}
 
 \NewDocumentCommand{\affiliation}{m m o}{%
   \expandafter\gdef\csname plx@aff@name@#1\endcsname{#2}%

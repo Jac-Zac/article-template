@@ -1,6 +1,7 @@
 // Copyright 2018 The Distill Template Authors
-// Modifications copyright 2026 Parallax: Parallax syntax theme on a dark
-// panel (replaces the default Prism theme).
+// Modifications copyright 2026 Parallax: Parallax syntax theme on a light
+// gold panel (replaces the default Prism theme), a copy button, wrapped
+// blocks, and BibTeX and plain text.
 //
 // Licensed under the Apache License, Version 2.0 (the "License");
 // you may not use this file except in compliance with the License.
@@ -17,8 +18,6 @@
 import Prism from 'prismjs';
 import 'prismjs/components/prism-python';
 import 'prismjs/components/prism-clike';
-import 'prismjs/components/prism-python';
-import 'prismjs/components/prism-clike';
 import 'prismjs/components/prism-lua';
 import 'prismjs/components/prism-bash';
 import 'prismjs/components/prism-go';
@@ -27,6 +26,18 @@ import 'prismjs/components/prism-julia';
 
 import { Template } from '../mixins/template.js';
 import { Mutating } from '../mixins/mutating.js';
+
+// BibTeX, as in the citation at the end of an article: the entry type, its
+// key and the field names stand out, braces and commas step back.
+Prism.languages.bibtex = {
+  comment: /%.*/,
+  key: { pattern: /(@\w+\s*\{\s*)[^\s,{}]+/, lookbehind: true, alias: 'tag' },
+  entry: { pattern: /@\w+/, alias: 'keyword' },
+  field: { pattern: /(^[ \t]*)[A-Za-z][\w-]*(?=\s*=)/m, lookbehind: true, alias: 'atrule' },
+  punctuation: [/=(?=\s*[{"\d])/, /,(?=[ \t]*$)/m, /[{}]/],
+};
+// Plain text: the panel and the copy button, nothing highlighted.
+Prism.languages.plain = Prism.languages.plain || {};
 
 const T = Template('d-code', `
 <style>
@@ -54,6 +65,14 @@ code {
 
 pre {
   margin: 0 0 1.5em;
+}
+
+/* A block of prose, such as a citation, wraps instead of scrolling, and
+   keeps clear of the copy button. */
+:host([wrap]) pre code {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  padding-right: 6.5em;
 }
 
 pre code {
@@ -257,7 +276,7 @@ export class Code extends Mutating(T(HTMLElement)) {
     const button = document.createElement('button');
     button.type = 'button';
     button.className = 'copy';
-    button.setAttribute('aria-label', 'Copy code');
+    button.setAttribute('aria-label', this.getAttribute('copy-label') || 'Copy code');
     button.innerHTML = '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">' +
       '<rect x="5.5" y="5.5" width="8" height="8" rx="1.5"/><path d="M10.5 3.5v-.5A1.5 1.5 0 0 0 9 1.5H4A1.5 1.5 0 0 0 2.5 3v5A1.5 1.5 0 0 0 4 9.5h.5"/></svg>' +
       '<span>Copy</span>';

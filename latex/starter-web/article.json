@@ -3,5 +3,28 @@
   "main": "main.tex",
   "published": "2026-11-23",
   "url": "https://www.parallx.ai/research/writing-for-parallax/",
-  "githubPath": "parallx-ai/article-template"
+  "githubPath": "parallx-ai/article-template",
+  "cards": [
+    {
+      "section": "sec:page",
+      "picture": "cards/page.svg"
+    },
+    {
+      "section": "sec:figures",
+      "picture": "cards/figures.svg"
+    },
+    {
+      "section": "sec:notes",
+      "picture": "cards/notes.svg",
+      "text": "Notes and citations"
+    },
+    {
+      "section": "sec:code",
+      "picture": "cards/code.svg"
+    },
+    {
+      "section": "sec:publishing",
+      "picture": "cards/publishing.svg"
+    }
+  ]
 }
