@@ -176,8 +176,12 @@ local function convert_command(text, block)
       fragment_html(m[2] or '', true) .. '</span>')
   end
   if bare == 'webonly' then
-    if block then return read_fragment(m[1] or '') end
-    return html_inline(fragment_html(m[1] or '', true))
+    local body = m[1] or ''
+    if block then return read_fragment(body) end
+    -- Keep a space at either end, as in \webonly{Drag the slider: }the...
+    local lead = body:match('^%s') and ' ' or ''
+    local trail = body:match('%s$') and ' ' or ''
+    return html_inline(lead .. fragment_html(body, true) .. trail)
   end
   if bare == 'textcolor' or bare == 'colorbox' then
     return html_inline(fragment_html(m[#m] or '', true))

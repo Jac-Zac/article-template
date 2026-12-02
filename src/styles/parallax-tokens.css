@@ -62,6 +62,9 @@
   --plx-code-tag: #8f4a2e;
   --plx-code-punctuation: #606a63;
 
+  /* Quotations and callouts: a light gold panel, as pale as code's. */
+  --plx-gold-tint: #fbf5e7;
+
   /* Cards: the research cards of parallx.ai, on warm paper with a gold
      hairline that deepens on hover. */
   --plx-card: #fbf8f0;

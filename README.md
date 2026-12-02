@@ -37,11 +37,11 @@ To change the article later, edit it in Overleaf, replace `source/` with a fresh
 
 ### What the class adds to ordinary LaTeX
 
-- `\standfirst{…}` under the title. Under the abstract: `\website{url}`, `\github`, `\huggingface`, `\arxiv` and `\resource`, each taking an optional `[text]` and drawn with a gold icon.
+- `\standfirst{…}` under the title; `\documentclass[nostandfirst]{parallax}` leaves it out of the PDF and keeps it on the web. Under the abstract: `\website{url}`, `\github`, `\huggingface`, `\arxiv` and `\resource`, each taking an optional `[text]` and drawn with a gold icon.
 - `\affiliation{key}{Name}[url]` and `\author[affiliation=key, core, corresponding=email]{Name}` for the byline.
 - `\plxlayout{outset|page|screen}` in a figure or table sets its width on the web (`figure*` and `table*` are `page`). In the PDF both stay within the text.
 - In tables, `\best{…}` and `\secondbest{…}` shade the best result and the second best in gold (the best in bold), and `\tablesection{n}{Label}` starts a group of rows on a tinted band across `n` columns. Both versions draw them; on the web, tables follow the evaluation tables of thinkingmachines.ai, and a table wider than the screen scrolls with its labels kept in view.
-- The `callout` environment, `\model{…}` and `\dataset{…}` chips, and `\webonly{…}` / `\pdfonly{…}` for text in one version only.
+- The `callout` environment, `\model{…}` and `\dataset{…}` chips, and `\webonly{…}` / `\pdfonly{…}` for text in one version only, captions included: an interactive figure's caption can say how to use it on the web and what its screenshot shows in the PDF.
 - `\plxspan{id}{text}` marks text that an interactive figure can update.
 
 Everything else is standard: `\cite`/`\citep`/`\citet` with a `.bib`, `\cref`/`\eqref`, `equation`/`align`, `figure`/`subfigure`, `table`/`tabular` (with `booktabs` rules, `\multicolumn` and headers of several rows), `lstlisting`, `\footnote`, `\appendix` and `\section*{Acknowledgements}`. Figures, tables, sections, appendices and equations get the same numbers in both versions. A figure at the width of the text keeps a narrower `\includegraphics` width on the web, as a share of the column.

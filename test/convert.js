@@ -143,6 +143,46 @@ describe("LaTeX converter", function() {
     });
   });
 
+  describe("text for one version", function() {
+    const pandoc = process.env.PANDOC || "pandoc";
+    const it_ = spawnSync(pandoc, ["--version"]).error ? it.skip : it;
+    let html;
+
+    before(function() {
+      if (spawnSync(pandoc, ["--version"]).error) return;
+      this.timeout(60000);
+      const dir = fs.mkdtempSync(path.join(os.tmpdir(), "plx-one-version-"));
+      fs.mkdirSync(path.join(dir, "figures"));
+      fs.mkdirSync(path.join(dir, "web"));
+      fs.copyFileSync(path.join(__dirname, "..", "latex", "starter", "figures", "selectivity.png"),
+        path.join(dir, "figures", "selectivity.png"));
+      fs.writeFileSync(path.join(dir, "main.tex"), String.raw`\documentclass{parallax}
+\title{One version}
+\author{A. Tester}
+\abstract{Testing.}
+\begin{document}
+\maketitle
+\begin{figure}
+  \includegraphics[width=0.5\linewidth, alt={A chart.}]{figures/selectivity}
+  \caption{\webonly{Drag the slider: }\pdfonly{At layer 16, }the text is shaded.}
+  \label{fig:x}
+\end{figure}
+Read \webonly{this }\pdfonly{that }on the web.
+\end{document}
+`);
+      fs.writeFileSync(path.join(dir, "web", "article.json"),
+        JSON.stringify({ source: "..", main: "main.tex", published: "2026-12-02" }));
+      html = fs.readFileSync(build(path.join(dir, "web"), path.join(dir, "out"), { templateBase: "../" }).outFile, "utf8");
+    });
+
+    it_("should keep \\webonly text with its spaces and drop \\pdfonly text, in captions too", function() {
+      expect(html).to.match(/<figcaption>Drag the slider: the text is shaded\.<\/figcaption>/);
+      expect(html).to.include("Read this on the web.");
+      expect(html).to.not.include("At layer 16");
+      expect(html).to.not.include("that");
+    });
+  });
+
   describe("the starter article", function() {
     const pandoc = process.env.PANDOC || "pandoc";
     const available = !spawnSync(pandoc, ["--version"]).error;
@@ -215,7 +255,7 @@ describe("LaTeX converter", function() {
       expect(html).to.contain('<h2 id="app-convert" appendix="">');
     });
 
-    it_("should label the abstract, as in the PDF", function() {
+    it_("should label the abstract", function() {
       expect(html).to.match(/<div class="plx-abstract" role="region" aria-labelledby="plx-abstract-label">\s*<div class="plx-abstract__label" id="plx-abstract-label">Abstract<\/div>\s*<p>This project is the starting point/);
     });
 

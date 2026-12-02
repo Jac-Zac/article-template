@@ -26,8 +26,14 @@
 \NeedsTeXFormat{LaTeX2e}
 \ProvidesClass{parallax}[2026/11/23 v1.0 Parallax papers]
 
+% Options: letterpaper for US letter paper (A4 otherwise); nostandfirst to
+% leave the standfirst out of the PDF, while the web page keeps it.
 \def\plx@paper{a4paper}
+\newif\ifplx@showstandfirst
+\plx@showstandfirsttrue
 \DeclareOption{letterpaper}{\def\plx@paper{letterpaper}}
+\DeclareOption{standfirst}{\plx@showstandfirsttrue}
+\DeclareOption{nostandfirst}{\plx@showstandfirstfalse}
 \DeclareOption*{\PassOptionsToClass{\CurrentOption}{article}}
 \ProcessOptions\relax
 \LoadClass{article}
@@ -91,6 +97,7 @@
 \definecolor{plxgolddeep}{HTML}{A37F1F}
 \definecolor{plxgoldink}{HTML}{896600}
 \definecolor{plxgoldsoft}{HTML}{E8C97A}
+\definecolor{plxgoldtint}{HTML}{FBF5E7}
 \definecolor{plxmodelbg}{HTML}{F4EBD6}
 \definecolor{plxdatabg}{HTML}{E9EDE8}
 % Tables: the best result and the second best, and the band of a section row
@@ -175,10 +182,14 @@
 \providecommand{\marginnote}{}
 \renewcommand{\marginnote}[2][]{\unskip\footnote{#2}}
 
-% Quotations: set off by a gold rule, as on the website.
+% Quotations: a light gold panel with a gold bar down its side, as on the
+% website.
 \renewenvironment{quote}
-  {\begin{tcolorbox}[blanker, breakable, borderline west={1.5pt}{0pt}{plxgold},
-     left=0.9em, before skip=4pt, after skip=8pt]\color{plxink1}}
+  {\begin{tcolorbox}[enhanced, breakable, frame hidden, colback=plxgoldtint,
+     arc=3pt, sharp corners=west, boxrule=0pt, boxsep=0pt,
+     borderline west={2.2pt}{0pt}{plxgold},
+     left=0.9em, right=0.9em, top=0.55em, bottom=0.55em,
+     before skip=4pt, after skip=8pt]\color{plxink1}}
   {\end{tcolorbox}}
 
 % ------------------------------------------------------------- headings --
@@ -337,9 +348,6 @@
   \fi
 }
 
-\newcommand{\plx@label}[1]{%
-  {\sffamily\fontsize{6.5pt}{8pt}\selectfont\bfseries\color{plxink}\textls[200]{\MakeUppercase{#1}}}}
-
 \newcommand{\maketitlebox}{%
   \global\plx@sameaffstrue\global\let\plx@firstaffs\relax
   \let\plx@author@entry\plx@author@scan\plx@authors
@@ -351,14 +359,12 @@
     \sffamily\setlength{\parskip}{0pt}%
     {\raggedright\setstretch{1.04}\plxdisplay\fontsize{21pt}{25.5pt}\selectfont
       \color{plxink}\plx@title\par}
-    \ifdefempty{\plx@standfirst}{}{%
+    \ifplx@showstandfirst\ifdefempty{\plx@standfirst}{}{%
       \vskip 0.3cm
       {\raggedright\plxdisplay\fontsize{12.5pt}{16pt}\selectfont\color{plxink1}%
-        \plx@standfirst\par}}
+        \plx@standfirst\par}}\fi
     \ifnum\plx@nauthors>0
-      \vskip 0.45cm
-      \plx@label{Authors}\par
-      \vskip 0.1cm
+      \vskip 0.5cm
       {\raggedright\hyphenpenalty=10000\exhyphenpenalty=10000
         \normalsize\bfseries\color{plxink}%
         \gdef\plx@authorsep{}\let\plx@author@entry\plx@author@show\plx@authors\par}
@@ -373,9 +379,7 @@
         \par}
     \fi
     \ifdefempty{\plx@abstract}{}{%
-      \vskip 0.45cm
-      \plx@label{Abstract}\par
-      \vskip 0.18cm
+      \vskip 0.55cm
       {\setstretch{1.3}\small\color{plxink1}\plx@abstract\par}}
     \ifdefempty{\plx@links}{}{%
       \vskip 0.3cm
@@ -400,17 +404,20 @@
 }
 
 % -------------------------------------------------------------- callouts --
-% \begin{callout}{A title}...\end{callout}: a cream panel with a gold rule,
-% for a finding or a definition the reader should not miss. The title is
-% optional: \begin{callout}{}.
+% \begin{callout}{A title}...\end{callout}: a finding or a definition the
+% reader should not miss. As on the web, it sits on the light gold panel of
+% quotations, under a bold title at the size of the text. The title is
+% optional: \begin{callout}{}. A callout can break across pages.
 \newtcolorbox{callout}[1]{%
   enhanced, breakable, width=\linewidth,
-  before={\par\vspace{2.5mm}\noindent}, after={\par\vspace{2.5mm}},
-  arc=6pt, boxrule=0.8pt, colback=plxcard, colframe=plxgold,
-  left=0.45cm, right=0.45cm, top=0.3cm, bottom=0.3cm,
+  frame hidden, colback=plxgoldtint, arc=3pt,
+  boxrule=0pt, boxsep=0pt,
+  left=0.9em, right=0.9em, top=2.8mm, bottom=2.8mm,
+  before skip=3.5mm, after skip=3.5mm,
   before upper={\setlength{\parskip}{4pt}},
-  IfBlankTF={#1}{}{title={#1}, coltitle=plxgoldink, fonttitle=\bfseries,
-    attach title to upper=\par, after title={\vspace{1mm}}},
+  IfBlankTF={#1}{}{title={#1}, coltitle=plxink,
+    fonttitle=\normalsize\bfseries,
+    attach title to upper={\par\nopagebreak\vspace{1mm}}},
 }
 
 % ----------------------------------------------------------------- chips --

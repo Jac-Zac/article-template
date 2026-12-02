@@ -248,20 +248,17 @@ d-article ol > li::marker {
 
 /* Quotes: the gold rule sits where list bullets do and the text is
    indented like list text. */
+/* Quotations: a light gold panel with a gold bar down its side. */
 d-article blockquote {
-  position: relative;
-  padding-left: 1.4em;
-  font-style: italic;
+  padding: 0.8em 1.1em 0.8em 1.2em;
+  border-left: 3px solid var(--plx-gold);
+  border-radius: 0 6px 6px 0;
+  background: var(--plx-gold-tint);
   color: var(--plx-ink-1);
 }
 
-d-article blockquote::before {
-  content: "";
-  position: absolute;
-  top: 0.2em;
-  bottom: 0.2em;
-  left: 0.35em;
-  border-left: 2px solid var(--plx-gold);
+d-article blockquote > :last-child {
+  margin-bottom: 0;
 }
 
 d-article hr {
@@ -538,25 +535,14 @@ d-article figure img[style*="width"] {
   }
 }
 
-/* A callout, on the page itself: set between hairlines, the top one
-   starting with the short gold rule of the section headings, with its
-   title in their serif. */
+/* A callout: the light gold panel of quotations, under a title in the
+   headings' serif. */
 d-article .plx-callout {
-  position: relative;
   margin: 0.4em 0 1.6em;
-  padding: 1.1rem 0;
-  border-top: 1px solid var(--plx-rule);
-  border-bottom: 1px solid var(--plx-rule);
+  padding: 1.15rem 1.3rem;
+  border-radius: 6px;
+  background: var(--plx-gold-tint);
   color: var(--plx-ink);
-}
-
-d-article .plx-callout::before {
-  content: "";
-  position: absolute;
-  top: -1px;
-  left: 0;
-  width: 56px;
-  border-top: 2px solid var(--plx-gold);
 }
 
 d-article .plx-callout > p {
@@ -615,8 +601,7 @@ d-article figure.plx-subfigures > figure > figcaption::before {
 }
 
 /* The abstract and its links, on the page itself: labelled like the
-   byline's columns (and the abstract in the PDF), and ruled off from the
-   article like the byline. */
+   byline's columns, and ruled off from the article like the byline. */
 d-article .plx-abstract {
   margin-bottom: 2.25rem;
   padding-bottom: 2rem;

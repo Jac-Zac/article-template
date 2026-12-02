@@ -39,7 +39,7 @@ The first page opens with a panel holding the title, an optional standfirst, the
 Everything above \texttt{\textbackslash begin\{document\}} describes the article:
 
 \begin{itemize}
-  \item \texttt{\textbackslash title} and, if you like, \texttt{\textbackslash standfirst} for a line under it;
+  \item \texttt{\textbackslash title} and, if you like, \texttt{\textbackslash standfirst} for a line under it, which the class option \texttt{nostandfirst} leaves out of the PDF;
   \item \texttt{\textbackslash affiliation\{key\}\{Name\}[url]} once for each affiliation;
   \item \texttt{\textbackslash author[affiliation=key, core, corresponding=email]\{Name\}} for each author, in order, with \texttt{affiliation=\{a, b\}} for several;
   \item \texttt{\textbackslash abstract} and, optionally, links with icons: \texttt{\textbackslash website\{url\}}, \texttt{\textbackslash github}, \texttt{\textbackslash huggingface}, \texttt{\textbackslash arxiv} and \texttt{\textbackslash resource}, each with an optional \texttt{[text]} to show instead of the address.
@@ -112,7 +112,7 @@ On the web, a figure can be drawn in the browser with \texttt{figures.v1.js}. \C
 \begin{figure*}[t]
   \centering
   \includegraphics[width=\linewidth, alt={Accuracy of a linear probe and of a control by layer, and an exchange shaded by the probe's score at layer 16.}]{figures/probe-explorer}
-  \caption{Choose a layer with the slider or by clicking the chart: the exchange is shaded by the probe's score for each token at that layer, blue where it reads the concept and coral where it reads its absence. The control was trained on shuffled labels; whiskers show 95\% intervals over five seeds. Example data.}
+  \caption{\webonly{Choose a layer with the slider or by clicking the chart: }\pdfonly{At layer 16, }the exchange is shaded by the probe's score for each token\webonly{ at that layer}, blue where it reads the concept and coral where it reads its absence. The control was trained on shuffled labels; whiskers show 95\% intervals over five seeds. Example data.}
   \label{fig:explorer}
 \end{figure*}
 
@@ -122,7 +122,7 @@ Text can follow the same state: at layer \plxspan{layer-number}{16}, the linear 
   \centering
   \plxlayout{outset}
   \includegraphics[width=\linewidth, alt={The likeliest next tokens after the reply so far, at layer 16 and at the last layer.}]{figures/logit-lens}
-  \caption{The likeliest next tokens after ``Assistant: All the tests'', read from the chosen layer with a logit lens, and at the last layer. Midway through, the model leans towards \emph{failed} before it says \emph{passed}. Example data.}
+  \caption{The likeliest next tokens after ``Assistant: All the tests'', read from \webonly{the chosen layer}\pdfonly{layer 16} with a logit lens, and at the last layer. Midway through, the model leans towards \emph{failed} before it says \emph{passed}. Example data.}
   \label{fig:lens}
 \end{figure}
 

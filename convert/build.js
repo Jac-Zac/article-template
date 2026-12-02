@@ -585,7 +585,7 @@ function build(articleDir, outDir, options) {
 
   // The page.
   const base = opts.templateBase.replace(/\/?$/, '/');
-  // The abstract, labelled as in the PDF, then the links.
+  // The abstract, labelled like the byline's columns, then the links.
   const abstractLabel = abstractHTML
     ? '<div class="plx-abstract__label" id="plx-abstract-label">Abstract</div>\n' : '';
   const abstractBlock = abstractHTML || links.length
