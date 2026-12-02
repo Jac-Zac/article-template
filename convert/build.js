@@ -48,9 +48,9 @@ function pandocVersion() {
 }
 
 /* Runs Pandoc with the Parallax filter on a LaTeX document; returns HTML. */
-function runPandoc(document, macros, cwd, report) {
+function runPandoc(document, macros, cwd, report, theorems) {
   const metaFile = path.join(require('os').tmpdir(), 'plx-meta-' + process.pid + '.json');
-  fs.writeFileSync(metaFile, JSON.stringify({ 'plx-macros': macros }));
+  fs.writeFileSync(metaFile, JSON.stringify({ 'plx-macros': macros, 'plx-theorems': (theorems || []).join(' ') }));
   const result = spawnSync(pandocCommand(), [
     '--from', 'latex+raw_tex', '--to', 'html5', '--wrap', 'none',
     '--lua-filter', FILTER, '--metadata-file', metaFile,
@@ -120,16 +120,25 @@ function joinWords(items) {
 const NAMES = {
   figure: ['Figure', 'Figures'], subfigure: ['Figure', 'Figures'], table: ['Table', 'Tables'],
   section: ['Section', 'Sections'], appendix: ['Appendix', 'Appendices'], equation: ['Equation', 'Equations'],
+  algorithm: ['Algorithm', 'Algorithms'],
 };
+
+/* A theorem-like environment's name, singular and plural: Lemma, Lemmas. */
+function theoremNames(name) {
+  return [name, /[^aeiou]y$/.test(name) ? name.slice(0, -1) + 'ies' : name + 's'];
+}
 
 /* The HTML for \ref, \cref and friends. */
 function renderReference(cmd, keys, labels, report) {
   const items = keys.split(',').map(k => k.trim()).filter(Boolean).map(key => {
     const info = labels[key];
     if (!info) report.error('reference to a label that does not exist: ' + key);
-    const kind = !info ? 'unknown' : (info.kind === 'section' && info.appendix ? 'appendix' : info.kind);
+    const kind = !info ? 'unknown' : (info.kind === 'section' && info.appendix ? 'appendix'
+      : info.kind === 'theorem' ? 'theorem:' + info.name : info.kind);
     let link;
-    if (info && info.kind === 'equation') {
+    if (info && info.kind === 'theorem') {
+      link = '<a class="thm-ref" href="#' + latex.toId(key) + '">' + info.number + '</a>';
+    } else if (info && info.kind === 'equation') {
       const number = info.number || '??';
       link = '<a class="eq-ref" href="#' + latex.toId(key) + '">' + (cmd === 'ref' ? number : '(' + number + ')') + '</a>';
     } else if (info && info.kind === 'subfigure') {
@@ -154,7 +163,7 @@ function renderReference(cmd, keys, labels, report) {
     else groups.push({ kind: item.kind, links: [item.link] });
   }
   return joinWords(groups.map(g => {
-    const name = NAMES[g.kind];
+    const name = g.kind.startsWith('theorem:') ? theoremNames(g.kind.slice(8)) : NAMES[g.kind];
     if (!name) return joinWords(g.links);
     return (g.links.length > 1 ? name[1] : name[0]) + '&nbsp;' + joinWords(g.links);
   }));
@@ -287,6 +296,8 @@ function build(articleDir, outDir, options) {
   const { preamble, body: rawBody } = latex.readSource(mainFile);
   const front = latex.readFrontMatter(preamble);
   const macros = latex.readMacros(preamble);
+  const theorems = latex.readTheorems(preamble);
+  for (const warning of theorems.warnings) report.warn(warning);
   for (const name of macros.unsupported) {
     report.warn(name + ' has an optional argument, which KaTeX does not support in display equations');
   }
@@ -296,11 +307,12 @@ function build(articleDir, outDir, options) {
     .replace(/\\begin\{(figure|table)\*\}(\s*\[[^\]]*\])?/g, (w, env, place) => '\\begin{' + env + '}' + (place || '') + '\\plxlayout{wide}')
     .replace(/\\end\{(figure|table)\*\}/g, '\\end{$1}');
   const numbered = latex.numberEquations(prepareTables(widened));
-  const labels = Object.assign(latex.scanLabels(numbered.body), numbered.labels);
+  const labels = Object.assign(latex.scanLabels(numbered.body, theorems.theorems), numbered.labels);
 
   // The body, through Pandoc.
-  const document = macros.latex + '\n\\begin{document}\n' + numbered.body + '\n\\end{document}\n';
-  const html = runPandoc(document, macros.latex, sourceDir, report);
+  // Pandoc numbers and labels theorem-like environments it has been told of.
+  const document = macros.latex + '\n' + theorems.latex + '\n\\begin{document}\n' + numbered.body + '\n\\end{document}\n';
+  const html = runPandoc(document, macros.latex, sourceDir, report, theorems.theorems.map(t => t.env));
   const dom = new JSDOM('<!doctype html><html><head></head><body><d-article></d-article></body></html>');
   const doc = dom.window.document;
   const article = doc.querySelector('d-article');

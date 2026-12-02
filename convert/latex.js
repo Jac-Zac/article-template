@@ -412,18 +412,69 @@ function numberEquations(body) {
   return { body: out, equations, labels };
 }
 
+// --------------------------------------------------------------- theorems --
+
+/*
+  The theorem-like environments: the class's own, then any the preamble adds
+  with \newtheorem. Each has a name, a style (plain, definition or remark,
+  set by the last \theoremstyle) and the environment whose counter it
+  shares, if any. `latex` declares them all for Pandoc, which numbers and
+  labels them; scanLabels numbers them the same way for references.
+*/
+const CLASS_THEOREMS = [
+  ['theorem', 'Theorem', 'plain'], ['proposition', 'Proposition', 'plain'],
+  ['lemma', 'Lemma', 'plain'], ['corollary', 'Corollary', 'plain'],
+  ['definition', 'Definition', 'definition'], ['example', 'Example', 'definition'],
+  ['remark', 'Remark', 'remark'],
+];
+
+function readTheorems(preamble) {
+  const text = stripComments(preamble);
+  const theorems = CLASS_THEOREMS.map(([env, name, style]) => ({ env, name, style, series: env, numbered: true }));
+  const warnings = [];
+  let style = 'plain';
+  const re = /\\theoremstyle\s*\{(\w+)\}|\\newtheorem(\*?)/g;
+  let m;
+  while ((m = re.exec(text))) {
+    if (m[1]) {
+      style = m[1];
+      continue;
+    }
+    const { args } = readArgs(text, re.lastIndex, 3);
+    const mandatory = args.filter(a => !a.optional).map(a => a.text.trim());
+    if (mandatory.length < 2) continue;
+    const [env, name] = mandatory;
+    // \newtheorem{env}[shared]{Name} or \newtheorem{env}{Name}[within].
+    const shared = args.length > 1 && args[1].optional ? args[1].text.trim() : null;
+    const within = !shared && args.length > 2 && args[2].optional ? args[2].text.trim() : null;
+    if (within) warnings.push('\\newtheorem{' + env + '} is numbered within ' + within + 's in the PDF, but simply 1, 2, 3 on the web');
+    const existing = theorems.findIndex(t => t.env === env);
+    const entry = { env, name, style, series: shared || env, numbered: !m[2] };
+    if (existing >= 0) theorems[existing] = entry;
+    else theorems.push(entry);
+  }
+  const latex = theorems.map(t => '\\theoremstyle{' + t.style + '}\\newtheorem' + (t.numbered ? '' : '*') +
+    '{' + t.env + '}' + (t.series !== t.env ? '[' + t.series + ']' : '') + '{' + t.name + '}').join('\n');
+  return { theorems, latex, warnings };
+}
+
 // ----------------------------------------------------------------- labels --
 
 const SECTION_LEVELS = { section: 1, subsection: 2, subsubsection: 3 };
 
 /*
-  What each \label names: a figure (or subfigure of one), a table, or a
-  section, and whether that section is in the appendix.
+  What each \label names: a figure (or subfigure of one), a table, an
+  algorithm, a theorem-like environment with its number, or a section, and
+  whether that section is in the appendix. `theorems` comes from
+  readTheorems; without it, the class's own are assumed.
 */
-function scanLabels(body) {
+function scanLabels(body, theorems) {
   const spans = verbatimSpans(body);
   const labels = {};
   const stack = [];
+  const kinds = {};
+  for (const t of theorems || readTheorems('').theorems) kinds[t.env] = t;
+  const counters = {};
   let inAppendix = false;
   let lastSection = null;
   const re = /\\(begin|end)\s*\{([^}]+)\}|\\(section|subsection|subsubsection)(\*?)|\\appendix\b|\\label\s*\{([^}]*)\}/g;
@@ -433,6 +484,11 @@ function scanLabels(body) {
     if (m[1] === 'begin') {
       const env = m[2].replace(/\*$/, '');
       const entry = { env, label: null };
+      const theorem = kinds[m[2]];
+      if (theorem && theorem.numbered) {
+        counters[theorem.series] = (counters[theorem.series] || 0) + 1;
+        entry.theorem = { kind: theorem.env, name: theorem.name, number: String(counters[theorem.series]) };
+      }
       stack.push(entry);
       continue;
     }
@@ -452,7 +508,12 @@ function scanLabels(body) {
       const label = m[5].trim();
       const envs = stack.map(e => e.env);
       const sub = envs.lastIndexOf('subfigure') > envs.lastIndexOf('figure') ? true : false;
-      if (envs.includes('figure') || envs.includes('wrapfigure') || envs.includes('subfigure')) {
+      const theorem = stack.filter(e => e.theorem).pop();
+      if (theorem) {
+        labels[label] = { kind: 'theorem', name: theorem.theorem.name, number: theorem.theorem.number };
+      } else if (envs.includes('algorithm')) {
+        labels[label] = { kind: 'algorithm' };
+      } else if (envs.includes('figure') || envs.includes('wrapfigure') || envs.includes('subfigure')) {
         const owner = stack.filter(e => ['figure', 'wrapfigure'].includes(e.env)).pop();
         const subEntry = stack.filter(e => e.env === 'subfigure').pop();
         if (sub && subEntry) {
@@ -493,6 +554,6 @@ function toId(label) {
 
 module.exports = {
   closeGroup, readArgs, stripComments, inlineInputs, readSource, findCommands,
-  parseKeyValues, readFrontMatter, readMacros, splitRows, numberEquations, scanLabels, toId,
+  parseKeyValues, readFrontMatter, readMacros, readTheorems, splitRows, numberEquations, scanLabels, toId,
   verbatimSpans, inSpans,
 };

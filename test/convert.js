@@ -183,6 +183,99 @@ Read \webonly{this }\pdfonly{that }on the web.
     });
   });
 
+  describe("theorems and algorithms", function() {
+    const pandoc = process.env.PANDOC || "pandoc";
+    const it_ = spawnSync(pandoc, ["--version"]).error ? it.skip : it;
+    let html;
+
+    it("should read the class's theorems and the preamble's own", function() {
+      const { theorems, latex: declared, warnings } = latex.readTheorems(String.raw`\newtheorem{claim}[proposition]{Claim}
+        \theoremstyle{definition}\newtheorem{fact}{Fact}[section]\newtheorem*{note}{Note}`);
+      const byEnv = Object.fromEntries(theorems.map(t => [t.env, t]));
+      expect(byEnv.proposition).to.include({ name: "Proposition", style: "plain", series: "proposition" });
+      expect(byEnv.definition.style).to.equal("definition");
+      expect(byEnv.claim).to.include({ series: "proposition", style: "plain" });
+      expect(byEnv.fact.style).to.equal("definition");
+      expect(byEnv.note.numbered).to.equal(false);
+      expect(declared).to.include(String.raw`\newtheorem{claim}[proposition]{Claim}`);
+      expect(warnings).to.have.length(1);
+      const labels = latex.scanLabels(String.raw`\begin{proposition}\label{p}x\end{proposition}
+        \begin{claim}\label{c}y\end{claim}\begin{definition}\label{d}z\end{definition}
+        \begin{algorithm}\caption{A}\label{a}\end{algorithm}`, theorems);
+      expect(labels).to.deep.equal({
+        p: { kind: "theorem", name: "Proposition", number: "1" },
+        c: { kind: "theorem", name: "Claim", number: "2" },
+        d: { kind: "theorem", name: "Definition", number: "1" },
+        a: { kind: "algorithm" },
+      });
+    });
+
+    before(function() {
+      if (spawnSync(pandoc, ["--version"]).error) return;
+      this.timeout(60000);
+      const dir = fs.mkdtempSync(path.join(os.tmpdir(), "plx-theorems-"));
+      fs.mkdirSync(path.join(dir, "web"));
+      fs.writeFileSync(path.join(dir, "main.tex"), String.raw`\documentclass{parallax}
+\title{Theorems}
+\author{A. Tester}
+\abstract{Testing.}
+\begin{document}
+\maketitle
+\begin{definition}[Selectivity]\label{def:sel}
+The selectivity at layer $\ell$.
+\end{definition}
+\begin{proposition}\label{prop:bound}
+It is at most one half.
+\end{proposition}
+\begin{proof}
+By \cref{def:sel}.
+\end{proof}
+See \cref{def:sel,prop:bound} and \cref{alg:probe}.
+\begin{algorithm}
+  \caption{Training a probe}
+  \label{alg:probe}
+  \begin{algorithmic}[1]
+    \Require labels $y$
+    \For{$t = 1, \dots, T$}
+      \If{$t > 1$}
+        \State $W \gets W - \eta g$ \Comment{a step}
+      \EndIf
+    \EndFor
+    \State \Return $W$
+  \end{algorithmic}
+\end{algorithm}
+\end{document}
+`);
+      fs.writeFileSync(path.join(dir, "web", "article.json"),
+        JSON.stringify({ source: "..", main: "main.tex", published: "2026-12-02" }));
+      html = fs.readFileSync(build(path.join(dir, "web"), path.join(dir, "out"), { templateBase: "../" }).outFile, "utf8");
+    });
+
+    it_("should number and label theorems, and close proofs with a square", function() {
+      expect(html).to.match(/<div id="def-sel" class="definition plx-theorem">\s*<p><strong>Definition 1<\/strong> \(Selectivity\)\. The selectivity/);
+      expect(html).to.match(/<div id="prop-bound" class="proposition plx-theorem">\s*<p><strong>Proposition 1\.<\/strong> <em>It is at most one half\.<\/em>/);
+      expect(html).to.match(/<div class="proof plx-proof">\s*<p><em>Proof\.<\/em> By Definition&nbsp;<a class="thm-ref" href="#def-sel">1<\/a>\.<span class="plx-qed" aria-hidden="true">/);
+    });
+
+    it_("should name theorems and algorithms in references", function() {
+      expect(html).to.include('See Definition&nbsp;<a class="thm-ref" href="#def-sel">1</a> and ' +
+        'Proposition&nbsp;<a class="thm-ref" href="#prop-bound">1</a> and Algorithm&nbsp;<a class="fig-ref" href="#alg-probe">');
+    });
+
+    it_("should set an algorithm's pseudocode as numbered, indented lines under its caption", function() {
+      const figure = html.match(/<figure class="plx-algorithm" id="alg-probe">[\s\S]*?<\/figure>/)[0];
+      expect(figure).to.match(/^<figure class="plx-algorithm" id="alg-probe"><figcaption>(<span class="fig-num">Algorithm 1: <\/span>)?Training a probe<\/figcaption>/);
+      const lines = figure.match(/<div class="plx-pseudocode__line"[^>]*>[\s\S]*?<\/div>/g);
+      const numbers = lines.map(l => l.match(/__number">(\d*)</)[1]);
+      const indents = lines.map(l => l.match(/--plx-indent: (\d+)/)[1]);
+      expect(numbers).to.deep.equal(["", "1", "2", "3", "4", "5", "6"]);
+      expect(indents).to.deep.equal(["0", "0", "1", "2", "1", "0", "0"]);
+      expect(lines[1]).to.include("<b>for</b>");
+      expect(lines[3]).to.include('<span class="plx-pseudocode__comment">a step</span>');
+      expect(lines[4]).to.include("<b>end if</b>");
+    });
+  });
+
   describe("the starter article", function() {
     const pandoc = process.env.PANDOC || "pandoc";
     const available = !spawnSync(pandoc, ["--version"]).error;

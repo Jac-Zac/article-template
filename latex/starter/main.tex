@@ -61,7 +61,7 @@ Sections, subsections and subsubsections are numbered, and on the web the conten
 \end{itemize}
 
 \begin{quote}
-Quotations are set off by a gold rule, in the PDF and on the web.
+Quotations sit on a light gold panel with a gold rule, in the PDF and on the web.
 \end{quote}
 
 \begin{callout}{A finding worth stating on its own}
@@ -70,10 +70,15 @@ A \texttt{callout} box holds a result or a definition the reader should not miss
 
 Names of models and datasets can go in small chips: we probe \model{Llama-3.1-8B} on \dataset{TinyStories}.
 
+\subsection{House style}
+\label{sec:style}
+
+Parallax articles are written in British English: \emph{colour}, \emph{analyse}, \emph{modelling}. Headings, captions, chart titles and table headers are in sentence case, with a capital only for the first word and for names, as throughout this document.
+
 \section{Figures}
 \label{sec:figures}
 
-Charts made with plxviz share the palette of the page: gold for the condition a figure is about, grey for the control, as in \cref{fig:probe}. A \texttt{figure*} spans the page on the web.
+Charts are made with \href{https://github.com/parallx-ai/plxviz}{plxviz}, Parallax's chart library for Python, which gives them the palette and type of the website: gold for the condition a figure is about, grey for the control, as in \cref{fig:probe}. A \texttt{figure*} spans the page on the web.
 
 \begin{figure*}[t]
   \centering
@@ -81,6 +86,18 @@ Charts made with plxviz share the palette of the page: gold for the condition a 
   \caption{A chart in the Parallax style, made with plxviz from example data. Probing classifiers~\citep{alain2016understanding,belinkov2022probing} are a common first look inside a model.}
   \label{fig:probe}
 \end{figure*}
+
+A chart takes a few lines of Python. The scripts behind the charts in this document are in the template's \texttt{examples} folder, at \url{https://github.com/parallx-ai/article-template/tree/main/examples}; this one draws \cref{fig:selectivity}:
+
+\begin{lstlisting}[language=Python]
+# pip install "viz @ git+https://github.com/parallx-ai/plxviz"
+import viz
+
+selectivity = {"0": 2, "8": 19, "16": 37, "24": 27, "32": 16}
+viz.bars(selectivity, highlight="16", sort=False, unit="",
+         ylabel="Probe minus control (points)",
+         title="Selectivity peaks at layer 16").save("figures/selectivity.png", scale=3)
+\end{lstlisting}
 
 Diagrams can be drawn once for both versions, or twice: the PDF uses the image in \texttt{figures/}, and the web uses a file with the same name in the article's folder on the website when there is one. \Cref{fig:parallax} is a PDF here and inline SVG on the web, drawn with the website's colours.
 
@@ -98,6 +115,28 @@ Figures take the width of the text. One drawn narrower keeps its width on the we
   \includegraphics[width=0.55\linewidth, alt={Bar chart of the probe's selectivity, its accuracy minus the control's, by layer: 2 points at layer 0, rising to 37 at layer 16, then falling to 16 at layer 32. Example data.}]{figures/selectivity}
   \caption{A smaller figure, at 55\% of the line: the accuracy of the probe in \cref{fig:probe} minus the control's, layer by layer. Example data.}
   \label{fig:selectivity}
+\end{figure}
+
+Give every image a description with \texttt{alt=\{\ldots\}} in \texttt{\textbackslash includegraphics}: on the web, screen readers read it out, and the sync warns about any image without one. Say what a reader should take from the image, such as the trend and the numbers that matter, not only what kind of chart it is.
+
+Subfigures, made with \texttt{subfigure}, set panels side by side, each with a caption and a label of its own: \cref{fig:panels} compares two of the models in \cref{tab:models}, and \cref{fig:panels-large} is its second panel.
+
+\begin{figure}[t]
+  \centering
+  \begin{subfigure}{0.49\linewidth}
+    \centering
+    \includegraphics[width=\linewidth, alt={Bar chart of the selectivity of Example S by layer, highest at 24 points at layer 8 of 16. Example data.}]{figures/selectivity-small}
+    \caption{Example S, with 16 layers.}
+    \label{fig:panels-small}
+  \end{subfigure}\hfill
+  \begin{subfigure}{0.49\linewidth}
+    \centering
+    \includegraphics[width=\linewidth, alt={Bar chart of the selectivity of Example L by layer, highest at 41 points at layer 40 of 80. Example data.}]{figures/selectivity-large}
+    \caption{Example L, with 80 layers.}
+    \label{fig:panels-large}
+  \end{subfigure}
+  \caption{Selectivity by layer for a small model and a large one, on the same scale: each peaks halfway through its layers. Example data.}
+  \label{fig:panels}
 \end{figure}
 
 \subsection{Cross-references}
@@ -129,7 +168,7 @@ Text can follow the same state: at layer \plxspan{layer-number}{16}, the linear 
 \section{Notes, citations and maths}
 \label{sec:notes}
 
-Citations come from \texttt{references.bib}: \citet{olah2020zoom} appear in the PDF by author and year, and on the web as numbered references with a preview on hover. Footnotes work the same way.\footnote{Footnotes can hold maths, $\sigma(Wx + b)$, and citations~\citep{elhage2021mathematical}.}
+Links are written with \texttt{\textbackslash href\{address\}\{text\}}, as for plxviz in \cref{sec:figures}, or \texttt{\textbackslash url\{address\}}, and both versions set them in gold. Citations come from \texttt{references.bib}: \citet{olah2020zoom} appear in the PDF by author and year, and on the web as numbered references with a preview on hover. Footnotes work the same way.\footnote{Footnotes can hold maths, $\sigma(Wx + b)$, and citations~\citep{elhage2021mathematical}.}
 
 Inline maths such as $h_\ell = f_\ell(h_{\ell-1})$ or $\hat{y} = \softmax(W h_\ell)$ is set with KaTeX on the web. Numbered equations keep their numbers:
 \begin{equation}
@@ -146,7 +185,28 @@ Unnumbered displays use \texttt{equation*}, \texttt{align*} or \texttt{\textback
   \operatorname{sel}(\ell) = \mathrm{acc}_{\text{probe}}(\ell) - \mathrm{acc}_{\text{control}}(\ell).
 \]
 
-\section{Code and tables}
+\subsection{Definitions, propositions and proofs}
+\label{sec:theorems}
+
+The usual environments work in both versions. \texttt{theorem}, \texttt{proposition}, \texttt{lemma} and \texttt{corollary} set their text in italic, and \texttt{definition}, \texttt{example} and \texttt{remark} upright; each kind is numbered on its own, \texttt{\textbackslash newtheorem} adds others, and a \texttt{proof} ends with a square.
+
+\begin{definition}[Selectivity]
+  \label{def:selectivity}
+  The selectivity of a probe at layer $\ell$ is its accuracy minus that of a control probe trained on shuffled labels: $\operatorname{sel}(\ell) = \mathrm{acc}_{\text{probe}}(\ell) - \mathrm{acc}_{\text{control}}(\ell)$.
+\end{definition}
+
+\begin{proposition}
+  \label{prop:selectivity}
+  On a balanced task with two labels, if the control is at chance, then $\operatorname{sel}(\ell) \le \tfrac{1}{2}$.
+\end{proposition}
+
+\begin{proof}
+  A probe's accuracy is at most $1$, and a control at chance is right half of the time, so \cref{def:selectivity} gives $\operatorname{sel}(\ell) \le 1 - \tfrac{1}{2}$.
+\end{proof}
+
+\Cref{prop:selectivity} follows from \cref{def:selectivity}, and \texttt{\textbackslash cref} names both in either version.
+
+\section{Code, algorithms and tables}
 \label{sec:code}
 
 Code listings are written with \texttt{lstlisting}. Both versions set them on a light gold panel, and on the web each has a button that copies it.
@@ -160,6 +220,24 @@ def probe_accuracy(probe, activations, labels):
         predictions = probe(activations).argmax(dim=-1)
     return (predictions == labels).float().mean().item()
 \end{lstlisting}
+
+Algorithms go in an \texttt{algorithm} float and are written with the commands of \texttt{algpseudocode}, such as \texttt{\textbackslash State}, \texttt{\textbackslash If} and \texttt{\textbackslash For}. Their caption sits above, as in \cref{alg:probe}, and \texttt{[1]} after \texttt{\textbackslash begin\{algorithmic\}} numbers the lines, in both versions.
+
+\begin{algorithm}[t]
+  \caption{Training a linear probe at one layer}
+  \label{alg:probe}
+  \begin{algorithmic}[1]
+    \Require activations $h_\ell^{(i)}$ with labels $y_i$, for $i = 1, \dots, N$
+    \Ensure the probe's weights $W$
+    \State $W \gets 0$
+    \For{$t = 1, \dots, T$}
+      \For{each batch $B$}
+        \State $W \gets W - \eta \nabla_W \mathcal{L}_B(W)$ \Comment{the loss of \eqref{eq:loss}, on $B$}
+      \EndFor
+    \EndFor
+    \State \Return $W$
+  \end{algorithmic}
+\end{algorithm}
 
 Tables use \texttt{booktabs} rules, as in \cref{tab:probe}.
 
@@ -212,16 +290,16 @@ Each article has a folder on the website, holding the web versions of its figure
 
 \appendix
 
-\section{\LaTeX{} to HTML Conversion}
+\section{\LaTeX{} to HTML conversion}
 \label{app:convert}
 
 \subsection{Supported}
 
-Sections, \texttt{\textbackslash paragraph}, lists, quotations, emphasis, links, footnotes, margin notes, citations, labels and references, inline and display maths with your own macros, figures and subfigures with \texttt{\textbackslash includegraphics}, tables built with \texttt{tabular}, code in \texttt{lstlisting} or \texttt{verbatim}, and the class's own commands.
+Sections, \texttt{\textbackslash paragraph}, lists, quotations, emphasis, links, footnotes, margin notes, citations, labels and references, inline and display maths with your own macros, definitions, propositions, proofs and the other \texttt{amsthm} environments, figures and subfigures with \texttt{\textbackslash includegraphics}, tables built with \texttt{tabular}, code in \texttt{lstlisting} or \texttt{verbatim}, algorithms written with \texttt{algpseudocode} in an \texttt{algorithm} float, and the class's own commands.
 
 \subsection{Not supported}
 
-Drawings in TikZ or PGFPlots, custom environments and complex table layouts do not convert. Turn drawings into images, and the sync will name anything else it cannot convert.
+Drawings in TikZ or PGFPlots, other custom environments and complex table layouts do not convert. Turn drawings into images, and the sync will name anything else it cannot convert.
 
 \section*{Acknowledgements}
 

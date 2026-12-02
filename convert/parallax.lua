@@ -21,6 +21,8 @@
 
 local macros = ''
 local APPENDIX = '<plx-appendix></plx-appendix>'
+-- The theorem-like environments Pandoc was told of (see readTheorems).
+local THEOREMS = {}
 
 local FOOTER_TITLES = {
   ['acknowledgements'] = true, ['acknowledgments'] = true,
@@ -206,6 +208,134 @@ local function environment_of(text)
   return text:match('^%s*\\begin{([^}]+)}')
 end
 
+-- Pseudocode written with algpseudocode. Each statement command starts a
+-- line; the number is how many {..} arguments it takes.
+local ALG_STATEMENTS = {
+  State = 0, Statex = 0, Require = 0, Ensure = 0,
+  If = 1, ElsIf = 1, Else = 0, EndIf = 0,
+  For = 1, ForAll = 1, EndFor = 0, While = 1, EndWhile = 0,
+  Repeat = 0, Until = 1, Loop = 0, EndLoop = 0,
+  Function = 2, EndFunction = 0, Procedure = 2, EndProcedure = 0,
+}
+local ALG_OPENS = { If = true, For = true, ForAll = true, While = true, Repeat = true,
+  Loop = true, Function = true, Procedure = true }
+local ALG_CLOSES = { EndIf = true, EndFor = true, EndWhile = true, Until = true,
+  EndLoop = true, EndFunction = true, EndProcedure = true }
+local ALG_UNNUMBERED = { Require = true, Ensure = true, Statex = true }
+
+-- Reads `n` {..} groups from position `pos` of `s`: their texts and the end.
+local function read_groups(s, pos, n)
+  local out = {}
+  for _ = 1, n do
+    local ws = s:match('^%s*()', pos)
+    local group = s:match('^%b{}', ws)
+    if not group then break end
+    table.insert(out, group:sub(2, -2))
+    pos = ws + #group
+  end
+  return out, pos
+end
+
+-- A line of pseudocode as HTML, with its \Comment apart.
+local function pseudocode_text(t)
+  local comment = nil
+  t = t:gsub('\\Comment%s*(%b{})', function(g) comment = g:sub(2, -2) return '' end)
+  t = t:gsub('\\Return%f[%A]', '\\textbf{return}')
+  t = t:gsub('\\Call%s*(%b{})%s*(%b{})', function(n, a)
+    return '\\textsc{' .. n:sub(2, -2) .. '}(' .. a:sub(2, -2) .. ')'
+  end)
+  t = t:match('^%s*(.-)%s*$')
+  return t ~= '' and fragment_html(t, true) or '', comment and fragment_html(comment, true) or nil
+end
+
+-- \begin{algorithmic}[n]...\end{algorithmic} as lines of pseudocode,
+-- indented as their blocks nest and numbered every n lines.
+local function pseudocode_html(text)
+  local opt = text:match('^%s*\\begin{algorithmic}%s*%[(%d*)%]')
+  local body = text:gsub('^%s*\\begin{algorithmic}%s*%b[]', ''):gsub('^%s*\\begin{algorithmic}', '')
+    :gsub('\\end{algorithmic}%s*$', '')
+  body = body:gsub('([^\\])%%[^\n]*', '%1')
+  local every = tonumber(opt or '') or 0
+  -- Statements, at brace depth 0.
+  local statements = {}
+  local i, depth = 1, 0
+  while i <= #body do
+    local c = body:sub(i, i)
+    if c == '{' then depth = depth + 1 i = i + 1
+    elseif c == '}' then depth = depth - 1 i = i + 1
+    elseif c == '\\' then
+      local name = body:match('^\\(%a+)', i)
+      if name and depth == 0 and ALG_STATEMENTS[name] then
+        local args, after = read_groups(body, i + 1 + #name, ALG_STATEMENTS[name])
+        if #statements > 0 then statements[#statements].text = body:sub(statements[#statements].from, i - 1) end
+        table.insert(statements, { name = name, args = args, from = after })
+        i = after
+      else
+        i = i + 1 + (name and #name or 1)
+      end
+    else
+      i = i + 1
+    end
+  end
+  if #statements > 0 then statements[#statements].text = body:sub(statements[#statements].from) end
+
+  local lines, indent, count = {}, 0, 0
+  for _, st in ipairs(statements) do
+    local n, a = st.name, st.args
+    local code, comment = pseudocode_text(st.text or '')
+    local cond = a[1] and fragment_html(a[1], true) or ''
+    local head
+    if n == 'State' or n == 'Statex' then head = ''
+    elseif n == 'Require' then head = '<b>Require:</b> '
+    elseif n == 'Ensure' then head = '<b>Ensure:</b> '
+    elseif n == 'If' then head = '<b>if</b> ' .. cond .. ' <b>then</b> '
+    elseif n == 'ElsIf' then head = '<b>else if</b> ' .. cond .. ' <b>then</b> '
+    elseif n == 'Else' then head = '<b>else</b> '
+    elseif n == 'For' then head = '<b>for</b> ' .. cond .. ' <b>do</b> '
+    elseif n == 'ForAll' then head = '<b>for all</b> ' .. cond .. ' <b>do</b> '
+    elseif n == 'While' then head = '<b>while</b> ' .. cond .. ' <b>do</b> '
+    elseif n == 'Until' then head = '<b>until</b> ' .. cond .. ' '
+    elseif n == 'Repeat' then head = '<b>repeat</b> '
+    elseif n == 'Loop' then head = '<b>loop</b> '
+    elseif n == 'Function' or n == 'Procedure' then
+      head = '<b>' .. n:lower() .. '</b> <span class="plx-pseudocode__name">' .. cond .. '</span>(' ..
+        (a[2] and fragment_html(a[2], true) or '') .. ') '
+    else
+      -- EndIf, EndFor, ...: "end if", "end for".
+      head = '<b>end ' .. n:sub(4):lower():gsub('forall', 'for') .. '</b> '
+    end
+    if ALG_CLOSES[n] or n == 'ElsIf' or n == 'Else' then indent = math.max(0, indent - 1) end
+    local number = ''
+    if every > 0 and not ALG_UNNUMBERED[n] then
+      count = count + 1
+      if count % every == 0 then number = tostring(count) end
+    end
+    table.insert(lines, '<div class="plx-pseudocode__line" style="--plx-indent: ' .. indent .. '">' ..
+      (every > 0 and '<span class="plx-pseudocode__number">' .. number .. '</span>' or '') ..
+      '<span class="plx-pseudocode__code">' .. (head .. code):gsub('%s+$', '') .. '</span>' ..
+      (comment and '<span class="plx-pseudocode__comment">' .. comment .. '</span>' or '') .. '</div>')
+    if ALG_OPENS[n] or n == 'ElsIf' or n == 'Else' then indent = indent + 1 end
+  end
+  return '<div class="plx-pseudocode' .. (every > 0 and ' plx-pseudocode--numbered' or '') .. '">' ..
+    table.concat(lines) .. '</div>'
+end
+
+-- \begin{algorithm}: its caption above the pseudocode, as in the PDF; the
+-- template numbers it "Algorithm N".
+local function algorithm_html(text)
+  local label = text:match('\\label%s*{([^}]*)}')
+  local caption = ''
+  local at = text:find('\\caption', 1, true)
+  if at then
+    local _, args = parse_command(text, at)
+    caption = mandatory(args)[1] or ''
+    caption = caption:gsub('\\label%s*%b{}', '')
+  end
+  local code = text:match('\\begin{algorithmic}.-\\end{algorithmic}') or ''
+  return '<figure class="plx-algorithm"' .. (label and ' id="' .. escape_html(label) .. '"' or '') .. '>' ..
+    '<figcaption>' .. fragment_html(caption, true) .. '</figcaption>' .. pseudocode_html(code) .. '</figure>'
+end
+
 local function convert_environment(text)
   local env = environment_of(text)
   if not env then return nil end
@@ -226,6 +356,11 @@ local function convert_environment(text)
       if b.t == 'Div' and env == 'table*' then b.classes:insert('plx-wide') end
     end
     return blocks
+  end
+  if base == 'algorithm' then return html_block(algorithm_html(text)) end
+  if base == 'algorithmic' then
+    warn('error', 'pseudocode converts only in an algorithm float: put \\begin{algorithmic} in \\begin{algorithm}')
+    return {}
   end
   if base == 'callout' then
     local title = ''
@@ -280,6 +415,9 @@ filter = {
   Meta = function(meta)
     if meta['plx-macros'] then
       macros = pandoc.utils.stringify(meta['plx-macros'])
+    end
+    if meta['plx-theorems'] then
+      for env in pandoc.utils.stringify(meta['plx-theorems']):gmatch('%S+') do THEOREMS[env] = true end
     end
   end,
 
@@ -495,7 +633,68 @@ filter = {
   end,
 }
 
+-- Definitions, propositions, proofs: Pandoc numbers and labels them; this
+-- pass gives each the id of the \label inside it, before the main filter
+-- drops raw labels, sets the label's full stop in bold as amsthm does, and
+-- marks a proof's closing square.
+local theorems = {
+  Div = function(el)
+    local kind = el.classes[1]
+    if not kind or not (THEOREMS[kind] or kind == 'proof') then return nil end
+    local label = nil
+    el = el:walk({
+      RawInline = function(x)
+        if x.format == 'latex' and not label then
+          local l = x.text:match('^%s*\\label%s*{([^}]*)}%s*$')
+          if l then label = l return {} end
+        end
+      end,
+    })
+    if label and el.identifier == '' then el.identifier = label end
+    el.classes:insert(kind == 'proof' and 'plx-proof' or 'plx-theorem')
+    local first = el.content[1]
+    if first and (first.t == 'Para' or first.t == 'Plain') then
+      local c = first.content
+      if kind ~= 'proof' and c[1] and c[1].t == 'Strong' and c[2] and c[2].t == 'Str' and c[2].text == '.' then
+        c[1].content:insert(pandoc.Str('.'))
+        c:remove(2)
+      end
+      -- One space after the label, where the label was removed.
+      local tidy = pandoc.Inlines({})
+      for _, x in ipairs(c) do
+        local prev = tidy[#tidy]
+        local blank = x.t == 'Space' or x.t == 'SoftBreak'
+        if not (blank and prev and (prev.t == 'Space' or prev.t == 'SoftBreak')) then tidy:insert(x) end
+      end
+      -- No space at the start of the italic text that follows the label.
+      for _, x in ipairs(tidy) do
+        if x.t == 'Emph' then
+          while x.content[1] and (x.content[1].t == 'Space' or x.content[1].t == 'SoftBreak') do x.content:remove(1) end
+          break
+        end
+      end
+      first.content = tidy
+    end
+    if kind == 'proof' then
+      local last = el.content[#el.content]
+      if last and (last.t == 'Para' or last.t == 'Plain') then
+        local c = last.content
+        local x = c[#c]
+        local square = '\u{25FB}'
+        if x and x.t == 'Str' and x.text:sub(-#square) == square then
+          local rest = x.text:sub(1, -#square - 1):gsub('\u{A0}$', '')
+          c:remove(#c)
+          if rest ~= '' then c:insert(pandoc.Str(rest)) end
+          c:insert(pandoc.RawInline('html', '<span class="plx-qed" aria-hidden="true">' .. square .. '</span>'))
+        end
+      end
+    end
+    return el
+  end,
+}
+
 return {
   { Meta = filter.Meta },
+  theorems,
   filter,
 }

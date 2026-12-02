@@ -162,12 +162,13 @@ export function numberSections(dom) {
 /*
   Numbers every captioned figure in d-article (nested figures excepted) and
   starts its caption with "Figure N:". Figures with the class plx-table, as
-  tables from LaTeX articles are, are numbered on their own as "Table N:".
+  tables from LaTeX articles are, are numbered on their own as "Table N:",
+  and those with the class plx-algorithm as "Algorithm N:".
 */
 export function numberFigures(dom) {
   const article = dom.querySelector('d-article');
   if (!article) return 0;
-  const counts = { Figure: 0, Table: 0 };
+  const counts = { Figure: 0, Table: 0, Algorithm: 0 };
   for (const figure of Array.from(article.querySelectorAll('figure'))) {
     if (hasAncestor(figure, isA('FIGURE'), article)) continue;
     const caption = childWith(figure, isA('FIGCAPTION'));
@@ -175,7 +176,8 @@ export function numberFigures(dom) {
       figure.removeAttribute('data-fignum');
       continue;
     }
-    const kind = figure.classList.contains('plx-table') ? 'Table' : 'Figure';
+    const kind = figure.classList.contains('plx-table') ? 'Table'
+      : figure.classList.contains('plx-algorithm') ? 'Algorithm' : 'Figure';
     counts[kind] += 1;
     figure.setAttribute('data-fignum', String(counts[kind]));
     let label = caption.firstElementChild;

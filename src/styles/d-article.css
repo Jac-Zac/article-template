@@ -479,10 +479,11 @@ d-article table caption {
 }
 
 /* From LaTeX articles (see convert/): the abstract and the links under it,
-   references to equations, numbered tables, callouts, chips and
-   subfigures. */
+   references to equations and theorems, numbered tables, callouts, chips,
+   subfigures, theorems and proofs, and algorithms. */
 
-d-article a.eq-ref {
+d-article a.eq-ref,
+d-article a.thm-ref {
   font-variant-numeric: lining-nums tabular-nums;
   white-space: nowrap;
 }
@@ -598,6 +599,108 @@ d-article figure.plx-subfigures > figure > figcaption::before {
   content: "(" counter(subfigure, lower-alpha) ") ";
   font-weight: 600;
   color: var(--plx-ink);
+}
+
+/* Definitions, propositions and proofs, as in the PDF: a bold label, the
+   text of theorems, propositions, lemmas and corollaries in italic (Pandoc
+   sets it so), and a square closing each proof at the right. */
+d-article .plx-theorem,
+d-article .plx-proof {
+  margin: 1.1em 0 1.2em;
+}
+
+d-article .plx-theorem > :last-child,
+d-article .plx-proof > :last-child {
+  margin-bottom: 0;
+}
+
+d-article .plx-theorem strong:first-child {
+  font-weight: 600;
+  color: var(--plx-ink);
+}
+
+d-article .plx-proof .plx-qed {
+  float: right;
+  margin-left: 1em;
+  color: var(--plx-ink-2);
+}
+
+/* Algorithms, as in the PDF: the caption above, between rules, and the
+   lines numbered in a column of their own, indented as their blocks nest. */
+d-article figure.plx-algorithm {
+  margin: 1.5em 0 2em;
+  border-top: 1.5px solid var(--plx-ink);
+  border-bottom: 1px solid var(--plx-ink);
+}
+
+d-article figure.plx-algorithm > figcaption {
+  margin: 0;
+  padding: 0.5em 0;
+  border-bottom: 1px solid var(--plx-ink);
+}
+
+d-article .plx-pseudocode {
+  padding: 0.55em 0 0.65em;
+  font-size: 15px;
+  line-height: 1.6;
+}
+
+d-article .plx-pseudocode__line {
+  display: flex;
+  align-items: baseline;
+  gap: 0.9em;
+}
+
+d-article .plx-pseudocode__number {
+  flex: 0 0 1.4em;
+  text-align: right;
+  font-size: 12px;
+  font-variant-numeric: lining-nums tabular-nums;
+  color: var(--plx-ink-2);
+}
+
+d-article .plx-pseudocode__code {
+  flex: 1 1 auto;
+  min-width: 0;
+  padding-left: calc(var(--plx-indent, 0) * 1.5em);
+}
+
+d-article .plx-pseudocode__code b,
+d-article .plx-pseudocode__code strong {
+  font-weight: 600;
+  color: var(--plx-ink);
+}
+
+d-article .plx-pseudocode__name,
+d-article .plx-pseudocode .smallcaps {
+  font-variant: small-caps;
+}
+
+d-article .plx-pseudocode__comment {
+  flex: 0 1 auto;
+  text-align: right;
+  color: var(--plx-ink-2);
+}
+
+d-article .plx-pseudocode__comment::before {
+  content: "\25B7\00A0";
+}
+
+/* On a phone, a comment goes under its line, which keeps the width. */
+@media (max-width: 640px) {
+  d-article .plx-pseudocode__line {
+    flex-wrap: wrap;
+  }
+
+  d-article .plx-pseudocode__comment {
+    flex-basis: 100%;
+    text-align: left;
+    padding-left: calc(var(--plx-indent, 0) * 1.5em + 0.75em);
+  }
+
+  d-article .plx-pseudocode--numbered .plx-pseudocode__comment {
+    padding-left: calc(var(--plx-indent, 0) * 1.5em + 3.05em);
+  }
 }
 
 /* The abstract and its links, on the page itself: labelled like the

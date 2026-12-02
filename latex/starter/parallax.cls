@@ -50,9 +50,10 @@
 
 % ---------------------------------------------------------------- fonts --
 % Running text as in the NeurIPS style: Times at 10pt on 11pt, beside
-% Computer Modern maths. Inter, the website's text face, sets the title
-% panel and captions; TeX Gyre Pagella (a Palatino, close to the website's
-% display serif) the title and headings; Inconsolata the code.
+% Computer Modern maths; the abstract and captions are set in it too. Inter,
+% the website's text face, sets the authors, affiliations and links of the
+% title panel; TeX Gyre Pagella (a Palatino, close to the website's display
+% serif) the title, the standfirst and the headings; Inconsolata the code.
 % Proportional figures: the default tabular ones give hyphens a figure's width.
 \RequirePackage[proportional]{inter}
 \renewcommand{\rmdefault}{ptm}
@@ -141,6 +142,29 @@
 \crefname{equation}{Equation}{Equations}
 \crefname{appendix}{Appendix}{Appendices}
 \urlstyle{same}
+
+% Definitions, propositions and proofs (amsthm), after cleveref so that
+% \cref names them. Theorems, propositions, lemmas and corollaries are set in
+% italic; definitions, examples and remarks upright. Each kind is numbered on
+% its own, as the website converter numbers them; proofs end with a square.
+\theoremstyle{plain}
+\newtheorem{theorem}{Theorem}
+\newtheorem{proposition}{Proposition}
+\newtheorem{lemma}{Lemma}
+\newtheorem{corollary}{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}{Definition}
+\newtheorem{example}{Example}
+\theoremstyle{remark}
+\newtheorem{remark}{Remark}
+\theoremstyle{plain}
+
+% Algorithms: pseudocode written with algpseudocode's commands (\State, \If,
+% \For, \Function, ...) in an algorithm float, captioned above between
+% rules; \begin{algorithmic}[1] numbers its lines.
+\RequirePackage{algorithm}
+\RequirePackage{algpseudocode}
+\crefname{algorithm}{Algorithm}{Algorithms}
 \apptocmd{\appendix}{\crefalias{section}{appendix}\crefalias{subsection}{appendix}}{}{}
 
 \hypersetup{
@@ -380,7 +404,7 @@
     \fi
     \ifdefempty{\plx@abstract}{}{%
       \vskip 0.55cm
-      {\setstretch{1.3}\small\color{plxink1}\plx@abstract\par}}
+      {\rmfamily\normalsize\color{plxink1}\plx@abstract\par}}
     \ifdefempty{\plx@links}{}{%
       \vskip 0.3cm
       {\raggedright\small\setlength{\parskip}{3pt}\plx@links}}
