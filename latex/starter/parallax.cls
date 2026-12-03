@@ -8,12 +8,13 @@
 %
 % Changes from the original: the running text set as in the NeurIPS style
 % (Times at 10/11pt on a 5.5 by 9 inch text block, paragraphs separated by
-% space), with Inter and TeX Gyre Pagella for the brand; Parallax colours and
-% logos; A4 paper; authors and affiliations declared one at a time, so that
-% the website converter can read them; a standfirst; links with icons instead
-% of metadata rows; margin notes set as footnotes; one callout box instead of
-% three; commands for the web version (\plxspan, \plxlayout, \webonly,
-% \pdfonly); the Silico mark and other Goodfire-specific commands removed.
+% space), with Inter and TeX Gyre Pagella for the brand and Cabin kept for
+% the abstract and links; Parallax colours and logos; A4 paper; authors and
+% affiliations declared one at a time, so that the website converter can
+% read them; a standfirst; links with icons instead of metadata rows; margin
+% notes set as footnotes; one callout box instead of three; commands for the
+% web version (\plxspan, \plxlayout, \plxtablestyle, \webonly, \pdfonly);
+% the Silico mark and other Goodfire-specific commands removed.
 %
 % The GitHub, Hugging Face and arXiv icons in parallax-assets/ come from
 % Simple Icons (CC0); the globe and link icons are Parallax's own.
@@ -50,10 +51,12 @@
 
 % ---------------------------------------------------------------- fonts --
 % Running text as in the NeurIPS style: Times at 10pt on 11pt, beside
-% Computer Modern maths; the abstract and captions are set in it too. Inter,
-% the website's text face, sets the authors, affiliations and links of the
-% title panel; TeX Gyre Pagella (a Palatino, close to the website's display
-% serif) the title, the standfirst and the headings; Inconsolata the code.
+% Computer Modern maths; captions are set in it too. Inter, the website's text
+% face, sets the authors and affiliations of the title panel; Cabin, as in the
+% Goodfire template, its abstract and links; TeX Gyre Pagella (a Palatino,
+% close to the website's display serif) the title, the standfirst and the
+% headings; Inconsolata the code. Cabin is chosen by name, without its
+% package, which would make it the sans serif in place of Inter.
 % Proportional figures: the default tabular ones give hyphens a figure's width.
 \RequirePackage[proportional]{inter}
 \renewcommand{\rmdefault}{ptm}
@@ -61,6 +64,7 @@
 \RequirePackage[scaled=0.95, varqu, var0]{inconsolata}
 \RequirePackage{anyfontsize}
 \newcommand{\plxdisplay}{\fontfamily{qpl}\selectfont}
+\newcommand{\plxcabin}{\fontfamily{Cabin-TLF}\selectfont}
 
 \renewcommand{\normalsize}{%
   \@setfontsize\normalsize\@xpt\@xipt
@@ -201,6 +205,45 @@
   breaklines=true,
 }
 
+% Listings stay on one page: one that does not fit in the space left moves to
+% the next page whole, taking the end of the sentence that introduces it, as
+% LaTeX does for displayed equations. A listing longer than a page still
+% breaks. The listing is set in a box first, and the space listings puts
+% above and below it is moved outside the box, so that the spacing is as in
+% the running text.
+\newbox\plx@listing
+\newskip\plx@listingbelow
+\newif\ifplx@keeplisting
+\BeforeBeginEnvironment{lstlisting}{%
+  \plx@keeplistingfalse
+  \if@inlabel\else\par\ifvmode\plx@keeplistingtrue\fi\fi
+  \ifplx@keeplisting
+    \penalty\@M
+    \vspace{\lst@aboveskip}%
+    \edef\plx@prevdepth{\the\prevdepth}%
+    \setbox\plx@listing\vbox\bgroup
+      \prevdepth\plx@prevdepth\relax
+      \let\lst@aboveskip\z@
+  \fi}
+\AfterEndEnvironment{lstlisting}{%
+  \ifplx@keeplisting
+      \xdef\plx@prevdepth{\the\prevdepth}%
+      \unskip
+      \global\plx@listingbelow\lastskip
+      \unskip
+      \unpenalty
+    \egroup
+    \nointerlineskip
+    \ifdim\dimexpr\ht\plx@listing+\dp\plx@listing\relax>\textheight
+      \unvbox\plx@listing
+    \else
+      \box\plx@listing
+    \fi
+    \prevdepth\plx@prevdepth\relax
+    \penalty-50
+    \vspace{\plx@listingbelow}%
+  \fi}
+
 % Margin notes: in the margin on the web, as footnotes in the PDF.
 \renewcommand{\marginpar}[2][]{\unskip\footnote{#2}}
 \providecommand{\marginnote}{}
@@ -258,9 +301,11 @@
 \newcommand{\plx@links}{}
 \newcommand{\plx@icon}[1]{%
   \raisebox{-0.18em}{\includegraphics[height=1.1em]{parallax-assets/icon-#1}}}
-% One link per line, in the order they are declared.
+% One link per line, in the order they are declared. Bold, the links are in a
+% lighter gold than the other links (the icons are drawn in it too), so that
+% they look the same tint as the small email addresses above.
 \newcommand{\plx@link}[3]{%
-  \mbox{\href{#2}{\plx@icon{#1}\hspace{0.4em}\textcolor{plxgoldink}{#3}}}\par}
+  \mbox{\href{#2}{\plx@icon{#1}\hspace{0.4em}\textcolor{plxgolddeep}{#3}}}\par}
 % The address without its scheme, "www." or final slash.
 \newcommand{\plx@urltext}[1]{%
   \StrDel{#1}{https://}[\plx@u]\StrDel{\plx@u}{http://}[\plx@u]%
@@ -380,22 +425,27 @@
       overlay={\node[anchor=north west, inner sep=0pt]
         at ([xshift=0.7cm, yshift=-0.65cm]frame.north west)
         {\includegraphics[height=0.55cm]{parallax-assets/wordmark}};}]
+    % Sizes as in the Goodfire template, adjusted for the faces: the title,
+    % authors and affiliations look as large as its Cabin at 18pt bold, 10pt
+    % bold and 7pt, since Pagella sets smaller and Inter larger than Cabin.
     \sffamily\setlength{\parskip}{0pt}%
-    {\raggedright\setstretch{1.04}\plxdisplay\fontsize{21pt}{25.5pt}\selectfont
+    {\raggedright\plxdisplay\fontsize{19pt}{23pt}\selectfont
       \color{plxink}\plx@title\par}
     \ifplx@showstandfirst\ifdefempty{\plx@standfirst}{}{%
       \vskip 0.3cm
-      {\raggedright\plxdisplay\fontsize{12.5pt}{16pt}\selectfont\color{plxink1}%
+      {\raggedright\plxdisplay\fontsize{11.5pt}{14.75pt}\selectfont\color{plxink1}%
         \plx@standfirst\par}}\fi
     \ifnum\plx@nauthors>0
       \vskip 0.5cm
       {\raggedright\hyphenpenalty=10000\exhyphenpenalty=10000
-        \normalsize\bfseries\color{plxink}%
+        \fontsize{9.2pt}{13.8pt}\selectfont\bfseries\color{plxink}%
         \gdef\plx@authorsep{}\let\plx@author@entry\plx@author@show\plx@authors\par}
-      \vskip 0.12cm
+      \vskip 0.3cm
+      % The affiliations, then the notes on a line of their own.
       {\raggedright\hyphenpenalty=10000\exhyphenpenalty=10000
-        \footnotesize\color{plxink2}%
+        \fontsize{6.3pt}{8.6pt}\selectfont\color{plxink2}%
         \expandafter\forcsvlist\expandafter\plx@show@aff\expandafter{\plx@afforder}%
+        \ifplx@anycore\par\vskip 0.2cm\else\ifplx@anycorr\par\vskip 0.2cm\fi\fi
         \ifplx@anycore\mbox{*\,Core contributor}\quad\fi
         \ifplx@anycorr\mbox{\textdagger\,\ifx\plx@emails\@empty
           Corresponding \ifnum\plx@ncorr>1 authors\else author\fi
@@ -403,11 +453,11 @@
         \par}
     \fi
     \ifdefempty{\plx@abstract}{}{%
-      \vskip 0.55cm
-      {\rmfamily\normalsize\color{plxink1}\plx@abstract\par}}
+      \vskip 0.25cm
+      {\plxcabin\small\setstretch{1.4}\color{plxink1}\plx@abstract\par}}
     \ifdefempty{\plx@links}{}{%
       \vskip 0.3cm
-      {\raggedright\small\setlength{\parskip}{3pt}\plx@links}}
+      {\raggedright\plxcabin\small\bfseries\setlength{\parskip}{3pt}\plx@links}}
   \end{tcolorbox}
   \vskip 0.7cm
   \thispagestyle{plain}%
@@ -458,9 +508,12 @@
 % \plxspan{id}{text}: text that a figure on the web can update, such as a
 %   number readers can drag. In the PDF it is just the text.
 % \plxlayout{outset|page|screen}: inside a figure, its width on the web.
+% \plxtablestyle{booktabs}: inside a table, booktabs rules on the web too,
+%   instead of a rule under every row. The PDF always has them.
 % \webonly{...} and \pdfonly{...}: text for one version only.
 \newcommand{\plxspan}[2]{#2}
 \newcommand{\plxlayout}[1]{}
+\newcommand{\plxtablestyle}[1]{}
 \newcommand{\webonly}[1]{}
 \newcommand{\pdfonly}[1]{#1}
 

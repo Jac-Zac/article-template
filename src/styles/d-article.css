@@ -520,6 +520,44 @@ d-article figure.plx-table:is(.l-body-outset, .l-page, .l-page-outset, .l-screen
   width: 100%;
 }
 
+/* \plxtablestyle{booktabs}: the rules of the PDF, a heavy one above and
+   below the table and a light one under the header, and none between the
+   rows or after the labels. Rows are closer, with room by the rules. */
+d-article figure.plx-table-booktabs table {
+  border-top: 1.5px solid var(--plx-ink);
+  border-bottom: 1.5px solid var(--plx-ink);
+}
+
+d-article figure.plx-table-booktabs :is(th, td) {
+  height: auto;
+  padding: 0.3rem 1rem;
+  border-bottom: none;
+  box-shadow: none;
+}
+
+d-article figure.plx-table-booktabs thead tr:first-child th {
+  padding-top: 0.6rem;
+}
+
+d-article figure.plx-table-booktabs thead tr:last-child th {
+  padding-bottom: 0.5rem;
+  border-bottom: 1px solid var(--plx-ink);
+}
+
+d-article figure.plx-table-booktabs tbody tr:first-child > * {
+  padding-top: 0.55rem;
+}
+
+d-article figure.plx-table-booktabs tbody tr:last-child > * {
+  padding-bottom: 0.55rem;
+}
+
+d-article figure.plx-table-booktabs tr.plx-table-section > * {
+  height: auto;
+  padding-top: 0.45rem;
+  padding-bottom: 0.45rem;
+}
+
 /* An image given a share of the column (width=0.5\linewidth in LaTeX) is
    centred in it. */
 d-article figure img[style*="width"] {

@@ -515,8 +515,16 @@ filter = {
   RawBlock = function(el)
     if not raw_latex(el) then return nil end
     if passed_over(el.text) then return {} end
-    -- Kept for the figure around it to read.
+    -- Kept for the figure or table around it to read.
     if el.text:match('^%s*\\plxlayout{%a+}%s*$') then return nil end
+    local style = el.text:match('^%s*\\plxtablestyle{(%a*)}%s*$')
+    if style then
+      if style ~= 'booktabs' then
+        warn('warning', 'table style it does not know: \\plxtablestyle{' .. style .. '}; the only one is booktabs')
+        return {}
+      end
+      return nil
+    end
     local env = convert_environment(el.text)
     if env ~= nil then return env end
     local converted = convert_command(el.text, true)
@@ -566,23 +574,30 @@ filter = {
 
   Blocks = function(blocks)
     -- \paragraph{Label.} becomes a bold label at the start of its paragraph.
-    -- A \plxlayout in a table: Pandoc moves it out, before the table, and it
-    -- goes back to the table here (figures keep theirs; see Figure).
+    -- A \plxlayout or \plxtablestyle in a table: Pandoc moves it out, before
+    -- the table, and it goes back to the table here (figures keep theirs;
+    -- see Figure).
     local out = pandoc.Blocks({})
     local layout = nil
+    local style = nil
     local i = 1
     while i <= #blocks do
       local b = blocks[i]
       local nextb = blocks[i + 1]
       if b.t == 'RawBlock' and raw_latex(b) then
         layout = b.text:match('^%s*\\plxlayout{(%a+)}%s*$') or layout
-      elseif b.t == 'Div' and layout then
+        style = b.text:match('^%s*\\plxtablestyle{(booktabs)}%s*$') or style
+      elseif b.t == 'Div' and (layout or style) then
         for _, c in ipairs(b.content) do
-          if c.t == 'Table' then b.classes:insert('plx-layout-' .. layout) break end
+          if c.t == 'Table' then
+            if layout then b.classes:insert('plx-layout-' .. layout) end
+            if style then b.classes:insert('plx-table-' .. style) end
+            break
+          end
         end
-        layout = nil
+        layout, style = nil, nil
       else
-        layout = nil
+        layout, style = nil, nil
       end
       if b.t == 'Header' and b.level >= 5 and nextb and nextb.t == 'Para' then
         local inlines = pandoc.Inlines({ pandoc.Strong(b.content), pandoc.Space() })

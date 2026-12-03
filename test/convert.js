@@ -143,10 +143,10 @@ describe("LaTeX converter", function() {
     });
   });
 
-  describe("text for one version", function() {
+  describe("a short article", function() {
     const pandoc = process.env.PANDOC || "pandoc";
     const it_ = spawnSync(pandoc, ["--version"]).error ? it.skip : it;
-    let html;
+    let html, warnings;
 
     before(function() {
       if (spawnSync(pandoc, ["--version"]).error) return;
@@ -168,11 +168,30 @@ describe("LaTeX converter", function() {
   \label{fig:x}
 \end{figure}
 Read \webonly{this }\pdfonly{that }on the web.
+\begin{table}
+  \plxtablestyle{plain}
+  \begin{tabular}{ll}
+    \toprule
+    A & B \\
+    \bottomrule
+  \end{tabular}
+  \caption{A table.}
+  \label{tab:x}
+\end{table}
+\section*{Acknowledgements}
+Thanks to the testers.
 \end{document}
 `);
       fs.writeFileSync(path.join(dir, "web", "article.json"),
         JSON.stringify({ source: "..", main: "main.tex", published: "2026-12-02" }));
-      html = fs.readFileSync(build(path.join(dir, "web"), path.join(dir, "out"), { templateBase: "../" }).outFile, "utf8");
+      const result = build(path.join(dir, "web"), path.join(dir, "out"), { templateBase: "../" });
+      warnings = result.warnings;
+      html = fs.readFileSync(result.outFile, "utf8");
+    });
+
+    it_("should warn about a table style it does not know, and keep the default", function() {
+      expect(warnings.join("\n")).to.contain("table style it does not know: \\plxtablestyle{plain}");
+      expect(html).to.contain('<figure id="tab-x" class="plx-table">');
     });
 
     it_("should keep \\webonly text with its spaces and drop \\pdfonly text, in captions too", function() {
@@ -180,6 +199,10 @@ Read \webonly{this }\pdfonly{that }on the web.
       expect(html).to.include("Read this on the web.");
       expect(html).to.not.include("At layer 16");
       expect(html).to.not.include("that");
+    });
+
+    it_("should move the acknowledgements to the closing section", function() {
+      expect(html).to.match(/<d-appendix>\s*<h3>Acknowledgements<\/h3>\s*<p>Thanks to the testers\.<\/p>/);
     });
   });
 
@@ -300,7 +323,7 @@ See \cref{def:sel,prop:bound} and \cref{alg:probe}.
       expect(html).to.contain('<figure id="fig-explorer" class="l-page">\n<div id="probe-explorer"></div>');
       expect(html).to.contain('<figure id="fig-lens" class="l-body-outset">');
       expect(html).to.contain('<svg class="parallax-diagram"');
-      expect(html).to.match(/<figure id="tab-probe" class="plx-table"><div class="plx-table-scroll"><table[\s\S]*?<\/table><\/div>\s*<figcaption>Example data/);
+      expect(html).to.match(/<figure id="tab-probe" class="plx-table plx-table-booktabs"><div class="plx-table-scroll"><table[\s\S]*?<\/table><\/div>\s*<figcaption>Example data/);
     });
 
     it_("should keep a narrower figure's width, in the text column only", function() {
@@ -343,8 +366,13 @@ See \cref{def:sel,prop:bound} and \cref{alg:probe}.
       expect(html).to.contain('<a class="eq-ref" href="#eq-loss">(1)</a>');
     });
 
-    it_("should move the acknowledgements to the closing section and mark the appendix", function() {
-      expect(html).to.match(/<d-appendix>\s*<h3>Acknowledgements<\/h3>/);
+    it_("should give Table 1 the booktabs style on the web, and Table 2 the default", function() {
+      expect(html).to.contain('<figure id="tab-probe" class="plx-table plx-table-booktabs">');
+      expect(html).to.contain('<figure id="tab-models" class="plx-table l-page">');
+      expect(result.warnings.join("\n")).not.to.contain("plxtablestyle");
+    });
+
+    it_("should mark the appendix", function() {
       expect(html).to.contain('<h2 id="app-convert" appendix="">');
     });
 
@@ -362,8 +390,11 @@ See \cref{def:sel,prop:bound} and \cref{alg:probe}.
 
     it_("should write the byline from the authors", function() {
       const json = JSON.parse(html.match(/<script type="text\/json">([\s\S]*?)<\/script>/)[1]);
-      expect(json.authors.map(a => a.author)).to.deep.equal(["Alex Example", "Sam Placeholder", "Robin Sample"]);
+      expect(json.authors).to.have.length(10);
+      expect(json.authors.map(a => a.author).slice(0, 3)).to.deep.equal(["Alex Example", "Sam Placeholder", "Robin Sample"]);
       expect(json.authors[1]).to.include({ core: true, corresponding: true, email: "sam@example.com" });
+      expect(json.authors[9]).to.include({ author: "Priya Mockup", corresponding: true, email: "priya@example.com" });
+      expect(json.authors[4].affiliations.map(a => a.name)).to.deep.equal(["A University", "A Research Lab"]);
       expect(json.katex.macros).to.deep.equal({ "\\probe": "p_W", "\\softmax": "\\operatorname{softmax}" });
     });
   });

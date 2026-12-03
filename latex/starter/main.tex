@@ -8,11 +8,21 @@
 \standfirst{How to write an article in Overleaf that becomes both a PDF and a page on parallx.ai.}
 
 \affiliation{parallax}{Parallax}[https://www.parallx.ai/]
-\affiliation{elsewhere}{A University}
+\affiliation{university}{A University}
+\affiliation{institute}{An Institute of Technology}
+\affiliation{lab}{A Research Lab}
+\affiliation{nonprofit}{A Nonprofit}
 
 \author[affiliation=parallax, core]{Alex Example}
-\author[affiliation={parallax, elsewhere}, core, corresponding=sam@example.com]{Sam Placeholder}
-\author[affiliation=parallax]{Robin Sample}
+\author[affiliation={parallax, university}, core, corresponding=sam@example.com]{Sam Placeholder}
+\author[affiliation=parallax, core]{Robin Sample}
+\author[affiliation=institute]{Noor Specimen}
+\author[affiliation={university, lab}]{Mateo Draft}
+\author[affiliation=lab]{Yuki Prototype}
+\author[affiliation=parallax]{Ada Instance}
+\author[affiliation=nonprofit]{Kwame Sketch}
+\author[affiliation={institute, lab}]{Lena Exemplar}
+\author[affiliation=university, corresponding=priya@example.com]{Priya Mockup}
 
 \abstract{%
 This project is the starting point for a Parallax article. You write it in Overleaf like any paper, and the same source becomes a PDF and an article on parallx.ai, where figures can be interactive. This document describes itself: the front matter, sections and figures, citations and maths, and how an article is published. Copy the project, keep \texttt{parallax.cls} and the \texttt{parallax-assets} folder, and replace the rest with your own.
@@ -209,7 +219,7 @@ The usual environments work in both versions. \texttt{theorem}, \texttt{proposit
 \section{Code, algorithms and tables}
 \label{sec:code}
 
-Code listings are written with \texttt{lstlisting}. Both versions set them on a light gold panel, and on the web each has a button that copies it.
+Code listings are written with \texttt{lstlisting}. Both versions set them on a light gold panel. On the web each has a button that copies it, and in the PDF a listing that fits on a page is never split across two.
 
 \begin{lstlisting}[language=Python]
 import torch
@@ -239,10 +249,11 @@ Algorithms go in an \texttt{algorithm} float and are written with the commands o
   \end{algorithmic}
 \end{algorithm}
 
-Tables use \texttt{booktabs} rules, as in \cref{tab:probe}.
+Tables use \texttt{booktabs} rules in the PDF. On the web they have a fine rule under every row, unless the table holds \texttt{\textbackslash plxtablestyle\{booktabs\}}, as \cref{tab:probe} does.
 
 \begin{table}[t]
   \centering
+  \plxtablestyle{booktabs}
   \begin{tabular}{rrrr}
     \toprule
     Layer & Probe accuracy & Shuffled labels & Selectivity \\
@@ -300,10 +311,6 @@ Sections, \texttt{\textbackslash paragraph}, lists, quotations, emphasis, links,
 \subsection{Not supported}
 
 Drawings in TikZ or PGFPlots, other custom environments and complex table layouts do not convert. Turn drawings into images, and the sync will name anything else it cannot convert.
-
-\section*{Acknowledgements}
-
-This class adapts the template Goodfire released with arXiv:2611.23112 under CC BY 4.0. Inter is by Rasmus Andersson and the Inter Project Authors, under the SIL Open Font License.
 
 \bibliographystyle{plainnat}
 \bibliography{references}

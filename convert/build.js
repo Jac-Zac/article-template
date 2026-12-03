@@ -487,7 +487,8 @@ function build(articleDir, outDir, options) {
     if (!table || div.children.length !== 1) continue;
     const figure = doc.createElement('figure');
     figure.id = div.id;
-    figure.className = ['plx-table'].concat(Array.from(div.classList).map(c => LAYOUTS[c]).filter(Boolean)).join(' ');
+    figure.className = ['plx-table'].concat(Array.from(div.classList).map(c => LAYOUTS[c]).filter(Boolean),
+      div.classList.contains('plx-table-booktabs') ? ['plx-table-booktabs'] : []).join(' ');
     // The caption goes under the table, as in the PDF. The table scrolls
     // sideways on its own when it is wider than the column; the caption stays.
     const caption = table.querySelector('caption');
