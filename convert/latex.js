@@ -181,10 +181,15 @@ function readFrontMatter(preamble) {
     if (key) affiliations[key] = { name, url: url ? url.text.trim() : undefined };
   }
   const authors = [];
+  // \authorgroup between two authors starts a new group with the second.
+  const groups = findCommands(preamble, 'authorgroup', 0).map(c => c.index);
+  let previousEnd = null;
   for (const c of findCommands(preamble, 'author', 2)) {
     const opt = c.args.find(a => a.optional);
     const name = c.args.find(a => !a.optional);
     if (!name) continue;
+    const newGroup = previousEnd !== null && groups.some(i => i > previousEnd && i < c.index);
+    previousEnd = c.end;
     const keys = opt ? parseKeyValues(opt.text) : {};
     const affs = String(keys.affiliation || keys.affiliations || '')
       .split(',').map(k => k.trim()).filter(Boolean);
@@ -195,6 +200,7 @@ function readFrontMatter(preamble) {
       corresponding: keys.corresponding !== undefined,
       email: typeof keys.corresponding === 'string' ? keys.corresponding : (keys.email || undefined),
       url: keys.url || undefined,
+      newGroup,
     });
   }
   // Links under the abstract, in the order they are declared.

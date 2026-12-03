@@ -39,6 +39,8 @@ describe("LaTeX converter", function() {
         \affiliation{uni}{A University}
         \author[affiliation=plx, core]{Alex Example}
         \author[affiliation={plx, uni}, corresponding=sam@example.com]{Sam Placeholder}
+        \authorgroup
+        \author[affiliation=uni]{Robin Sample}
         \abstract{An abstract.}
         \github{https://github.com/parallx-ai/article-template}
         \huggingface{https://huggingface.co/parallx-ai}[Models]`);
@@ -48,7 +50,9 @@ describe("LaTeX converter", function() {
       expect(front.authors.map(a => [a.name, a.affiliations, a.core, a.corresponding, a.email])).to.deep.equal([
         ["Alex Example", ["plx"], true, false, undefined],
         ["Sam Placeholder", ["plx", "uni"], false, true, "sam@example.com"],
+        ["Robin Sample", ["uni"], false, false, undefined],
       ]);
+      expect(front.authors.map(a => a.newGroup)).to.deep.equal([false, false, true]);
       expect(front.links).to.deep.equal([
         { kind: "github", url: "https://github.com/parallx-ai/article-template", text: undefined },
         { kind: "huggingface", url: "https://huggingface.co/parallx-ai", text: "Models" },
@@ -395,6 +399,7 @@ See \cref{def:sel,prop:bound} and \cref{alg:probe}.
       expect(json.authors[1]).to.include({ core: true, corresponding: true, email: "sam@example.com" });
       expect(json.authors[9]).to.include({ author: "Priya Mockup", corresponding: true, email: "priya@example.com" });
       expect(json.authors[4].affiliations.map(a => a.name)).to.deep.equal(["A University", "A Research Lab"]);
+      expect(json.authors.map((a, i) => a.newGroup ? i : null).filter(i => i !== null)).to.deep.equal([3, 9]);
       expect(json.katex.macros).to.deep.equal({ "\\probe": "p_W", "\\softmax": "\\operatorname{softmax}" });
     });
   });

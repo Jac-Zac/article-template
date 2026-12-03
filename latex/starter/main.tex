@@ -16,12 +16,14 @@
 \author[affiliation=parallax, core]{Alex Example}
 \author[affiliation={parallax, university}, core, corresponding=sam@example.com]{Sam Placeholder}
 \author[affiliation=parallax, core]{Robin Sample}
+\authorgroup
 \author[affiliation=institute]{Noor Specimen}
 \author[affiliation={university, lab}]{Mateo Draft}
 \author[affiliation=lab]{Yuki Prototype}
 \author[affiliation=parallax]{Ada Instance}
 \author[affiliation=nonprofit]{Kwame Sketch}
 \author[affiliation={institute, lab}]{Lena Exemplar}
+\authorgroup
 \author[affiliation=university, corresponding=priya@example.com]{Priya Mockup}
 
 \abstract{%
@@ -51,7 +53,7 @@ Everything above \texttt{\textbackslash begin\{document\}} describes the article
 \begin{itemize}
   \item \texttt{\textbackslash title} and, if you like, \texttt{\textbackslash standfirst} for a line under it, which the class option \texttt{nostandfirst} leaves out of the PDF;
   \item \texttt{\textbackslash affiliation\{key\}\{Name\}[url]} once for each affiliation;
-  \item \texttt{\textbackslash author[affiliation=key, core, corresponding=email]\{Name\}} for each author, in order, with \texttt{affiliation=\{a, b\}} for several;
+  \item \texttt{\textbackslash author[affiliation=key, core, corresponding=email]\{Name\}} for each author, in order, with \texttt{affiliation=\{a, b\}} for several, and \texttt{\textbackslash authorgroup} between two of them to start a new group of authors on a new line, as for the core contributors and the last author here;
   \item \texttt{\textbackslash abstract} and, optionally, links with icons: \texttt{\textbackslash website\{url\}}, \texttt{\textbackslash github}, \texttt{\textbackslash huggingface}, \texttt{\textbackslash arxiv} and \texttt{\textbackslash resource}, each with an optional \texttt{[text]} to show instead of the address.
 \end{itemize}
 

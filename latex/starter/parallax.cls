@@ -284,6 +284,9 @@
 %   \author[affiliation=key, core, corresponding=email, url=...]{Name}
 %                                 each author, in order; affiliation={a, b}
 %                                 for several
+%   \authorgroup                  optional, between two \author: the next
+%                                 authors start a new group, on a new line
+%                                 after a small space, as on the web
 %   \abstract{...}                the abstract
 %   \website{url}[text], \github{url}[text], \huggingface{url}[text],
 %   \arxiv{url}[text], \resource{url}[text]
@@ -354,6 +357,10 @@
     {\unexpanded\expandafter{\plx@a@email}}}%
   \expandafter\g@addto@macro\expandafter\plx@authors\expandafter{\plx@tmp}%
 }
+% A group of authors starts after each \authorgroup. The mark does nothing
+% while the authors are scanned, and starts a new line when they are shown.
+\newcommand{\authorgroup}{\g@addto@macro\plx@authors{\plx@author@group}}
+\newcommand{\plx@author@group}{}
 
 % Affiliations are numbered in the order authors first name them. Numbers
 % are shown only when the authors do not all share the same affiliations,
@@ -400,6 +407,10 @@
 }
 
 \newcommand{\plx@authorsep}{}
+% A new group after at least one author: a new line, a little lower.
+\newcommand{\plx@author@newgroup}{%
+  \ifx\plx@authorsep\@empty\else\par\vskip 0.18cm\fi
+  \gdef\plx@authorsep{}}
 \newcommand{\plx@author@show}[5]{%
   \plx@authorsep\mbox{#1\textsuperscript{%
     \ifplx@sameaffs\else\plx@affnums{#2}\fi
@@ -439,7 +450,8 @@
       \vskip 0.5cm
       {\raggedright\hyphenpenalty=10000\exhyphenpenalty=10000
         \fontsize{9.2pt}{13.8pt}\selectfont\bfseries\color{plxink}%
-        \gdef\plx@authorsep{}\let\plx@author@entry\plx@author@show\plx@authors\par}
+        \gdef\plx@authorsep{}\let\plx@author@entry\plx@author@show
+        \let\plx@author@group\plx@author@newgroup\plx@authors\par}
       \vskip 0.3cm
       % The affiliations, then the notes on a line of their own.
       {\raggedright\hyphenpenalty=10000\exhyphenpenalty=10000

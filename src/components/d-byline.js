@@ -31,7 +31,9 @@ function link(text, url) {
   core contributor ("core": true), † for a corresponding author
   ("corresponding": true, with an optional "email"). Affiliations and the
   date sit beside them. When authors have different affiliations, these are
-  numbered and each author carries the numbers of their own.
+  numbered and each author carries the numbers of their own. An author marked
+  "newGroup": true starts a new group, on a line of its own after a small
+  space, to set apart core contributors or a last author.
 */
 export function bylineTemplate(frontMatter) {
   const authors = frontMatter.authors || [];
@@ -60,11 +62,16 @@ export function bylineTemplate(frontMatter) {
     return text ? `<sup>${text}</sup>` : '';
   };
 
-  const names = authors.map((author, i) => `<span class="author">${
+  const groups = [];
+  for (const author of authors) {
+    if (!groups.length || (author.newGroup && groups[groups.length - 1].length)) groups.push([]);
+    groups[groups.length - 1].push(author);
+  }
+  const names = group => group.map((author, i) => `<span class="author">${
     author.personalURL
       ? `<a class="name" href="${author.personalURL}">${author.name}</a>`
       : `<span class="name">${author.name}</span>`
-  }${marks(author)}${i < authors.length - 1 ? ',' : ''}</span>`).join(' ');
+  }${marks(author)}${i < group.length - 1 ? ',' : ''}</span>`).join(' ');
 
   const notes = [];
   if (authors.some(author => author.core)) {
@@ -83,7 +90,7 @@ export function bylineTemplate(frontMatter) {
   <div class="byline">
     <div class="byline-authors">
       <h3>${authors.length === 1 ? 'Author' : 'Authors'}</h3>
-      <p>${names}</p>
+      ${groups.map(group => `<p>${names(group)}</p>`).join('')}
     </div>
     <div class="byline-meta">
       ${affiliations.length ? `

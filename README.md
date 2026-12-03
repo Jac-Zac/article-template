@@ -38,7 +38,7 @@ To change the article later, edit it in Overleaf, replace `source/` with a fresh
 ### What the class adds to ordinary LaTeX
 
 - `\standfirst{…}` under the title; `\documentclass[nostandfirst]{parallax}` leaves it out of the PDF and keeps it on the web. Under the abstract: `\website{url}`, `\github`, `\huggingface`, `\arxiv` and `\resource`, each taking an optional `[text]` and drawn with a gold icon.
-- `\affiliation{key}{Name}[url]` and `\author[affiliation=key, core, corresponding=email]{Name}` for the byline.
+- `\affiliation{key}{Name}[url]` and `\author[affiliation=key, core, corresponding=email]{Name}` for the byline; `\authorgroup` between two `\author` starts a new group of authors, on a new line after a small space, in both versions.
 - `\plxlayout{outset|page|screen}` in a figure or table sets its width on the web (`figure*` and `table*` are `page`). In the PDF both stay within the text.
 - In tables, `\best{…}` and `\secondbest{…}` shade the best result and the second best in gold (the best in bold), and `\tablesection{n}{Label}` starts a group of rows on a tinted band across `n` columns. Both versions draw them; on the web, tables follow the evaluation tables of thinkingmachines.ai, and a table wider than the screen scrolls with its labels kept in view.
 - The `callout` environment, `\model{…}` and `\dataset{…}` chips, and `\webonly{…}` / `\pdfonly{…}` for text in one version only, captions included: an interactive figure's caption can say how to use it on the web and what its screenshot shows in the PDF.
@@ -54,7 +54,7 @@ Articles follow the Parallax house style: British English, and sentence case for
 
 Articles can also be written straight in HTML, the Distill way, with one script, JSON front matter and the `<d-*>` elements of the [Distill guide](https://distill.pub/guide/). Start from `examples/index.html`, which uses every element (open it with `npm run dev`). `examples/kitchen-sink.html` is the upstream demo. The Parallax additions:
 
-- **Front matter**: also accepts `url`, `doi`, `journal`, `githubPath` (adds "Updates and corrections") and `license`. Authors can be marked `"core": true` (*) and `"corresponding": true` with an `"email"` (†).
+- **Front matter**: also accepts `url`, `doi`, `journal`, `githubPath` (adds "Updates and corrections") and `license`. Authors can be marked `"core": true` (*) and `"corresponding": true` with an `"email"` (†), and `"newGroup": true` starts a new group of authors in the byline.
 - **Structure**: `h2`–`h4` are numbered and linked. `<h2 appendix>` starts lettered appendices, and `no-toc` leaves a heading unnumbered. `<d-toc></d-toc>` adds the contents, and `<d-section-cards>` adds picture cards linking to sections.
 - **References**: an empty `<a class="fig-ref" href="#fig-id"></a>` becomes the figure's or table's number, or "§2.1" for a section.
 - **Tables**: `<mark class="plx-best">` and `<mark class="plx-secondbest">` shade results in gold, and a `<tr class="plx-table-section">` holding one `<th colspan>` starts a group of rows.

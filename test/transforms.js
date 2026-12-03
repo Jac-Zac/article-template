@@ -394,6 +394,18 @@ describe("Distill V2 (transforms)", function() {
       expect(el.querySelectorAll(".byline-affiliations sup")).to.have.lengthOf(0);
     });
 
+    it("should set groups of authors on lines of their own", function() {
+      const el = byline({ authors: [
+        { name: "Ada Lovelace", affiliations: [parallax], core: true },
+        { name: "Alan Turing", affiliations: [parallax], core: true },
+        { name: "Grace Hopper", affiliations: [parallax], newGroup: true },
+        { name: "Edsger Dijkstra", affiliations: [parallax] },
+        { name: "Barbara Liskov", affiliations: [parallax], newGroup: true }
+      ] });
+      const groups = [...el.querySelectorAll(".byline-authors p")].map(p => p.textContent.replace(/\s+/g, " ").trim());
+      expect(groups).to.deep.equal(["Ada Lovelace*, Alan Turing*", "Grace Hopper, Edsger Dijkstra", "Barbara Liskov"]);
+    });
+
     it("should number affiliations when authors differ", function() {
       const el = byline({ authors: [
         { name: "Ada Lovelace", affiliations: [parallax] },

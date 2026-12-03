@@ -60,7 +60,13 @@ d-byline p {
 d-byline .byline-authors p {
   font-size: 0.9375rem;
   line-height: 1.65;
-  text-wrap: balance;
+  /* Names fill each line in turn; "pretty" only avoids a lone last name. */
+  text-wrap: pretty;
+}
+
+/* Groups of authors ("newGroup"), each on lines of its own. */
+d-byline .byline-authors p + p {
+  margin-top: 0.4rem;
 }
 
 d-byline .author {

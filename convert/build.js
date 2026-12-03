@@ -548,6 +548,7 @@ function build(articleDir, outDir, options) {
     if (a.core) out.core = true;
     if (a.corresponding) out.corresponding = true;
     if (a.email) out.email = a.email;
+    if (a.newGroup) out.newGroup = true;
     return out;
   });
   // Links under the abstract; one to this very page is left out.

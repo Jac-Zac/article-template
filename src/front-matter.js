@@ -67,6 +67,8 @@ class Author {
     this.core = Boolean(object.core);
     this.corresponding = Boolean(object.corresponding);
     this.email = object.email;
+    // The first author of a new group of authors, on a new line in the byline.
+    this.newGroup = Boolean(object.newGroup);
   }
 
   // 'Chris'
