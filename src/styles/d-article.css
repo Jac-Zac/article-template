@@ -25,16 +25,19 @@ d-article {
   overflow-x: clip;
   border-top: 1px solid var(--plx-rule-soft);
   padding-top: 2rem;
-  color: var(--plx-ink-1);
-  font-size: 17px;
-  line-height: 1.7;
+  /* Running text in STIX Two Text, 17.5px on 1.5 (16.5px on phones). */
+  color: var(--plx-ink);
+  font-family: var(--plx-font-text);
+  font-size: 16.5px;
+  line-height: 1.5;
+  text-rendering: optimizeLegibility;
 }
 
 d-article > * {
   grid-column: text;
 }
 
-@media(min-width: 1024px) {
+@media(min-width: 600px) {
   d-article {
     font-size: 17.5px;
   }
@@ -137,9 +140,19 @@ d-article h4 a.secnum {
 }
 
 /* Cross-references to figures and sections. */
-d-article a.fig-ref {
+/* Cross-references ("Figure 2", "Section 3.1", "Equation (1)"): the whole
+   reference is the link, in gold and not underlined. */
+d-article :is(a.fig-ref, a.eq-ref, a.thm-ref) {
+  color: var(--plx-gold-ink);
   font-variant-numeric: lining-nums tabular-nums;
   white-space: nowrap;
+  text-decoration: none;
+  border-bottom: 0;
+}
+
+d-article :is(a.fig-ref, a.eq-ref, a.thm-ref):hover {
+  color: var(--plx-ink);
+  border-bottom: 0;
 }
 
 d-article h3 {
@@ -173,7 +186,7 @@ d-article ul,
 d-article ol,
 d-article blockquote {
   margin-top: 0;
-  margin-bottom: 1.15em;
+  margin-bottom: 1em;
   margin-left: 0;
   margin-right: 0;
 }
@@ -184,7 +197,7 @@ d-article p {
 
 d-article strong,
 d-article b {
-  font-weight: 600;
+  font-weight: 700;
   color: var(--plx-ink);
 }
 
@@ -228,7 +241,7 @@ d-article ol {
 }
 
 d-article li {
-  margin-bottom: 0.45em;
+  margin-bottom: 0.35em;
   margin-left: 0;
   padding-left: 0.15em;
 }
@@ -374,6 +387,7 @@ d-article table {
   border-collapse: separate;
   border-spacing: 0;
   margin-bottom: 1.5rem;
+  font-family: var(--plx-font-body);
   font-size: 14px;
   line-height: 1.35;
   font-variant-numeric: tabular-nums;
@@ -481,12 +495,6 @@ d-article table caption {
 /* From LaTeX articles (see convert/): the abstract and the links under it,
    references to equations and theorems, numbered tables, callouts, chips,
    subfigures, theorems and proofs, and algorithms. */
-
-d-article a.eq-ref,
-d-article a.thm-ref {
-  font-variant-numeric: lining-nums tabular-nums;
-  white-space: nowrap;
-}
 
 d-article .eq-anchor {
   scroll-margin-top: 6rem;
@@ -800,4 +808,108 @@ d-article a.plx-link .plx-link__icon {
   flex: none;
   width: 1.15em;
   height: 1.15em;
+}
+
+
+/* Footnotes in the margin (src/helpers/sidenotes.js): from 1150px, every
+   footnote is also set beside its mark, in the right margin. Notes longer
+   than six lines are cut short and unroll while pointed at, over whatever
+   is below them. */
+
+d-article > .plx-sidenotes {
+  display: none;
+}
+
+@media (min-width: 1150px) {
+  d-article > .plx-sidenotes {
+    display: block;
+    grid-column: text;
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    width: 100%;
+    pointer-events: none;
+  }
+
+  .plx-sidenote {
+    --plx-sn-lines: 6;
+    --plx-sn-size: 13px;
+    position: absolute;
+    left: calc(100% + 2rem);
+    width: min(14.5rem, (100vw - 100%) / 2 - 3.5rem);
+    color: var(--plx-ink-1);
+    font-family: var(--plx-font-text);
+    font-size: var(--plx-sn-size);
+    line-height: 1.5;
+    text-wrap: pretty;
+    opacity: 0.72;
+    pointer-events: auto;
+    transition: opacity 200ms ease;
+  }
+
+  .plx-sidenote.is-active {
+    z-index: 3;
+    opacity: 1;
+  }
+
+  .plx-sidenote__body {
+    position: relative;
+    max-height: calc(var(--plx-sn-lines) * 1.5 * var(--plx-sn-size));
+    overflow: hidden;
+    background: var(--plx-page);
+    transition: max-height 300ms ease;
+  }
+
+  .plx-sidenote.is-active .plx-sidenote__body {
+    max-height: var(--plx-sn-full, 60em);
+  }
+
+  /* A cut-short note fades out at its last line. */
+  .plx-sidenote.is-clamped .plx-sidenote__body::after {
+    content: "";
+    position: absolute;
+    right: 0;
+    bottom: 0;
+    left: 0;
+    height: 2.2em;
+    background: linear-gradient(to bottom, transparent, var(--plx-page));
+    pointer-events: none;
+    transition: opacity 300ms ease;
+  }
+
+  .plx-sidenote.is-active .plx-sidenote__body::after {
+    opacity: 0;
+  }
+
+  .plx-sidenote__num {
+    margin-right: 0.4em;
+    color: var(--plx-gold-ink);
+    font-family: var(--plx-font-body);
+    font-size: 0.85em;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .plx-sidenote a {
+    color: var(--plx-gold-ink);
+    border-bottom: 0;
+  }
+
+  .plx-sidenote d-math {
+    font-size: 1em;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .plx-sidenote,
+  .plx-sidenote__body,
+  .plx-sidenote__body::after {
+    transition: none;
+  }
+}
+
+@media print {
+  d-article > .plx-sidenotes {
+    display: none !important;
+  }
 }

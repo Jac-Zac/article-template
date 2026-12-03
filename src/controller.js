@@ -22,6 +22,7 @@ import { parseFrontmatter } from "./components/d-front-matter";
 import optionalComponents from "./transforms/optional-components";
 import { renderStructure } from "./helpers/structure";
 import { renderTOC, enhanceTOC } from "./components/d-toc";
+import { renderSidenotes } from "./helpers/sidenotes";
 
 const frontMatter = new FrontMatter();
 
@@ -135,6 +136,7 @@ export const Controller = {
         const footnotes = document.querySelectorAll("d-footnote");
         footnotesList.footnotes = footnotes;
       }
+      if (document.readyState !== "loading") renderSidenotes(document);
     },
 
     onFrontMatterChanged(event) {
@@ -222,6 +224,8 @@ export const Controller = {
         renderTOC(document, toc, sections);
         enhanceTOC(document);
       }
+      // Footnotes in the margin, where there is room.
+      renderSidenotes(document);
 
       // Headings may only now have their ids: honour a #section address.
       if (window.location.hash && !window.scrollY) {

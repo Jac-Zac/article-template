@@ -43,7 +43,7 @@ The article is ordinary \LaTeX{} with a class of its own. Text, maths, citations
 \label{sec:page}
 
 The first page opens with a panel holding the title, an optional standfirst, the authors and the abstract. On the web, the same information fills the title block and the byline: the headline is set in the website's display serif, core contributors carry an asterisk and the corresponding author a dagger, and affiliations and the date sit to the side.
-\marginpar{Margin notes are written with \texttt{\textbackslash marginpar}. On the web they go in the margin, or into the text column on narrow screens; in the PDF they become footnotes.}
+\marginpar{Margin notes are written with \texttt{\textbackslash marginpar} and are footnotes in both versions. On the web, every footnote is also set in the margin beside its mark when the screen is wide enough, and a long one unrolls under the pointer.}
 
 \subsection{Front matter}
 \label{sec:front-matter}
@@ -61,7 +61,7 @@ Affiliations are numbered only when the authors do not all share the same ones, 
 
 \subsection{Sections and contents}
 
-Sections, subsections and subsubsections are numbered, and on the web the contents stay in the left margin as you read, giving way to a button while a wide figure passes.
+Sections, subsections and subsubsections are numbered. On the web the contents sit in the left margin beside the start of the article, and once you scroll past them they fold into a card in the top left corner that names the section you are reading and opens the full list.
 
 \paragraph{Run-in headings.} A \texttt{\textbackslash paragraph} starts a paragraph with a bold label, in the PDF and on the web.
 
@@ -180,7 +180,7 @@ Text can follow the same state: at layer \plxspan{layer-number}{16}, the linear 
 \section{Notes, citations and maths}
 \label{sec:notes}
 
-Links are written with \texttt{\textbackslash href\{address\}\{text\}}, as for plxviz in \cref{sec:figures}, or \texttt{\textbackslash url\{address\}}, and both versions set them in gold. Citations come from \texttt{references.bib}: \citet{olah2020zoom} appear in the PDF by author and year, and on the web as numbered references with a preview on hover. Footnotes work the same way.\footnote{Footnotes can hold maths, $\sigma(Wx + b)$, and citations~\citep{elhage2021mathematical}.}
+Links are written with \texttt{\textbackslash href\{address\}\{text\}}, as for plxviz in \cref{sec:figures}, or \texttt{\textbackslash url\{address\}}, and both versions set them in gold. Citations come from \texttt{references.bib}: \citet{olah2020zoom} appear in the PDF by author and year, and on the web as numbered references with a preview on hover. Footnotes are at the foot of the page in the PDF, and on the web in the margin, where there is room, and at the end.\footnote{Footnotes can hold maths, $\sigma(Wx + b)$, and citations~\citep{elhage2021mathematical}.}
 
 Inline maths such as $h_\ell = f_\ell(h_{\ell-1})$ or $\hat{y} = \softmax(W h_\ell)$ is set with KaTeX on the web. Numbered equations keep their numbers:
 \begin{equation}

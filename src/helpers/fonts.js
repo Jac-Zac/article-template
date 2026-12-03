@@ -12,22 +12,30 @@
 // See the License for the specific language governing permissions and
 // limitations under the License.
 
-// Self-hosted Inter, the text face of www.parallx.ai. The build copies the
-// font files to dist/fonts/, next to template.v2.js, and the faces are
-// declared relative to wherever the template script is served from, so no
+// Self-hosted fonts: Inter, the interface face of www.parallx.ai, and STIX
+// Two Text, the face of an article's running text. The build copies the font
+// files to dist/fonts/, next to template.v2.js, and the faces are declared
+// relative to wherever the template script is served from, so no
 // third-party font service is contacted. If the files are missing, text
-// falls back to the system UI font.
+// falls back to the system fonts of each stack.
 
 const LATIN = 'U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD';
 const LATIN_EXT = 'U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF';
 
 export const FONT_DIRECTORY = 'fonts/';
 
+const INTER = 'Inter';
+const STIX = 'STIX Two Text';
+
 const FACES = [
-  { file: 'inter-latin-ext-wght-normal.woff2', style: 'normal', range: LATIN_EXT },
-  { file: 'inter-latin-ext-wght-italic.woff2', style: 'italic', range: LATIN_EXT },
-  { file: 'inter-latin-wght-normal.woff2', style: 'normal', range: LATIN, preload: true },
-  { file: 'inter-latin-wght-italic.woff2', style: 'italic', range: LATIN },
+  { family: INTER, weight: '100 900', file: 'inter-latin-ext-wght-normal.woff2', style: 'normal', range: LATIN_EXT },
+  { family: INTER, weight: '100 900', file: 'inter-latin-ext-wght-italic.woff2', style: 'italic', range: LATIN_EXT },
+  { family: INTER, weight: '100 900', file: 'inter-latin-wght-normal.woff2', style: 'normal', range: LATIN, preload: true },
+  { family: INTER, weight: '100 900', file: 'inter-latin-wght-italic.woff2', style: 'italic', range: LATIN },
+  { family: STIX, weight: '400 700', file: 'stix-two-text-latin-ext-wght-normal.woff2', style: 'normal', range: LATIN_EXT },
+  { family: STIX, weight: '400 700', file: 'stix-two-text-latin-ext-wght-italic.woff2', style: 'italic', range: LATIN_EXT },
+  { family: STIX, weight: '400 700', file: 'stix-two-text-latin-wght-normal.woff2', style: 'normal', range: LATIN, preload: true },
+  { family: STIX, weight: '400 700', file: 'stix-two-text-latin-wght-italic.woff2', style: 'italic', range: LATIN },
 ];
 
 // Must run while the template script is executing: document.currentScript is
@@ -54,10 +62,10 @@ export function templateBase() {
 }
 
 export function fontFaceCSS(base) {
-  return FACES.map(({ file, style, range }) => `@font-face {
-  font-family: "Inter";
+  return FACES.map(({ family, weight, file, style, range }) => `@font-face {
+  font-family: "${family}";
   font-style: ${style};
-  font-weight: 100 900;
+  font-weight: ${weight};
   font-display: swap;
   src: url("${base}${FONT_DIRECTORY}${file}") format("woff2");
   unicode-range: ${range};

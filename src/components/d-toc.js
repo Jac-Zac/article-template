@@ -1,7 +1,7 @@
 // Copyright 2018 The Distill Template Authors
 // Modifications copyright 2026 Parallax: the contents are now the reading
 // menu of parallx.ai, numbered, shown in the margin and folded into a
-// floating button.
+// card that follows the reader.
 //
 // Licensed under the Apache License, Version 2.0 (the "License");
 // you may not use this file except in compliance with the License.
@@ -17,16 +17,19 @@
 
 /*
   <d-toc> marks where the contents start. On wide screens they sit in the
-  left margin and stay there as the article scrolls, as on the website's
-  pages, until the article ends. While a wide figure passes beside them they
-  fade into a floating button that opens the same list as a panel, and come
-  back once the margin is clear; on narrow screens the button is all there
-  is. The markup is built by renderTOC (also used when prerendering);
-  enhanceTOC adds the pinning and the button.
+  left margin beside the opening of the article. Once they have scrolled
+  away, they fold into a small card in the top left corner that names the
+  section being read; clicking it opens the full contents below it, in the
+  same style. Scrolling back up to the contents unfolds them again. Where
+  the margin has no room for them (narrow screens, or a wide figure beside
+  them), the card is all there is: it appears once the reader reaches the
+  article and stays, fading while the reader sits still on a phone. The
+  markup is built by renderTOC (also used when prerendering); enhanceTOC
+  adds the card and its panel.
 */
 
 const ICON_OPEN = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 3v18M9 8h6v13"/><circle cx="9" cy="3" r="1.25"/><circle cx="15" cy="12" r="1.25"/><circle cx="15" cy="18" r="1.25"/></svg>';
-const ICON_CLOSE = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg>';
+const ICON_CHEVRON = '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>';
 const ICON_UP = '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5m-6 6 6-6 6 6"/></svg>';
 
 function buildList(dom, sections) {
@@ -95,7 +98,7 @@ function targetId(link) {
 
 let enhanced = false;
 
-/* Browser only: the floating button, its panel and the current section. */
+/* Browser only: the card, its panel and the section being read. */
 export function enhanceTOC(doc) {
   const toc = doc.querySelector('d-toc');
   const sidebar = toc ? toc.querySelector('.plx-toc') : null;
@@ -106,6 +109,8 @@ export function enhanceTOC(doc) {
   const article = doc.querySelector('d-article');
   const header = doc.querySelector('distill-header');
 
+  // The panel is a copy of the contents, outside the article: d-article's
+  // layout containment would otherwise hold a fixed panel inside it.
   const panel = sidebar.cloneNode(true);
   panel.id = 'plx-toc-panel';
   panel.classList.add('plx-toc--panel');
@@ -114,97 +119,152 @@ export function enhanceTOC(doc) {
   actions.innerHTML = '<button type="button" class="plx-toc__top">' + ICON_UP + 'Back to top</button>';
   panel.appendChild(actions);
 
-  const toggle = doc.createElement('button');
-  toggle.type = 'button';
-  toggle.className = 'plx-toc-toggle';
-  toggle.title = 'Contents';
-  toggle.setAttribute('aria-controls', panel.id);
-  toggle.setAttribute('aria-expanded', 'false');
-  toggle.setAttribute('aria-label', 'Open contents');
-  toggle.innerHTML =
-    '<span class="plx-toc-toggle__open">' + ICON_OPEN + '</span>' +
-    '<span class="plx-toc-toggle__close">' + ICON_CLOSE + '</span>';
+  const card = doc.createElement('button');
+  card.type = 'button';
+  card.className = 'plx-toc-card';
+  card.setAttribute('aria-controls', panel.id);
+  card.setAttribute('aria-expanded', 'false');
+  card.innerHTML =
+    '<span class="plx-toc-card__icon">' + ICON_OPEN + '</span>' +
+    '<span class="plx-toc-card__label"></span>' +
+    '<span class="plx-toc-card__chevron">' + ICON_CHEVRON + '</span>';
+  const label = card.querySelector('.plx-toc-card__label');
 
+  doc.body.appendChild(card);
   doc.body.appendChild(panel);
-  doc.body.appendChild(toggle);
 
   const links = Array.from(doc.querySelectorAll('.plx-toc a[href^="#"]'));
-  const headings = [];
-  for (const link of links) {
+  const entries = [];
+  for (const link of Array.from(sidebar.querySelectorAll('a[href^="#"]'))) {
     const heading = doc.getElementById(targetId(link));
-    if (heading && headings.indexOf(heading) < 0) headings.push(heading);
+    if (heading) entries.push({ link, heading });
   }
 
-  const isOpen = () => toggle.getAttribute('aria-expanded') === 'true';
-  const setOpen = open => {
-    panel.classList.toggle('is-open', open);
-    toggle.setAttribute('aria-expanded', String(open));
-    toggle.setAttribute('aria-label', open ? 'Close contents' : 'Open contents');
+  /* inline: the contents are in the margin, the card is hidden;
+     collapsed: the card shows; expanded: the card and the panel show. */
+  let state = 'inline';
+  const setState = next => {
+    state = next;
+    doc.documentElement.setAttribute('data-plx-toc', next);
+    card.setAttribute('aria-expanded', String(next === 'expanded'));
+    card.setAttribute('aria-label', (next === 'expanded' ? 'Close' : 'Open') + ' contents: ' + label.textContent);
+    if (next !== 'collapsed') wake();
   };
-  const headerBottom = () => header ? Math.max(0, header.getBoundingClientRect().bottom) : 0;
-  const GAP = 24;  // between the header and the pinned contents
 
-  /* In the margin, d-toc becomes a rail down the rest of the article, in
-     which the contents stick below the header (see d-toc.css). Which parts
-     of the article reach into that column (wide figures, mostly) changes
-     only with the layout, so it is measured here and not on every scroll. */
+  const headerBottom = () => header ? Math.max(0, header.getBoundingClientRect().bottom) : 0;
+  const GAP = 12;  // between the header and the card
+
+  /* Whether the contents have room in the margin: the stylesheet shows them
+     there on wide screens, unless a wide element beside them is in the way.
+     That changes only with the layout, so it is measured here and not on
+     every scroll. The card lines up with the header's wordmark. */
   let inMargin = false;
-  let wide = [];
   const measure = () => {
-    toc.classList.remove('is-railed', 'is-folded');
+    toc.classList.remove('is-squeezed');
     inMargin = win.getComputedStyle(toc).display !== 'none';
-    wide = [];
-    if (!inMargin || !article) return;
-    // The rail takes exactly the place the contents have in the flow, so
-    // nothing moves when the script takes over.
-    const box = sidebar.getBoundingClientRect();
-    const place = toc.getBoundingClientRect();
-    const origin = article.getBoundingClientRect();
-    toc.style.setProperty('--plx-toc-start', (place.top - origin.top - article.clientTop) + 'px');
-    toc.style.setProperty('--plx-toc-left', (place.left - origin.left - article.clientLeft) + 'px');
-    toc.style.setProperty('--plx-toc-width', place.width + 'px');
-    toc.style.setProperty('--plx-toc-top', (headerBottom() + GAP) + 'px');
-    for (const el of article.children) {
-      if (el === toc) continue;
-      const r = el.getBoundingClientRect();
-      if (r.width && r.height && r.left < box.right - 1) wide.push(el);
+    if (inMargin && article) {
+      const box = sidebar.getBoundingClientRect();
+      for (const el of Array.from(article.children)) {
+        if (el === toc) continue;
+        const r = el.getBoundingClientRect();
+        if (r.width && r.height && r.left < box.right - 1 && r.bottom > box.top && r.top < box.bottom) {
+          inMargin = false;
+          toc.classList.add('is-squeezed');
+          break;
+        }
+      }
     }
-    toc.classList.add('is-railed');
+    const logo = header ? header.querySelector('.logo') : null;
+    const left = Math.max(12, Math.round(logo ? logo.getBoundingClientRect().left : 0));
+    const root = doc.documentElement.style;
+    root.setProperty('--plx-toc-card-left', left + 'px');
+    root.setProperty('--plx-toc-card-top', Math.round(headerBottom() + GAP) + 'px');
+    // Where the margin is wide enough, the card stays out of the text
+    // column (a long section title is cut short instead).
+    const text = article ? article.querySelector(':scope > p, :scope > .plx-abstract') : null;
+    const room = text ? Math.floor(text.getBoundingClientRect().left - left - 16) : 0;
+    if (room >= 180) root.setProperty('--plx-toc-card-max', room + 'px');
+    else root.removeProperty('--plx-toc-card-max');
   };
+
+  // The section being read: the last heading above a line a quarter of the
+  // way down the window (under the header).
+  const currentEntry = () => {
+    const top = headerBottom();
+    const line = top + (win.innerHeight - top) * 0.25;
+    let current = null;
+    for (const entry of entries) {
+      if (entry.heading.getBoundingClientRect().top <= line) current = entry;
+      else break;
+    }
+    return current;
+  };
+
+  let shownFor = null;
+  const setLabel = entry => {
+    if (entry === shownFor && label.firstChild) return;
+    shownFor = entry;
+    while (label.firstChild) label.removeChild(label.firstChild);
+    if (entry) {
+      const num = entry.link.querySelector('.plx-toc__num');
+      const text = entry.link.querySelector('.plx-toc__text');
+      if (num && num.textContent) {
+        const n = doc.createElement('span');
+        n.className = 'plx-toc-card__num';
+        n.textContent = num.textContent;
+        label.appendChild(n);
+      }
+      label.appendChild(doc.createTextNode(text ? text.textContent : entry.link.textContent));
+    } else {
+      label.appendChild(doc.createTextNode('Contents'));
+    }
+    card.setAttribute('aria-label', (state === 'expanded' ? 'Close' : 'Open') + ' contents: ' + label.textContent);
+  };
+
+  // On a phone the card fades while the reader sits still, and comes back
+  // as soon as they scroll.
+  let idleTimer = 0;
+  const IDLE_DELAY = 1000;
+  function wake() {
+    if (idleTimer) win.clearTimeout(idleTimer);
+    idleTimer = 0;
+    card.classList.remove('is-idle');
+  }
+  const narrow = () => win.matchMedia('(max-width: 767px)').matches;
+
+  // Without room in the margin, the card appears once the article has
+  // reached the header and then stays, whichever way the reader scrolls.
+  let revealed = false;
 
   let frame = 0;
   const update = () => {
     frame = 0;
     const top = headerBottom();
-
-    let current = headings[0];
-    for (const heading of headings) {
-      if (heading.getBoundingClientRect().top <= top + 36) current = heading;
-      else break;
-    }
+    const current = currentEntry();
+    setLabel(current);
     for (const link of links) {
-      if (current && targetId(link) === current.id) link.setAttribute('aria-current', 'location');
+      if (current && targetId(link) === current.heading.id) link.setAttribute('aria-current', 'location');
       else link.removeAttribute('aria-current');
     }
 
-    // In the margin, the contents fade out while a wide element passes
-    // beside them, and the button stands in for them then and once the
-    // article has ended. Without the margin, the button appears once the
-    // start of the article has scrolled under the header.
-    let showButton;
     if (inMargin) {
-      const box = sidebar.getBoundingClientRect();
-      const blocked = wide.some(el => {
-        const r = el.getBoundingClientRect();
-        return r.bottom > box.top && r.top < box.bottom;
-      });
-      toc.classList.toggle('is-folded', blocked);
-      showButton = blocked || box.bottom < top + GAP;
+      revealed = false;
+      const past = sidebar.getBoundingClientRect().bottom < top + GAP;
+      if (past && state === 'inline') setState('collapsed');
+      else if (!past && state !== 'inline') setState('inline');
+      wake();
     } else {
-      showButton = (article ? article.getBoundingClientRect().top : 0) < top + GAP;
+      if (!revealed && article && article.getBoundingClientRect().top < top + GAP) revealed = true;
+      if (revealed && state === 'inline') setState('collapsed');
+      else if (!revealed && state !== 'inline') setState('inline');
+      wake();
+      if (state === 'collapsed' && narrow()) {
+        idleTimer = win.setTimeout(() => {
+          idleTimer = 0;
+          if (state === 'collapsed') card.classList.add('is-idle');
+        }, IDLE_DELAY);
+      }
     }
-    toggle.classList.toggle('is-visible', showButton);
-    if (!showButton && isOpen()) setOpen(false);
   };
   const schedule = () => {
     if (!frame) frame = win.requestAnimationFrame(update);
@@ -214,19 +274,24 @@ export function enhanceTOC(doc) {
     update();
   };
 
-  toggle.addEventListener('click', () => {
-    const open = !isOpen();
-    setOpen(open);
+  card.addEventListener('click', () => {
+    const open = state !== 'expanded';
+    setState(open ? 'expanded' : 'collapsed');
     if (open) {
       const link = panel.querySelector('a[aria-current]') || panel.querySelector('a');
-      if (link) link.focus();
+      if (link) {
+        link.scrollIntoView({ block: 'nearest' });
+        link.focus({ preventScroll: true });
+      }
+    } else {
+      update();
     }
   });
 
   const onNavigate = event => {
     const link = event.target.closest ? event.target.closest('a[href^="#"]') : null;
     if (!link) return;
-    setOpen(false);
+    if (state === 'expanded') setState('collapsed');
     const heading = doc.getElementById(targetId(link));
     if (heading) {
       heading.tabIndex = -1;
@@ -238,7 +303,7 @@ export function enhanceTOC(doc) {
 
   panel.querySelector('.plx-toc__top').addEventListener('click', () => {
     const reduceMotion = win.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    setOpen(false);
+    setState('collapsed');
     win.scrollTo({ top: 0, behavior: reduceMotion ? 'auto' : 'smooth' });
     const title = doc.querySelector('d-title h1');
     if (title) {
@@ -248,27 +313,26 @@ export function enhanceTOC(doc) {
   });
 
   doc.addEventListener('click', event => {
-    if (!isOpen()) return;
-    if (!panel.contains(event.target) && !toggle.contains(event.target)) setOpen(false);
+    if (state !== 'expanded') return;
+    if (!panel.contains(event.target) && !card.contains(event.target)) setState('collapsed');
   });
   doc.addEventListener('keydown', event => {
-    if (event.key !== 'Escape' || !isOpen()) return;
-    setOpen(false);
-    toggle.focus();
+    if (event.key !== 'Escape' || state !== 'expanded') return;
+    setState('collapsed');
+    card.focus();
   });
 
   // Printed contents should not mark the section being read.
   win.addEventListener('beforeprint', () => {
     for (const link of links) link.removeAttribute('aria-current');
-    toc.classList.remove('is-railed', 'is-folded');
   });
-  win.addEventListener('afterprint', relayout);
 
   win.addEventListener('scroll', schedule, { passive: true });
   win.addEventListener('resize', relayout, { passive: true });
   win.addEventListener('load', relayout);
   if (doc.fonts && doc.fonts.ready) doc.fonts.ready.then(relayout);
   if (win.ResizeObserver && article) new win.ResizeObserver(relayout).observe(article);
+  setState('inline');
   relayout();
 }
 

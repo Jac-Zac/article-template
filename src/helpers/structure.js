@@ -200,15 +200,31 @@ function hashTarget(link) {
   }
 }
 
+// Words that name what a reference points to, as written before it.
+const REF_NAME = /(^|[\s(])((?:Figures?|Figs?\.|Tables?|Sections?|Appendix|Appendices|Algorithms?|Equations?|Eqs?\.)[ \u00a0]+)$/;
+
 /*
   Fills in cross-references: <a class="fig-ref" href="#fig-probe"></a>
   becomes the figure's number, and a link to a section becomes "§2.1". With
   data-ref="probe", the figure #fig-probe is tried first, then the section
   #probe. With data-ref-style="plain", a section's number has no "§", for
-  text such as "Section 2.1". Unresolved references read "??".
+  text such as "Section 2.1". data-ref-prefix and data-ref-suffix go around
+  the number, inside the link: "Figure " and "a" give "Figure 3a". Without a
+  prefix, a name written just before the link ("Figure ", "Table ",
+  "Sections "...) moves into it, so the whole reference is the link.
+  Unresolved references read "??".
 */
 export function resolveCrossRefs(dom) {
   for (const link of Array.from(dom.querySelectorAll('a.fig-ref'))) {
+    if (!link.hasAttribute('data-ref-prefix')) {
+      const before = link.previousSibling;
+      const match = before && before.nodeType === 3 ? REF_NAME.exec(before.nodeValue) : null;
+      if (match) {
+        before.nodeValue = before.nodeValue.slice(0, before.nodeValue.length - match[2].length);
+        link.setAttribute('data-ref-prefix', match[2].replace(/[ \u00a0]+$/, '\u00a0'));
+        if (/^(Section|Appendi)/.test(match[2])) link.setAttribute('data-ref-style', 'plain');
+      }
+    }
     const ref = link.getAttribute('data-ref');
     const candidates = ref ? ['fig-' + ref, ref] : [hashTarget(link)];
     let text = null;
@@ -227,12 +243,14 @@ export function resolveCrossRefs(dom) {
       id = candidate;
       break;
     }
+    const prefix = link.getAttribute('data-ref-prefix') || '';
+    const suffix = link.getAttribute('data-ref-suffix') || '';
     if (text === null) {
-      link.textContent = '??';
+      link.textContent = prefix + '??' + suffix;
       console.warn('Cross-reference to "' + (ref || hashTarget(link)) + '" did not match a numbered figure or section.');
       continue;
     }
-    link.textContent = text;
+    link.textContent = prefix + text + suffix;
     link.setAttribute('href', '#' + id);
   }
 }

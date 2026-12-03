@@ -244,7 +244,8 @@
     \vspace{\plx@listingbelow}%
   \fi}
 
-% Margin notes: in the margin on the web, as footnotes in the PDF.
+% Margin notes are footnotes, in the PDF and on the web (where every footnote
+% is also set in the margin).
 \renewcommand{\marginpar}[2][]{\unskip\footnote{#2}}
 \providecommand{\marginnote}{}
 \renewcommand{\marginnote}[2][]{\unskip\footnote{#2}}

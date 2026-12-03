@@ -29,8 +29,8 @@ const T = Template('d-hover-box', `
 
 .container {
   position: relative;
-  width: 704px;
-  max-width: 100vw;
+  width: var(--plx-text-width, 650px);
+  max-width: calc(100vw - 2 * var(--plx-pad, 16px));
   margin: 0 auto;
 }
 
@@ -102,6 +102,7 @@ export class HoverBox extends T(HTMLElement) {
 
   bindTriggerEvents(node) {
     node.addEventListener('mouseover', () => {
+      if (this.suppress && this.suppress()) return;
       if (!this.visible) {
         this.showAtNode(node);
       }
@@ -113,6 +114,7 @@ export class HoverBox extends T(HTMLElement) {
     });
 
     node.addEventListener('touchstart', (event) => {
+      if (this.suppress && this.suppress()) return;
       if (this.visible) {
         this.hide();
       } else {

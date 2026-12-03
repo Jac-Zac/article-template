@@ -16,23 +16,17 @@
 
 /*
  * Contents, after the reading menu of parallx.ai: a dashed gold track with
- * a node per section. On screens 1280px and wider it sits in the left
- * margin beside the opening of the article; once it has scrolled away it
- * folds into a floating button that opens the same list as a panel.
+ * a node per section. Where the left margin has room (1150px and wider) it
+ * sits there beside the opening of the article; once it has scrolled away
+ * it folds into a card in the top left corner, under the header, naming
+ * the section being read. The card opens the same list as a panel below it
+ * (d-toc.js sets html[data-plx-toc] to inline, collapsed or expanded).
  */
 
 :root {
-  --plx-float-size: 2.75rem;
-  --plx-float-icon: 1.25rem;
-  --plx-float-gap: 0.625rem;
-  --plx-float-inset: 1.15rem;
-  --plx-float-bottom: max(1rem, env(safe-area-inset-bottom));
-}
-
-@media (max-width: 520px) {
-  :root {
-    --plx-float-inset: 1rem;
-  }
+  --plx-toc-card-top: calc(var(--plx-nav-height) + 12px);
+  --plx-toc-card-left: 16px;
+  --plx-toc-panel-width: 22rem;
 }
 
 
@@ -209,7 +203,7 @@ d-article > d-toc {
   display: none;
 }
 
-@media (min-width: 1280px) {
+@media (min-width: 1150px) {
   d-article > d-toc:not([hidden]) {
     display: block;
     grid-column: screen-start / text-start;
@@ -221,11 +215,12 @@ d-article > d-toc {
   d-toc > .plx-toc {
     position: absolute;
     top: 0;
-    right: 0;
+    right: 2rem;
     box-sizing: border-box;
-    width: min(100%, 18rem);
-    padding: 0.8rem 1.25rem 1rem 2rem;
+    width: min(100% - 3rem, 17rem);
+    padding: 0.8rem 1.5rem 1rem 1.25rem;
     border-right: 1px solid var(--plx-rule-soft);
+    transition: opacity 180ms ease, visibility 0s linear 0s;
   }
 
   d-toc > .plx-toc li + li {
@@ -241,35 +236,10 @@ d-article > d-toc {
     padding-bottom: 0.5rem;
   }
 
-  /* With the script, d-toc becomes a rail from where the contents start to
-     the end of the article, and the contents stick in it below the header,
-     scrolling on their own when they are taller than the window. */
-  d-article > d-toc.is-railed {
-    position: absolute;
-    grid-column: auto;
-    top: var(--plx-toc-start, 0);
-    bottom: 0;
-    left: var(--plx-toc-left, 0);
-    width: var(--plx-toc-width, auto);
-    height: auto;
-    align-self: stretch;
-  }
-
-  d-toc.is-railed > .plx-toc {
-    position: sticky;
-    top: var(--plx-toc-top, 5rem);
-    margin-left: auto;
-    max-height: calc(100vh - var(--plx-toc-top, 5rem) - 1.5rem);
-    overflow-y: auto;
-    scrollbar-width: thin;
-  }
-
-  d-toc > .plx-toc {
-    transition: opacity 180ms ease, visibility 0s linear 0s;
-  }
-
-  /* A wide figure is passing beside them: they fade into the button. */
-  d-toc.is-folded > .plx-toc {
+  /* Folded into the card, or no room beside a wide figure. The list keeps
+     its place, so the script can tell when it comes back into view. */
+  html:is([data-plx-toc="collapsed"], [data-plx-toc="expanded"]) d-toc > .plx-toc,
+  d-toc.is-squeezed > .plx-toc {
     opacity: 0;
     visibility: hidden;
     pointer-events: none;
@@ -278,111 +248,133 @@ d-article > d-toc {
 }
 
 
-/* Folded: a floating disc, as on the website, and its panel */
+/* Folded: the card in the top left corner, and its panel */
 
-.plx-toc-toggle {
+.plx-toc-card {
   position: fixed;
-  right: var(--plx-float-inset);
-  bottom: var(--plx-float-bottom);
-  z-index: 59;
+  top: var(--plx-toc-card-top);
+  left: var(--plx-toc-card-left);
+  z-index: 49;
   display: inline-flex;
   align-items: center;
-  justify-content: center;
+  gap: 0.5rem;
   box-sizing: border-box;
-  width: var(--plx-float-size);
-  height: var(--plx-float-size);
-  padding: 0;
-  border: 1px solid color-mix(in srgb, var(--plx-gold-deep) 42%, var(--plx-cream));
-  border-radius: 50%;
-  color: var(--plx-gold-deep);
-  background:
-    radial-gradient(ellipse at 28% 18%, color-mix(in srgb, var(--plx-gold-soft) 12%, transparent), transparent 72%),
-    var(--plx-cream);
-  box-shadow:
-    inset 0 0 0 2px color-mix(in srgb, var(--plx-gold-soft) 7%, transparent),
-    0 3px 12px rgb(0 0 0 / 8%);
+  max-width: var(--plx-toc-card-max, min(var(--plx-toc-panel-width), calc(100vw - 2 * var(--plx-toc-card-left))));
+  min-height: 2.25rem;
+  padding: 0.35rem 0.6rem 0.35rem 0.5rem;
+  border: 1px solid color-mix(in srgb, var(--plx-gold-deep) 35%, var(--plx-rule));
+  border-radius: 8px;
+  color: var(--plx-ink);
+  background: color-mix(in srgb, var(--plx-page) 94%, transparent);
+  -webkit-backdrop-filter: blur(14px);
+  backdrop-filter: blur(14px);
+  box-shadow: 0 2px 10px rgb(0 0 0 / 6%);
+  font: 600 0.78rem/1.3 var(--plx-font-body);
+  text-align: left;
   cursor: pointer;
   opacity: 0;
   visibility: hidden;
   pointer-events: none;
-  transform: translateY(0.45rem);
+  transform: translateY(-0.35rem);
   transition:
     border-color 160ms ease,
     box-shadow 160ms ease,
-    background-color 160ms ease,
-    opacity 160ms ease,
-    transform 160ms ease,
-    visibility 160ms;
+    opacity 200ms ease,
+    transform 200ms ease,
+    visibility 0s linear 200ms;
 }
 
-.plx-toc-toggle.is-visible {
+html:is([data-plx-toc="collapsed"], [data-plx-toc="expanded"]) .plx-toc-card {
   opacity: 1;
   visibility: visible;
   pointer-events: auto;
   transform: none;
+  transition:
+    border-color 160ms ease,
+    box-shadow 160ms ease,
+    opacity 200ms ease,
+    transform 200ms ease,
+    visibility 0s linear 0s;
 }
 
-/* A comfortable touch target around the disc. */
-.plx-toc-toggle::after {
-  content: "";
-  position: absolute;
-  inset: -2px;
-  border-radius: inherit;
+/* On a phone, faded while the reader sits still (d-toc.js). */
+html[data-plx-toc="collapsed"] .plx-toc-card.is-idle {
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 400ms ease;
 }
 
-.plx-toc-toggle:hover,
-.plx-toc-toggle[aria-expanded="true"] {
+.plx-toc-card:hover,
+html[data-plx-toc="expanded"] .plx-toc-card {
   border-color: var(--plx-gold-deep);
-  background-color: color-mix(in srgb, var(--plx-gold) 9%, var(--plx-cream));
-  box-shadow:
-    inset 0 0 0 2px color-mix(in srgb, var(--plx-gold-soft) 12%, transparent),
-    0 3px 12px rgb(0 0 0 / 10%);
+  box-shadow: 0 3px 12px rgb(0 0 0 / 9%);
 }
 
-.plx-toc-toggle svg {
+.plx-toc-card__icon,
+.plx-toc-card__chevron {
+  display: inline-flex;
+  flex: none;
+  color: var(--plx-gold-deep);
+}
+
+.plx-toc-card__icon svg {
   display: block;
-  width: var(--plx-float-icon);
-  height: var(--plx-float-icon);
-  stroke-width: 1.5;
+  width: 1rem;
+  height: 1rem;
+  stroke-width: 1.7;
 }
 
-.plx-toc-toggle__open,
-.plx-toc-toggle__close {
-  display: inline-flex;
+.plx-toc-card__chevron {
+  color: var(--plx-ink-2);
+  transition: transform 160ms ease;
 }
 
-.plx-toc-toggle__close,
-.plx-toc-toggle[aria-expanded="true"] .plx-toc-toggle__open {
-  display: none;
+html[data-plx-toc="expanded"] .plx-toc-card__chevron {
+  transform: rotate(180deg);
 }
 
-.plx-toc-toggle[aria-expanded="true"] .plx-toc-toggle__close {
-  display: inline-flex;
+/* A long section title is cut short, so the card keeps its height. */
+.plx-toc-card__label {
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.plx-toc-card__num {
+  margin-right: 0.45em;
+  color: var(--plx-ink-2);
+  font-variant-numeric: tabular-nums;
 }
 
 .plx-toc--panel {
   display: none;
 }
 
-.plx-toc--panel.is-open {
+html[data-plx-toc="expanded"] .plx-toc--panel {
   position: fixed;
-  right: var(--plx-float-inset);
-  bottom: calc(var(--plx-float-bottom) + var(--plx-float-size) + var(--plx-float-gap));
+  top: calc(var(--plx-toc-card-top) + 2.25rem + 0.5rem);
+  left: var(--plx-toc-card-left);
   z-index: 58;
   display: block;
   box-sizing: border-box;
-  width: min(22rem, calc(100vw - 2.3rem));
-  max-height: min(70vh, 36rem);
-  max-height: min(70dvh, 36rem);
-  padding: 0.8rem 1rem 0.9rem;
+  width: min(var(--plx-toc-panel-width), calc(100vw - 2 * var(--plx-toc-card-left)));
+  max-height: calc(100vh - var(--plx-toc-card-top) - 2.75rem - 1rem);
+  max-height: calc(100dvh - var(--plx-toc-card-top) - 2.75rem - 1rem);
+  padding: 0.8rem 1rem 0.9rem 1.25rem;
   overflow-y: auto;
   overscroll-behavior: contain;
   border: 1px solid var(--toc-rule);
+  border-radius: 8px;
   background: color-mix(in srgb, var(--plx-page) 94%, transparent);
   box-shadow: 0 0.6rem 2rem rgb(0 0 0 / 12%);
   -webkit-backdrop-filter: blur(14px);
   backdrop-filter: blur(14px);
   scrollbar-width: thin;
+}
+
+.plx-toc--panel li + li {
+  margin-top: 0.15rem;
 }
 
 .plx-toc--panel a {
@@ -424,27 +416,16 @@ d-article > d-toc {
   border-color: var(--plx-gold-deep);
 }
 
-@media (max-width: 520px) {
-  .plx-toc--panel.is-open {
-    right: 0.75rem;
-    left: 0.75rem;
-    width: auto;
-    max-height: min(62vh, 32rem);
-    max-height: min(62dvh, 32rem);
-    border-radius: 0.85rem 0.85rem 0 0;
-    padding-bottom: max(1rem, env(safe-area-inset-bottom));
-  }
-}
-
 @media (prefers-reduced-motion: reduce) {
-  .plx-toc-toggle,
+  .plx-toc-card,
+  .plx-toc-card__chevron,
   d-toc > .plx-toc {
     transition: none;
   }
 }
 
 @media print {
-  .plx-toc-toggle,
+  .plx-toc-card,
   .plx-toc--panel {
     display: none !important;
   }

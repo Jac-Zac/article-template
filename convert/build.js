@@ -128,25 +128,31 @@ function theoremNames(name) {
   return [name, /[^aeiou]y$/.test(name) ? name.slice(0, -1) + 'ies' : name + 's'];
 }
 
-/* The HTML for \ref, \cref and friends. */
+/* The HTML for \ref, \cref and friends. A named reference, such as
+   \cref's, carries its name inside the link ("Figure 2"), as cleveref does
+   with nameinlink: in a list, only the first link of each group has it
+   ("Figures 2 and 3"). Figure and section numbers are filled in by the
+   template (resolveCrossRefs), with the name and any subfigure letter
+   around them. */
 function renderReference(cmd, keys, labels, report) {
   const items = keys.split(',').map(k => k.trim()).filter(Boolean).map(key => {
     const info = labels[key];
     if (!info) report.error('reference to a label that does not exist: ' + key);
     const kind = !info ? 'unknown' : (info.kind === 'section' && info.appendix ? 'appendix'
       : info.kind === 'theorem' ? 'theorem:' + info.name : info.kind);
+    // The link, given the words that go before its number inside it.
     let link;
     if (info && info.kind === 'theorem') {
-      link = '<a class="thm-ref" href="#' + latex.toId(key) + '">' + info.number + '</a>';
+      link = name => '<a class="thm-ref" href="#' + latex.toId(key) + '">' + name + info.number + '</a>';
     } else if (info && info.kind === 'equation') {
       const number = info.number || '??';
-      link = '<a class="eq-ref" href="#' + latex.toId(key) + '">' + (cmd === 'ref' ? number : '(' + number + ')') + '</a>';
-    } else if (info && info.kind === 'subfigure') {
-      link = '<a class="fig-ref" href="#' + latex.toId(info.parent || key) + '"></a>' + info.letter;
-    } else if (info && info.kind === 'section') {
-      link = '<a class="fig-ref" data-ref-style="plain" href="#' + latex.toId(key) + '"></a>';
+      link = name => '<a class="eq-ref" href="#' + latex.toId(key) + '">' + name + (cmd === 'ref' ? number : '(' + number + ')') + '</a>';
     } else {
-      link = '<a class="fig-ref" href="#' + latex.toId(key) + '"></a>';
+      const target = info && info.kind === 'subfigure' ? (info.parent || key) : key;
+      const suffix = info && info.kind === 'subfigure' ? ' data-ref-suffix="' + info.letter + '"' : '';
+      const plain = info && info.kind === 'section' ? ' data-ref-style="plain"' : '';
+      link = name => '<a class="fig-ref"' + plain + (name ? ' data-ref-prefix="' + name + '"' : '') + suffix +
+        ' href="#' + latex.toId(target) + '"></a>';
     }
     return { kind, link };
   });
@@ -154,18 +160,18 @@ function renderReference(cmd, keys, labels, report) {
     report.warn('page references have no meaning on the web: \\' + cmd + '{' + keys + '}');
   }
   const named = ['cref', 'Cref', 'autoref', 'Autoref', 'cpageref', 'Cpageref'].includes(cmd);
-  if (!named) return joinWords(items.map(i => i.link));
+  if (!named) return joinWords(items.map(i => i.link('')));
   // Group consecutive items of one kind under one name, as cleveref does.
   const groups = [];
   for (const item of items) {
     const last = groups[groups.length - 1];
-    if (last && last.kind === item.kind) last.links.push(item.link);
-    else groups.push({ kind: item.kind, links: [item.link] });
+    if (last && last.kind === item.kind) last.items.push(item);
+    else groups.push({ kind: item.kind, items: [item] });
   }
   return joinWords(groups.map(g => {
-    const name = g.kind.startsWith('theorem:') ? theoremNames(g.kind.slice(8)) : NAMES[g.kind];
-    if (!name) return joinWords(g.links);
-    return (g.links.length > 1 ? name[1] : name[0]) + '&nbsp;' + joinWords(g.links);
+    const names = g.kind.startsWith('theorem:') ? theoremNames(g.kind.slice(8)) : NAMES[g.kind];
+    const name = names ? (g.items.length > 1 ? names[1] : names[0]) + '&nbsp;' : '';
+    return joinWords(g.items.map((item, i) => item.link(i === 0 ? name : '')));
   }));
 }
 

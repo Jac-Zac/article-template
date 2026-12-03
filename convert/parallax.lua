@@ -490,26 +490,32 @@ filter = {
   end,
 
   Para = function(el)
-    -- Margin notes leave the paragraph and follow it as asides.
-    local asides = {}
+    -- Margin notes are footnotes on the web, as in the PDF: every footnote
+    -- shows in the margin where there is room, and in the list at the end.
+    -- The note's mark takes the place of the command, against the word
+    -- before it. A paragraph of nothing but margin notes joins the one
+    -- before it (see Blocks).
     local content = pandoc.Inlines({})
+    local found, words = false, false
     for _, x in ipairs(el.content) do
       if x.t == 'RawInline' and raw_latex(x) and (x.text:match('^\\marginpar') or x.text:match('^\\marginnote')) then
         local _, args = parse_command(x.text, 1)
         local m = mandatory(args)
-        table.insert(asides, html_block('<aside>' .. fragment_html(m[1] or '', true) .. '</aside>'))
+        while #content > 0 and (content[#content].t == 'Space' or content[#content].t == 'SoftBreak') do
+          content:remove(#content)
+        end
+        content:insert(html_inline('<d-footnote>' .. fragment_html(m[1] or '', true) .. '</d-footnote>'))
+        found = true
       else
         content:insert(x)
+        if x.t ~= 'Space' and x.t ~= 'SoftBreak' then words = true end
       end
     end
-    if #asides == 0 then return nil end
-    while #content > 0 and (content[#content].t == 'Space' or content[#content].t == 'SoftBreak') do
-      content:remove(#content)
+    if not found then return nil end
+    if not words then
+      return pandoc.Div({ pandoc.Para(content) }, pandoc.Attr('', { 'plx-notes-only' }))
     end
-    local out = {}
-    if #content > 0 then table.insert(out, pandoc.Para(content)) end
-    for _, a in ipairs(asides) do table.insert(out, a) end
-    return out
+    return pandoc.Para(content)
   end,
 
   RawBlock = function(el)
@@ -524,6 +530,14 @@ filter = {
         return {}
       end
       return nil
+    end
+    -- A margin note on its own line, between paragraphs: a footnote, whose
+    -- mark joins the paragraph before (see Para and Blocks).
+    if el.text:match('^%s*\\marginpar') or el.text:match('^%s*\\marginnote') then
+      local _, args = parse_command((el.text:gsub('^%s+', '')), 1)
+      local m = mandatory(args)
+      local note = html_inline('<d-footnote>' .. fragment_html(m[1] or '', true) .. '</d-footnote>')
+      return pandoc.Div({ pandoc.Para({ note }) }, pandoc.Attr('', { 'plx-notes-only' }))
     end
     local env = convert_environment(el.text)
     if env ~= nil then return env end
@@ -599,7 +613,17 @@ filter = {
       else
         layout, style = nil, nil
       end
-      if b.t == 'Header' and b.level >= 5 and nextb and nextb.t == 'Para' then
+      local last = out[#out]
+      if b.t == 'Div' and b.classes:includes('plx-notes-only') then
+        -- Margin notes on their own: their marks go at the end of the
+        -- paragraph before, or stay in a paragraph of their own.
+        if last and last.t == 'Para' then
+          last.content:extend(b.content[1].content)
+        else
+          out:insert(b.content[1])
+        end
+        i = i + 1
+      elseif b.t == 'Header' and b.level >= 5 and nextb and nextb.t == 'Para' then
         local inlines = pandoc.Inlines({ pandoc.Strong(b.content), pandoc.Space() })
         inlines:extend(nextb.content)
         out:insert(pandoc.Para(inlines))

@@ -37,15 +37,19 @@ function dataURI() {
   };
 }
 
-// Inter is self-hosted: copy the font files next to the bundle (dist/fonts/),
-// where src/helpers/fonts.js expects them.
-function copyFonts({ from = "src/assets/fonts/inter", to = "dist/fonts" } = {}) {
+// The fonts are self-hosted: copy each family's files next to the bundle
+// (dist/fonts/), where src/helpers/fonts.js expects them. Each family's
+// licence is kept as <family>-OFL.txt.
+function copyFonts({ from = "src/assets/fonts", to = "dist/fonts" } = {}) {
   return {
     name: "parallax-copy-fonts",
     writeBundle() {
       fs.mkdirSync(to, { recursive: true });
-      for (const file of fs.readdirSync(from)) {
-        fs.copyFileSync(path.join(from, file), path.join(to, file));
+      for (const family of fs.readdirSync(from)) {
+        for (const file of fs.readdirSync(path.join(from, family))) {
+          const name = file === "OFL.txt" ? family + "-OFL.txt" : file;
+          fs.copyFileSync(path.join(from, family, file), path.join(to, name));
+        }
       }
     }
   };

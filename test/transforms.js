@@ -340,6 +340,23 @@ describe("Distill V2 (transforms)", function() {
       expect(refs).to.deep.equal(["2 #fig-second", "\u00a71.1 #motivation", "1 #fig-first", "?? #nowhere"]);
     });
 
+    it("should put a reference's name inside its link", function() {
+      const dom = new JSDOM(`<d-article>
+        <h2>Method</h2>
+        <figure id="fig-one"><img src="x.png"><figcaption>One.</figcaption></figure>
+        <p>See Figure <a class="fig-ref" href="#fig-one"></a>, (Section\u00a0<a class="fig-ref" href="#method"></a>),
+        <a class="fig-ref" data-ref-prefix="Figure\u00a0" data-ref-suffix="b" href="#fig-one"></a> and
+        <a class="fig-ref" href="#method"></a>.</p>
+      </d-article>`, options);
+      const document = dom.window.document;
+      structure()(document);
+      structure()(document);
+      const refs = [].map.call(document.querySelectorAll("a.fig-ref"), a => a.textContent);
+      expect(refs).to.deep.equal(["Figure\u00a01", "Section\u00a01", "Figure\u00a01b", "\u00a71"]);
+      expect(document.querySelector("p").textContent.replace(/[ \t\n]+/g, " "))
+        .to.equal("See Figure\u00a01, (Section\u00a01), Figure\u00a01b and \u00a71.");
+    });
+
     it("should build the contents from h2 and h3 sections", function() {
       const document = render();
       const toc = document.querySelector("d-toc");

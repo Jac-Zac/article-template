@@ -127,14 +127,23 @@ describe("LaTeX converter", function() {
       expect(labels["tab:t"]).to.deep.equal({ kind: "table" });
     });
 
-    it("should name references as cleveref does", function() {
+    it("should name references as cleveref does, with the name inside the link", function() {
       expect(renderReference("cref", "fig:ab", labels, report))
-        .to.equal('Figure&nbsp;<a class="fig-ref" href="#fig-ab"></a>');
+        .to.equal('<a class="fig-ref" data-ref-prefix="Figure&nbsp;" href="#fig-ab"></a>');
       expect(renderReference("cref", "fig:ab,tab:t,app:more", labels, report)).to.equal(
-        'Figure&nbsp;<a class="fig-ref" href="#fig-ab"></a>, Table&nbsp;<a class="fig-ref" href="#tab-t"></a> and ' +
-        'Appendix&nbsp;<a class="fig-ref" data-ref-style="plain" href="#app-more"></a>');
+        '<a class="fig-ref" data-ref-prefix="Figure&nbsp;" href="#fig-ab"></a>, ' +
+        '<a class="fig-ref" data-ref-prefix="Table&nbsp;" href="#tab-t"></a> and ' +
+        '<a class="fig-ref" data-ref-style="plain" data-ref-prefix="Appendix&nbsp;" href="#app-more"></a>');
+      expect(renderReference("cref", "fig:ab,fig:c", Object.assign({ "fig:c": { kind: "figure" } }, labels), report)).to.equal(
+        '<a class="fig-ref" data-ref-prefix="Figures&nbsp;" href="#fig-ab"></a> and <a class="fig-ref" href="#fig-c"></a>');
+      expect(renderReference("cref", "fig:b", labels, report)).to.equal(
+        '<a class="fig-ref" data-ref-prefix="Figure&nbsp;" data-ref-suffix="b" href="#fig-ab"></a>');
+      expect(renderReference("cref", "sec:intro,app:more", labels, report)).to.equal(
+        '<a class="fig-ref" data-ref-style="plain" data-ref-prefix="Section&nbsp;" href="#sec-intro"></a> and ' +
+        '<a class="fig-ref" data-ref-style="plain" data-ref-prefix="Appendix&nbsp;" href="#app-more"></a>');
+      expect(renderReference("cref", "eq:x", labels, report)).to.equal('<a class="eq-ref" href="#eq-x">Equation&nbsp;(4)</a>');
       expect(renderReference("eqref", "eq:x", labels, report)).to.equal('<a class="eq-ref" href="#eq-x">(4)</a>');
-      expect(renderReference("ref", "fig:b", labels, report)).to.equal('<a class="fig-ref" href="#fig-ab"></a>b');
+      expect(renderReference("ref", "fig:b", labels, report)).to.equal('<a class="fig-ref" data-ref-suffix="b" href="#fig-ab"></a>');
       expect(report.errors).to.have.length(0);
       renderReference("cref", "fig:missing", labels, report);
       expect(report.errors).to.deep.equal(["reference to a label that does not exist: fig:missing"]);
@@ -172,6 +181,13 @@ describe("LaTeX converter", function() {
   \label{fig:x}
 \end{figure}
 Read \webonly{this }\pdfonly{that }on the web.
+
+A note in the margin.
+\marginpar{First note.}
+
+\marginpar{Second note.}
+
+Next paragraph.
 \begin{table}
   \plxtablestyle{plain}
   \begin{tabular}{ll}
@@ -203,6 +219,12 @@ Thanks to the testers.
       expect(html).to.include("Read this on the web.");
       expect(html).to.not.include("At layer 16");
       expect(html).to.not.include("that");
+    });
+
+    it_("should make margin notes footnotes, marked against the word before", function() {
+      expect(html).to.include('<p>A note in the margin.<d-footnote>First note.</d-footnote><d-footnote>Second note.</d-footnote></p>');
+      expect(html).to.match(/<p>Next paragraph\.<\/p>/);
+      expect(html).to.not.include("<aside>");
     });
 
     it_("should move the acknowledgements to the closing section", function() {
@@ -281,12 +303,13 @@ See \cref{def:sel,prop:bound} and \cref{alg:probe}.
     it_("should number and label theorems, and close proofs with a square", function() {
       expect(html).to.match(/<div id="def-sel" class="definition plx-theorem">\s*<p><strong>Definition 1<\/strong> \(Selectivity\)\. The selectivity/);
       expect(html).to.match(/<div id="prop-bound" class="proposition plx-theorem">\s*<p><strong>Proposition 1\.<\/strong> <em>It is at most one half\.<\/em>/);
-      expect(html).to.match(/<div class="proof plx-proof">\s*<p><em>Proof\.<\/em> By Definition&nbsp;<a class="thm-ref" href="#def-sel">1<\/a>\.<span class="plx-qed" aria-hidden="true">/);
+      expect(html).to.match(/<div class="proof plx-proof">\s*<p><em>Proof\.<\/em> By <a class="thm-ref" href="#def-sel">Definition&nbsp;1<\/a>\.<span class="plx-qed" aria-hidden="true">/);
     });
 
     it_("should name theorems and algorithms in references", function() {
-      expect(html).to.include('See Definition&nbsp;<a class="thm-ref" href="#def-sel">1</a> and ' +
-        'Proposition&nbsp;<a class="thm-ref" href="#prop-bound">1</a> and Algorithm&nbsp;<a class="fig-ref" href="#alg-probe">');
+      expect(html).to.include('See <a class="thm-ref" href="#def-sel">Definition&nbsp;1</a> and ' +
+        '<a class="thm-ref" href="#prop-bound">Proposition&nbsp;1</a> and ' +
+        '<a class="fig-ref" data-ref-prefix="Algorithm&nbsp;" href="#alg-probe">');
     });
 
     it_("should set an algorithm's pseudocode as numbered, indented lines under its caption", function() {

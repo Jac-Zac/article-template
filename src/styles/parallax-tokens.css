@@ -76,8 +76,24 @@
      Palatino clones ahead of Georgia so Linux and Android get the same feel. */
   --plx-font-display: "Iowan Old Style", "Palatino Linotype", "Book Antiqua", Palatino, "TeX Gyre Pagella", P052, "URW Palladio L", Georgia, serif;
   --plx-font-body: "Inter", ui-sans-serif, system-ui, -apple-system, "Segoe UI", "Helvetica Neue", Arial, sans-serif;
+  /* The running text of an article: STIX Two Text, self-hosted. */
+  --plx-font-text: "STIX Two Text", Georgia, "Times New Roman", serif;
   --plx-font-mono: ui-monospace, "SF Mono", Menlo, Consolas, "Liberation Mono", monospace;
 
   /* Layout */
   --plx-nav-height: 76px;
+  /* The text column keeps this width until the window is too narrow for it
+     and its padding; only then does it narrow (styles-layout.css). */
+  --plx-text-width: 650px;
+  /* Room on each side of the text for wider figures: twice this, each side,
+     for figures across the page (shrinks first when space runs short). */
+  --plx-outset: 92px;
+  /* The least space between the text and the edge of the window. */
+  --plx-pad: 16px;
+}
+
+@media (min-width: 600px) {
+  :root {
+    --plx-pad: 24px;
+  }
 }
