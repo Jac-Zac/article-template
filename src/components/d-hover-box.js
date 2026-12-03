@@ -15,54 +15,68 @@
 
 import { Template } from '../mixins/template.js';
 
+// Pop-ups for footnotes and citations, after simplex.pub: a small white card
+// in the text face, above its mark (below when there is no room), with a
+// notch pointing at the mark.
 const T = Template('d-hover-box', `
 <style>
 
 :host {
   position: absolute;
-  width: 100%;
-  left: 0px;
+  top: 0;
+  left: 0;
   z-index: 10000;
   display: none;
-  white-space: normal
-}
-
-.container {
-  position: relative;
-  width: var(--plx-text-width, 650px);
-  max-width: calc(100vw - 2 * var(--plx-pad, 16px));
-  margin: 0 auto;
+  box-sizing: border-box;
+  width: max-content;
+  max-width: min(460px, calc(100vw - 24px));
+  white-space: normal;
+  text-align: left;
 }
 
 .panel {
-  position: absolute;
-  font-family: var(--plx-font-body);
-  font-size: 15px;
-  line-height: 1.55;
-  color: var(--plx-ink-1);
-  top: 0;
-  left: 0;
-  width: 100%;
-  border: 1px solid var(--plx-rule);
-  border: 1px solid color-mix(in srgb, var(--plx-gold-deep) 45%, var(--plx-rule));
-  background-color: var(--plx-page);
-  background-color: color-mix(in srgb, var(--plx-page) 95%, transparent);
-  box-shadow: 0 0.6rem 2rem rgba(0, 0, 0, 0.12);
-  border-radius: 8px;
+  position: relative;
   box-sizing: border-box;
+  padding: 0.7rem 0.85rem;
+  border: 1px solid var(--plx-rule);
+  border-radius: 3px;
+  background: var(--plx-white);
+  box-shadow: 0 4px 18px rgba(0, 0, 0, 0.12);
+  color: var(--plx-ink-1);
+  font-family: var(--plx-font-text);
+  font-size: 13px;
+  font-weight: 400;
+  font-style: normal;
+  line-height: 1.5;
+  letter-spacing: 0;
+}
 
-  backdrop-filter: blur(14px);
-  -webkit-backdrop-filter: blur(14px);
+/* The notch, under the box and pointing down at the mark, or above it. */
+.panel::after {
+  content: "";
+  position: absolute;
+  bottom: -10px;
+  left: var(--plx-notch, 50%);
+  margin-left: -5px;
+  border: 5px solid transparent;
+  border-top-color: var(--plx-rule);
+}
+
+:host(.below) .panel::after {
+  top: -10px;
+  bottom: auto;
+  border-top-color: transparent;
+  border-bottom-color: var(--plx-rule);
 }
 
 </style>
 
-<div class="container">
-  <div class="panel">
-    <slot></slot>
-  </div>
+<div class="panel">
+  <slot></slot>
 </div>
 `);
+
+const MARGIN = 8;  // between the box and its mark, and the window's edges
 
 export class HoverBox extends T(HTMLElement) {
 
@@ -125,17 +139,28 @@ export class HoverBox extends T(HTMLElement) {
     }, {passive: true});
   }
 
-  show(position) {
-    this.visible = true;
-    this.style.display = 'block';
-    // 10px extra offset from element
-    this.style.top = Math.round(position[1] + 10) + 'px';
-  }
-
+  /* Above the mark, centred on it and kept inside the window; below it
+     when there is no room above. The box is placed in its containing block,
+     whatever that is, by measuring where that block's corner lies. */
   showAtNode(node) {
-    // https://developer.mozilla.org/en-US/docs/Web/API/HTMLElement/offsetTop
-    const bbox = node.getBoundingClientRect();
-    this.show([node.offsetLeft + bbox.width, node.offsetTop + bbox.height]);
+    this.visible = true;
+    this.style.left = '0px';
+    this.style.top = '0px';
+    this.style.display = 'block';
+    const origin = this.getBoundingClientRect();
+    const rect = node.getBoundingClientRect();
+    const width = this.offsetWidth;
+    const height = this.offsetHeight;
+    const viewport = document.documentElement.clientWidth;
+    let left = rect.left + rect.width / 2 - width / 2;
+    left = Math.max(MARGIN, Math.min(left, viewport - width - MARGIN));
+    const notch = rect.left + rect.width / 2 - left;
+    this.style.setProperty('--plx-notch', Math.max(12, Math.min(notch, width - 12)) + 'px');
+    const above = rect.top >= height + MARGIN;
+    const top = above ? rect.top - height - MARGIN : rect.bottom + MARGIN;
+    this.classList.toggle('below', !above);
+    this.style.left = Math.round(left - origin.left) + 'px';
+    this.style.top = Math.round(top - origin.top) + 'px';
   }
 
   hide() {

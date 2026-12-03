@@ -201,10 +201,11 @@ d-article b {
   color: var(--plx-ink);
 }
 
+/* Links in gold, underlined only while pointed at. */
 d-article a {
   color: var(--plx-gold-ink);
   text-decoration: none;
-  border-bottom: 1px solid var(--plx-gold);
+  border-bottom: 1px solid transparent;
   transition: color 0.15s, border-color 0.15s;
 }
 
@@ -220,8 +221,7 @@ d-article a:has(svg) {
 }
 
 d-article figcaption a {
-  color: inherit;
-  border-bottom-color: var(--plx-rule);
+  color: var(--plx-gold-ink);
 }
 
 d-article figcaption a:hover {
@@ -299,12 +299,12 @@ d-article span.equation-mimic {
 
 d-article code {
   font-family: var(--plx-font-mono);
-  font-size: 0.88em;
+  font-size: 0.8em;
   letter-spacing: 0;
   color: var(--plx-ink);
   background: var(--plx-paper);
   border-radius: 2px;
-  padding: 0.1em 0.35em;
+  padding: 0.1em 0.3em;
 }
 
 d-article pre {
@@ -387,10 +387,10 @@ d-article table {
   border-collapse: separate;
   border-spacing: 0;
   margin-bottom: 1.5rem;
-  font-family: var(--plx-font-body);
-  font-size: 14px;
+  font-family: var(--plx-font-text);
+  font-size: 15px;
   line-height: 1.35;
-  font-variant-numeric: tabular-nums;
+  font-variant-numeric: lining-nums tabular-nums;
 }
 
 d-article table th,
@@ -405,6 +405,11 @@ d-article table td {
 d-article table th {
   font-weight: 500;
   color: var(--plx-ink);
+}
+
+/* Column headers in bold, like the labels of section rows. */
+d-article table thead th {
+  font-weight: 600;
 }
 
 d-article table thead tr:last-child th {
@@ -497,7 +502,7 @@ d-article table caption {
    subfigures, theorems and proofs, and algorithms. */
 
 d-article .eq-anchor {
-  scroll-margin-top: 6rem;
+  scroll-margin-top: 1.5rem;
 }
 
 d-article figure.plx-table .plx-table-scroll {
@@ -600,13 +605,11 @@ d-article .plx-callout > :last-child {
   margin-bottom: 0;
 }
 
+/* Everything in a callout, its title included, is at the text's size. */
 d-article .plx-callout .plx-callout__title {
-  margin-bottom: 0.35rem;
-  font-family: var(--plx-font-display);
-  font-size: 20px;
-  font-weight: 600;
-  line-height: 1.3;
-  letter-spacing: -0.015em;
+  margin-bottom: 0.25rem;
+  font-size: 1em;
+  font-weight: 700;
   color: var(--plx-ink);
   text-wrap: balance;
 }
@@ -777,21 +780,23 @@ d-article .plx-abstract > :last-child {
   margin-bottom: 0;
 }
 
-/* One link per line, as in the PDF. */
+/* One link per line, as in the PDF, in a monospace face and the PDF's
+   lighter gold (--plx-gold-deep), icons included. */
 d-article p.plx-links {
   display: flex;
   flex-direction: column;
   align-items: flex-start;
   gap: 0.35em;
-  font-size: 15px;
+  font-family: var(--plx-font-mono);
+  font-size: 13.5px;
   line-height: 1.5;
 }
 
 d-article a.plx-link {
   display: inline-flex;
   align-items: center;
-  gap: 0.45em;
-  color: var(--plx-gold-ink);
+  gap: 0.55em;
+  color: var(--plx-gold-deep);
   text-decoration: none;
 }
 

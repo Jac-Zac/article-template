@@ -49,8 +49,8 @@ span {
   color: var(--plx-ink);
 }
 
-.footnote-container {
-  padding: 12px 16px;
+.footnote-container ::slotted(p) {
+  margin: 0;
 }
 
 </style><d-hover-box>

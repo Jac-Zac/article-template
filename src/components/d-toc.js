@@ -35,9 +35,15 @@ const ICON_UP = '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" str
 function buildList(dom, sections) {
   const root = dom.createElement('ol');
   let chapter = null;
+  let appendix = false;
   for (const section of sections) {
     const item = dom.createElement('li');
     item.setAttribute('data-depth', section.level === 2 ? '1' : '2');
+    // A rule sets the appendices apart from the body.
+    if (section.appendix && !appendix && section.level === 2) {
+      appendix = true;
+      if (root.firstChild) item.classList.add('plx-toc__appendix');
+    }
     const link = dom.createElement('a');
     link.setAttribute('href', '#' + section.id);
     const num = dom.createElement('span');
@@ -178,7 +184,6 @@ export function enhanceTOC(doc) {
     const left = Math.max(12, Math.round(logo ? logo.getBoundingClientRect().left : 0));
     const root = doc.documentElement.style;
     root.setProperty('--plx-toc-card-left', left + 'px');
-    root.setProperty('--plx-toc-card-top', Math.round(headerBottom() + GAP) + 'px');
     // Where the margin is wide enough, the card stays out of the text
     // column (a long section title is cut short instead).
     const text = article ? article.querySelector(':scope > p, :scope > .plx-abstract') : null;
@@ -236,10 +241,16 @@ export function enhanceTOC(doc) {
   // reached the header and then stays, whichever way the reader scrolls.
   let revealed = false;
 
+  let cardTop = -1;
   let frame = 0;
   const update = () => {
     frame = 0;
     const top = headerBottom();
+    const nextTop = Math.round(top + GAP);
+    if (nextTop !== cardTop) {
+      cardTop = nextTop;
+      doc.documentElement.style.setProperty('--plx-toc-card-top', cardTop + 'px');
+    }
     const current = currentEntry();
     setLabel(current);
     for (const link of links) {

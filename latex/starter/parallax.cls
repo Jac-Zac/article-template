@@ -134,6 +134,10 @@
 \RequirePackage{xspace}
 \RequirePackage[expansion=true]{microtype}
 \RequirePackage[round]{natbib}
+% Figures and tables of the body are set before the references, so none
+% floats into them or past them into the appendix.
+\RequirePackage{placeins}
+\AtBeginDocument{\pretocmd{\bibliography}{\FloatBarrier}{}{}}
 \RequirePackage{hyperref}
 \RequirePackage[capitalize,nameinlink]{cleveref}
 \RequirePackage{titlesec}

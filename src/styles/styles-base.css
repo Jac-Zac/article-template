@@ -29,8 +29,8 @@ html {
   text-size-adjust: 100%;
   -ms-text-size-adjust: 100%;
   -webkit-text-size-adjust: 100%;
-  /* Keep anchor targets clear of the sticky header. */
-  scroll-padding-top: calc(var(--plx-nav-height) + 1.5rem);
+  /* A little room above anchor targets (the header scrolls away). */
+  scroll-padding-top: 1.5rem;
 }
 
 body {
@@ -148,19 +148,21 @@ figure > figcaption {
   margin-top: 0.75rem;
 }
 
+/* Captions, subcaptions included, in the running text's face (STIX Two
+   Text), smaller than the text. */
 figcaption,
 .figcaption {
-  font-family: var(--plx-font-body);
+  font-family: var(--plx-font-text);
   color: var(--plx-ink-2);
-  font-size: 13px;
+  font-size: 14.5px;
   line-height: 1.5;
   letter-spacing: 0;
 }
 
-@media(min-width: 1024px) {
+@media(min-width: 600px) {
   figcaption,
   .figcaption {
-    font-size: 14px;
+    font-size: 15px;
   }
 }
 

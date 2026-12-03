@@ -15,15 +15,15 @@
 
 import { logos, nav, SITE_URL } from './parallax-brand';
 
-// Same structure and measurements as SiteNav.astro: sticky, 76px tall,
+// Same structure and measurements as SiteNav.astro, 76px tall, except that
+// it scrolls away with the article instead of staying at the top;
 // translucent cream with a blur, wordmark on the left, About and a gold
 // "Join us" pill on the right. (The website's light/dark toggle is left
 // out: articles use the light theme only.)
 export const headerTemplate = `
 <style>
 distill-header {
-  position: sticky;
-  top: 0;
+  position: relative;
   z-index: 50;
   height: var(--plx-nav-height);
   width: 100%;

@@ -18,13 +18,13 @@
  * Contents, after the reading menu of parallx.ai: a dashed gold track with
  * a node per section. Where the left margin has room (1150px and wider) it
  * sits there beside the opening of the article; once it has scrolled away
- * it folds into a card in the top left corner, under the header, naming
+ * it folds into a card in the top left corner naming
  * the section being read. The card opens the same list as a panel below it
  * (d-toc.js sets html[data-plx-toc] to inline, collapsed or expanded).
  */
 
 :root {
-  --plx-toc-card-top: calc(var(--plx-nav-height) + 12px);
+  --plx-toc-card-top: 12px;
   --plx-toc-card-left: 16px;
   --plx-toc-panel-width: 22rem;
 }
@@ -73,6 +73,21 @@
 
 .plx-toc li[data-depth="1"] + li {
   margin-top: 0.3rem;
+}
+
+/* The appendices, ruled off from the body. */
+.plx-toc li.plx-toc__appendix {
+  margin-top: 0.7rem;
+  padding-top: 0.7rem;
+}
+
+.plx-toc li.plx-toc__appendix::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  right: 0;
+  left: calc(-1 * var(--toc-indent) - 0.5rem);
+  border-top: 1px solid var(--toc-rule);
 }
 
 .plx-toc li > ol {
@@ -224,16 +239,21 @@ d-article > d-toc {
   }
 
   d-toc > .plx-toc li + li {
-    margin-top: 0.5rem;
+    margin-top: 0.35rem;
   }
 
   d-toc > .plx-toc li[data-depth="1"] + li {
-    margin-top: 0.7rem;
+    margin-top: 0.5rem;
   }
 
   d-toc > .plx-toc li > ol {
-    margin-top: 0.5rem;
-    padding-bottom: 0.5rem;
+    margin-top: 0.35rem;
+    padding-bottom: 0.35rem;
+  }
+
+  d-toc > .plx-toc li.plx-toc__appendix {
+    margin-top: 0.8rem;
+    padding-top: 0.8rem;
   }
 
   /* Folded into the card, or no room beside a wide figure. The list keeps
@@ -374,12 +394,17 @@ html[data-plx-toc="expanded"] .plx-toc--panel {
 }
 
 .plx-toc--panel li + li {
-  margin-top: 0.15rem;
+  margin-top: 0.05rem;
+}
+
+.plx-toc--panel li.plx-toc__appendix {
+  margin-top: 0.45rem;
+  padding-top: 0.45rem;
 }
 
 .plx-toc--panel a {
   align-items: center;
-  min-height: 1.75rem;
+  min-height: 1.55rem;
 }
 
 .plx-toc--panel a::before,

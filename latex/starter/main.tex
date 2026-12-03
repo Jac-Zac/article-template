@@ -42,8 +42,7 @@ The article is ordinary \LaTeX{} with a class of its own. Text, maths, citations
 \section{The page}
 \label{sec:page}
 
-The first page opens with a panel holding the title, an optional standfirst, the authors and the abstract. On the web, the same information fills the title block and the byline: the headline is set in the website's display serif, core contributors carry an asterisk and the corresponding author a dagger, and affiliations and the date sit to the side.
-\marginpar{Margin notes are written with \texttt{\textbackslash marginpar} and are footnotes in both versions. On the web, every footnote is also set in the margin beside its mark when the screen is wide enough, and a long one unrolls under the pointer.}
+The first page opens with a panel holding the title, an optional standfirst, the authors and the abstract. On the web, the same information fills the title block and the byline: the headline is set in the website's display serif, core contributors carry an asterisk and the corresponding author a dagger, and affiliations and the date sit to the side.\footnote{This is a footnote, written with \texttt{\textbackslash footnote}, the one command for notes. On the web every footnote is also set in the margin beside its mark, where the screen is wide enough; a long one like this is cut short there and unrolls under the pointer, and the list at the end of the article keeps them all.}
 
 \subsection{Front matter}
 \label{sec:front-matter}
@@ -180,7 +179,7 @@ Text can follow the same state: at layer \plxspan{layer-number}{16}, the linear 
 \section{Notes, citations and maths}
 \label{sec:notes}
 
-Links are written with \texttt{\textbackslash href\{address\}\{text\}}, as for plxviz in \cref{sec:figures}, or \texttt{\textbackslash url\{address\}}, and both versions set them in gold. Citations come from \texttt{references.bib}: \citet{olah2020zoom} appear in the PDF by author and year, and on the web as numbered references with a preview on hover. Footnotes are at the foot of the page in the PDF, and on the web in the margin, where there is room, and at the end.\footnote{Footnotes can hold maths, $\sigma(Wx + b)$, and citations~\citep{elhage2021mathematical}.}
+Links are written with \texttt{\textbackslash href\{address\}\{text\}}, as for plxviz in \cref{sec:figures}, or \texttt{\textbackslash url\{address\}}, and both versions set them in gold. Citations come from \texttt{references.bib}: \citet{olah2020zoom} appear in the PDF by author and year, and on the web as numbered references with a preview on hover. Footnotes are numbered in both versions.\footnote{Footnotes can hold maths, $\sigma(Wx + b)$, and citations~\citep{elhage2021mathematical}.}
 
 Inline maths such as $h_\ell = f_\ell(h_{\ell-1})$ or $\hat{y} = \softmax(W h_\ell)$ is set with KaTeX on the web. Numbered equations keep their numbers:
 \begin{equation}
@@ -301,6 +300,9 @@ Each article has a folder on the website, holding the web versions of its figure
 
 \webonly{This paragraph appears only on the web: \texttt{\textbackslash webonly} and \texttt{\textbackslash pdfonly} hold text for one version.}
 
+\bibliographystyle{plainnat}
+\bibliography{references}
+
 \appendix
 
 \section{\LaTeX{} to HTML conversion}
@@ -308,13 +310,10 @@ Each article has a folder on the website, holding the web versions of its figure
 
 \subsection{Supported}
 
-Sections, \texttt{\textbackslash paragraph}, lists, quotations, emphasis, links, footnotes, margin notes, citations, labels and references, inline and display maths with your own macros, definitions, propositions, proofs and the other \texttt{amsthm} environments, figures and subfigures with \texttt{\textbackslash includegraphics}, tables built with \texttt{tabular}, code in \texttt{lstlisting} or \texttt{verbatim}, algorithms written with \texttt{algpseudocode} in an \texttt{algorithm} float, and the class's own commands.
+Sections, \texttt{\textbackslash paragraph}, lists, quotations, emphasis, links, footnotes, citations, labels and references, inline and display maths with your own macros, definitions, propositions, proofs and the other \texttt{amsthm} environments, figures and subfigures with \texttt{\textbackslash includegraphics}, tables built with \texttt{tabular}, code in \texttt{lstlisting} or \texttt{verbatim}, algorithms written with \texttt{algpseudocode} in an \texttt{algorithm} float, and the class's own commands.
 
 \subsection{Not supported}
 
 Drawings in TikZ or PGFPlots, other custom environments and complex table layouts do not convert. Turn drawings into images, and the sync will name anything else it cannot convert.
-
-\bibliographystyle{plainnat}
-\bibliography{references}
 
 \end{document}
