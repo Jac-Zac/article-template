@@ -67,33 +67,34 @@
   padding: 0;
 }
 
+/* The same spacing in the margin and in the opened panel. */
 .plx-toc li + li {
-  margin-top: 0.125rem;
+  margin-top: 0.35rem;
 }
 
 .plx-toc li[data-depth="1"] + li {
-  margin-top: 0.3rem;
+  margin-top: 0.5rem;
 }
 
-/* The appendices, ruled off from the body. */
-.plx-toc li.plx-toc__appendix {
-  margin-top: 0.7rem;
-  padding-top: 0.7rem;
+/* The appendices and the end matter, ruled off in light gold. */
+.plx-toc li:is(.plx-toc__appendix, .plx-toc__end--first) {
+  margin-top: 0.8rem;
+  padding-top: 0.8rem;
 }
 
-.plx-toc li.plx-toc__appendix::before {
+.plx-toc li:is(.plx-toc__appendix, .plx-toc__end--first)::before {
   content: "";
   position: absolute;
   top: 0;
   right: 0;
   left: calc(-1 * var(--toc-indent) - 0.5rem);
-  border-top: 1px solid var(--toc-rule);
+  border-top: 1px solid var(--plx-gold-soft);
 }
 
 .plx-toc li > ol {
   --toc-connector-length: var(--toc-indent);
-  margin-top: 0.2rem;
-  padding-bottom: 0.25rem;
+  margin-top: 0.35rem;
+  padding-bottom: 0.35rem;
 }
 
 /* A branch leaves the main track... */
@@ -238,24 +239,6 @@ d-article > d-toc {
     transition: opacity 180ms ease, visibility 0s linear 0s;
   }
 
-  d-toc > .plx-toc li + li {
-    margin-top: 0.35rem;
-  }
-
-  d-toc > .plx-toc li[data-depth="1"] + li {
-    margin-top: 0.5rem;
-  }
-
-  d-toc > .plx-toc li > ol {
-    margin-top: 0.35rem;
-    padding-bottom: 0.35rem;
-  }
-
-  d-toc > .plx-toc li.plx-toc__appendix {
-    margin-top: 0.8rem;
-    padding-top: 0.8rem;
-  }
-
   /* Folded into the card, or no room beside a wide figure. The list keeps
      its place, so the script can tell when it comes back into view. */
   html:is([data-plx-toc="collapsed"], [data-plx-toc="expanded"]) d-toc > .plx-toc,
@@ -393,25 +376,15 @@ html[data-plx-toc="expanded"] .plx-toc--panel {
   scrollbar-width: thin;
 }
 
-.plx-toc--panel li + li {
-  margin-top: 0.05rem;
-}
+/* On touch screens, a little more room between entries to tap them. */
+@media (pointer: coarse) {
+  .plx-toc li + li {
+    margin-top: 0.6rem;
+  }
 
-.plx-toc--panel li.plx-toc__appendix {
-  margin-top: 0.45rem;
-  padding-top: 0.45rem;
-}
-
-.plx-toc--panel a {
-  align-items: center;
-  min-height: 1.55rem;
-}
-
-.plx-toc--panel a::before,
-.plx-toc--panel ol:not(.plx-toc__branch--merges) > li:last-child:not(:has(> ol)) > a::before {
-  top: 50%;
-  bottom: auto;
-  transform: translate(-50%, -50%);
+  .plx-toc li[data-depth="1"] + li {
+    margin-top: 0.75rem;
+  }
 }
 
 .plx-toc__actions {

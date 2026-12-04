@@ -190,6 +190,16 @@ export const Controller = {
         console.debug("Runlevel 4: Controller running DOMContentLoaded");
       }
 
+      // A looping video at the top waits for its controls when the reader
+      // asks for reduced motion (a GIF shows its still, if it has one).
+      if (window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+        for (const video of document.querySelectorAll(".plx-hero video")) {
+          video.removeAttribute("autoplay");
+          video.pause();
+          video.controls = true;
+        }
+      }
+
       const frontMatterTag = document.querySelector("d-front-matter");
       if (frontMatterTag) {
         const data = parseFrontmatter(frontMatterTag);

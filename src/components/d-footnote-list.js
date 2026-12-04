@@ -38,7 +38,7 @@ d-footnote-list a.footnote-backlink:hover {
 
 </style>
 
-<h3>Footnotes</h3>
+<h3 id="footnotes">Footnotes</h3>
 <ol></ol>
 `, false);
 

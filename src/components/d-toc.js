@@ -68,6 +68,26 @@ function buildList(dom, sections) {
       branch.appendChild(item);
     }
   }
+  // The end matter, in the order of the page: the footnotes, then the
+  // references (the lists d-appendix holds, headed #footnotes and
+  // #references), ruled off like the appendices.
+  const endMatter = [];
+  if (dom.querySelector('d-footnote')) endMatter.push(['footnotes', 'Footnotes']);
+  if (dom.querySelector('d-cite')) endMatter.push(['references', 'References']);
+  endMatter.forEach(([id, title], index) => {
+    const item = dom.createElement('li');
+    item.setAttribute('data-depth', '1');
+    item.classList.add('plx-toc__end');
+    if (index === 0) item.classList.add('plx-toc__end--first');
+    const link = dom.createElement('a');
+    link.setAttribute('href', '#' + id);
+    const text = dom.createElement('span');
+    text.className = 'plx-toc__text';
+    text.textContent = title;
+    link.appendChild(text);
+    item.appendChild(link);
+    root.appendChild(item);
+  });
   // A branch followed by another chapter rejoins the main track; the last
   // one ends in its own terminal, as on the website.
   for (const branch of Array.from(root.querySelectorAll('ol'))) {
@@ -140,11 +160,14 @@ export function enhanceTOC(doc) {
   doc.body.appendChild(panel);
 
   const links = Array.from(doc.querySelectorAll('.plx-toc a[href^="#"]'));
-  const entries = [];
-  for (const link of Array.from(sidebar.querySelectorAll('a[href^="#"]'))) {
-    const heading = doc.getElementById(targetId(link));
-    if (heading) entries.push({ link, heading });
-  }
+  // Headings are looked up as the reader goes: the end matter's lists
+  // (footnotes, references) are filled in after the contents are built.
+  const entries = Array.from(sidebar.querySelectorAll('a[href^="#"]'))
+    .map(link => ({ link, id: targetId(link), heading: null }));
+  const headingOf = entry => {
+    if (!entry.heading || !entry.heading.isConnected) entry.heading = doc.getElementById(entry.id);
+    return entry.heading;
+  };
 
   /* inline: the contents are in the margin, the card is hidden;
      collapsed: the card shows; expanded: the card and the panel show. */
@@ -199,7 +222,11 @@ export function enhanceTOC(doc) {
     const line = top + (win.innerHeight - top) * 0.25;
     let current = null;
     for (const entry of entries) {
-      if (entry.heading.getBoundingClientRect().top <= line) current = entry;
+      const heading = headingOf(entry);
+      if (!heading) continue;
+      const box = heading.getBoundingClientRect();
+      if (!box.width && !box.height) continue;
+      if (box.top <= line) current = entry;
       else break;
     }
     return current;
@@ -254,7 +281,7 @@ export function enhanceTOC(doc) {
     const current = currentEntry();
     setLabel(current);
     for (const link of links) {
-      if (current && targetId(link) === current.heading.id) link.setAttribute('aria-current', 'location');
+      if (current && targetId(link) === current.id) link.setAttribute('aria-current', 'location');
       else link.removeAttribute('aria-current');
     }
 

@@ -15,11 +15,14 @@ An article is written once, in LaTeX on Overleaf, and becomes both a PDF (for ar
      source/        the Overleaf project, as downloaded (never edited by hand)
      figures/       optional web versions of figures
      cards/         pictures for the section cards listed in article.json
+     hero/          optional opening picture (an image or a GIF) listed in article.json
      data/          files those figures load
      head.html      optional styles and scripts for the page's <head>
    ```
 
    To open the web page with picture cards linking to its sections, list them in `article.json`: `"cards": [{"section": "sec:results", "picture": "cards/results.svg"}]`, with an optional `"text"` in place of the section's title. They are the web version's own: the PDF has none.
+
+   To open it with a picture under the title instead, or above the cards, add `"hero": {"picture": "hero/intro.gif", "alt": "What it shows"}`. The picture can be a GIF or any other image (SVG, PNG, JPEG, WebP), or a short MP4 or WebM video, which plays muted in a loop. It takes an optional `"caption"`, a `"width"` of `"text"`, `"page"` (the default) or `"screen"`, and a `"still"` image shown instead of a GIF to readers who ask for reduced motion (a video then waits for its controls). Like the cards, it is the web version's own.
 
    Fill `source/` from Overleaf (*Menu → Download → Source*, unzipped) or with Overleaf's Git integration.
 3. **Add web versions of figures** where the web can do better than the PDF. For `\includegraphics{figures/probe}`, a `figures/probe.html` fragment (drawn with [`figures.v1.js`](#interactive-figures)) or a `figures/probe.png` in the web folder replaces the PDF's image on the page. Figures without one use the project's image.
@@ -54,8 +57,8 @@ Articles follow the Parallax house style: British English, and sentence case for
 
 Articles can also be written straight in HTML, the Distill way, with one script, JSON front matter and the `<d-*>` elements of the [Distill guide](https://distill.pub/guide/). Start from `examples/index.html`, which uses every element (open it with `npm run dev`). `examples/kitchen-sink.html` is the upstream demo. The Parallax additions:
 
-- **Front matter**: also accepts `url`, `doi`, `journal`, `githubPath` (adds "Updates and corrections") and `license`. Authors can be marked `"core": true` (*) and `"corresponding": true` with an `"email"` (†), and `"newGroup": true` starts a new group of authors in the byline.
-- **Structure**: `h2`–`h4` are numbered and linked. `<h2 appendix>` starts lettered appendices, and `no-toc` leaves a heading unnumbered. `<d-toc></d-toc>` adds the contents: in the left margin beside the start of the article where there is room, then folded into a card in the top left corner that names the section being read and opens the full list. `<d-section-cards>` adds picture cards linking to sections.
+- **Front matter**: also accepts `url`, `doi`, `journal`, `githubPath` (links the source from the "Reuse" section) and `license`. Authors can be marked `"core": true` (*) and `"corresponding": true` with an `"email"` (†), and `"newGroup": true` starts a new group of authors in the byline.
+- **Structure**: `h2`–`h4` are numbered and linked. `<h2 appendix>` starts lettered appendices, and `no-toc` leaves a heading unnumbered. `<d-toc></d-toc>` adds the contents: in the left margin beside the start of the article where there is room, then folded into a card in the top left corner that names the section being read and opens the full list. `<d-section-cards>` adds picture cards linking to sections, and a `<figure class="plx-hero">` in `<d-title>` an opening picture above them.
 - **References**: an empty `<a class="fig-ref" href="#fig-id"></a>` becomes the figure's or table's number, or "§2.1" for a section. A name written just before it (`Figure <a class="fig-ref" …>`, or `Section`, `Table`, `Appendix`…) moves into the link, which then reads "Figure 2" or "Section 2.1"; `data-ref-prefix` and `data-ref-suffix` set the words around the number by hand.
 - **Footnotes**: `<d-footnote>` notes are listed at the end of the article and, on screens 1150px and wider, also set in the right margin beside their marks; a note longer than six lines unrolls while pointed at. On narrower screens the mark shows the note on hover or tap.
 - **Tables**: `<mark class="plx-best">` and `<mark class="plx-secondbest">` shade results in gold, and a `<tr class="plx-table-section">` holding one `<th colspan>` starts a group of rows.

@@ -87,9 +87,8 @@ export default function(dom, data) {
     appendix.appendChild(citationList);
   }
 
-  // Parallax articles always end with "Updates and Corrections" (when the
-  // front matter has a githubPath), "Reuse" (when it has a license) and
-  // "Citation" (once published).
+  // Parallax articles end with "Reuse" (when the front matter has a
+  // license) and "Citation" (once published).
   let distillAppendix = dom.querySelector('distill-appendix');
   if (!distillAppendix) {
     distillAppendix = dom.createElement('distill-appendix');

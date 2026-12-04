@@ -85,16 +85,17 @@ d-appendix li {
   margin-bottom: 1em;
 }
 
+/* Gold links, underlined only while pointed at, as in the article. */
 d-appendix a {
-  color: var(--plx-ink-1);
+  color: var(--plx-gold-ink);
   text-decoration: none;
-  border-bottom: 1px solid var(--plx-rule);
+  border-bottom: 1px solid transparent;
   transition: color 0.15s, border-color 0.15s;
 }
 
 d-appendix a:hover {
-  color: var(--plx-gold-ink);
-  border-bottom-color: var(--plx-gold);
+  color: var(--plx-ink);
+  border-bottom-color: var(--plx-ink);
 }
 
 d-appendix > * {

@@ -159,7 +159,7 @@ describe("LaTeX converter", function() {
   describe("a short article", function() {
     const pandoc = process.env.PANDOC || "pandoc";
     const it_ = spawnSync(pandoc, ["--version"]).error ? it.skip : it;
-    let html, warnings;
+    let html, warnings, outDir;
 
     before(function() {
       if (spawnSync(pandoc, ["--version"]).error) return;
@@ -202,9 +202,13 @@ Next paragraph.
 Thanks to the testers.
 \end{document}
 `);
-      fs.writeFileSync(path.join(dir, "web", "article.json"),
-        JSON.stringify({ source: "..", main: "main.tex", published: "2026-12-02" }));
+      fs.writeFileSync(path.join(dir, "web", "opening.svg"), '<svg xmlns="http://www.w3.org/2000/svg" width="4" height="2"/>');
+      fs.writeFileSync(path.join(dir, "web", "article.json"), JSON.stringify({
+        source: "..", main: "main.tex", published: "2026-12-02",
+        hero: { picture: "opening.svg", alt: "An opening picture.", caption: "Seen from <both> sides." },
+      }));
       const result = build(path.join(dir, "web"), path.join(dir, "out"), { templateBase: "../" });
+      outDir = path.dirname(result.outFile);
       warnings = result.warnings;
       html = fs.readFileSync(result.outFile, "utf8");
     });
@@ -219,6 +223,11 @@ Thanks to the testers.
       expect(html).to.include("Read this on the web.");
       expect(html).to.not.include("At layer 16");
       expect(html).to.not.include("that");
+    });
+
+    it_("should set the opening picture from article.json in the title block", function() {
+      expect(html).to.match(/<figure class="plx-hero plx-hero--page">\n<img src="hero\/opening.svg" alt="An opening picture.">\n<figcaption>Seen from &lt;both&gt; sides.<\/figcaption>\n<\/figure>\n<\/d-title>/);
+      expect(fs.existsSync(path.join(outDir, "hero", "opening.svg"))).to.equal(true);
     });
 
     it_("should make margin notes footnotes, marked against the word before", function() {

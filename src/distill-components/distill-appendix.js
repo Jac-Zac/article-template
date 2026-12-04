@@ -1,7 +1,7 @@
 // Copyright 2018 The Distill Template Authors
 // Modifications copyright 2026 Parallax: Parallax citation text, set in
 // code blocks with a copy button, and an optional, front-matter driven
-// "Reuse" note.
+// "Reuse" note; no "Updates and Corrections" section.
 //
 // Licensed under the Apache License, Version 2.0 (the "License");
 // you may not use this file except in compliance with the License.
@@ -41,18 +41,6 @@ function escapeHTML(text) {
 
 export function appendixTemplate(frontMatter) {
   let html = styles;
-
-  if (typeof frontMatter.githubUrl !== 'undefined') {
-    html += `
-    <h3 id="updates-and-corrections">Updates and Corrections</h3>
-    <p>`;
-    if (frontMatter.githubCompareUpdatesUrl) {
-      html += `<a href="${frontMatter.githubCompareUpdatesUrl}">View all changes</a> to this article since it was first published.`;
-    }
-    html += `
-    If you see mistakes or want to suggest changes, please <a href="${frontMatter.githubUrl + '/issues/new'}">create an issue on GitHub</a>. </p>
-    `;
-  }
 
   const license = frontMatter.license;
   if (license && license.name) {

@@ -153,7 +153,7 @@ figure > figcaption {
 figcaption,
 .figcaption {
   font-family: var(--plx-font-text);
-  color: var(--plx-ink-2);
+  color: #424242;
   font-size: 14.5px;
   line-height: 1.5;
   letter-spacing: 0;
@@ -179,8 +179,13 @@ figcaption a {
 }
 
 figcaption b,
-figcaption strong,
-figcaption .fig-num {
+figcaption strong {
   font-weight: 600;
   color: var(--plx-ink);
+}
+
+/* A caption's label ("Figure 6:", "Table 2:", "Algorithm 1:") in gold. */
+figcaption .fig-num {
+  font-weight: 600;
+  color: var(--plx-gold-ink);
 }

@@ -23,6 +23,7 @@ const icons = require('./icons');
 
 const FILTER = path.join(__dirname, 'parallax.lua');
 const WEB_IMAGE_TYPES = ['.svg', '.png', '.jpg', '.jpeg', '.webp', '.gif'];
+const WEB_VIDEO_TYPES = ['.mp4', '.webm'];
 const SOURCE_IMAGE_TYPES = ['.svg', '.png', '.jpg', '.jpeg', '.pdf', '.webp', '.gif'];
 const LAYOUTS = {
   'plx-wide': 'l-page', 'plx-layout-wide': 'l-page', 'plx-layout-outset': 'l-body-outset', 'plx-layout-page': 'l-page',
@@ -186,6 +187,44 @@ function findFile(base, types) {
 }
 
 /* Copies (or converts) an image into the output, in `folder`; returns its web path. */
+/*
+  The opening picture: "hero": {"picture": "hero/intro.gif", "alt": "...",
+  "caption": "...", "still": "hero/intro.png", "width": "page"}, or just the
+  picture's path. A video (.mp4, .webm) plays muted, in a loop. "still" is
+  shown instead to readers who ask for reduced motion (a video then waits
+  for its controls); "width" is "text", "page" (the default) or "screen".
+*/
+function renderHero(setting, articleDir, outDir, report) {
+  const hero = typeof setting === 'string' ? { picture: setting } : (setting || {});
+  const file = hero.picture ? findFile(path.join(articleDir, hero.picture), WEB_IMAGE_TYPES.concat(WEB_VIDEO_TYPES)) : null;
+  if (!file) {
+    report.error('hero picture not found in the web folder: ' + (hero.picture || '(none)'));
+    return '';
+  }
+  if (!hero.alt) report.warn('the hero picture has no "alt" text to describe it to readers who cannot see it');
+  const src = escapeHTML(publishImage(file, outDir, report, 'hero'));
+  const alt = escapeHTML(hero.alt || '');
+  let still = null;
+  if (hero.still) {
+    const stillFile = findFile(path.join(articleDir, hero.still), WEB_IMAGE_TYPES);
+    if (stillFile) still = escapeHTML(publishImage(stillFile, outDir, report, 'hero'));
+    else report.error('hero still not found in the web folder: ' + hero.still);
+  }
+  let media;
+  if (WEB_VIDEO_TYPES.includes(path.extname(file).toLowerCase())) {
+    media = '<video src="' + src + '"' + (still ? ' poster="' + still + '"' : '') +
+      ' autoplay muted loop playsinline preload="auto"' + (alt ? ' aria-label="' + alt + '"' : '') + '></video>';
+  } else if (still) {
+    media = '<picture><source media="(prefers-reduced-motion: reduce)" srcset="' + still + '">' +
+      '<img src="' + src + '" alt="' + alt + '"></picture>';
+  } else {
+    media = '<img src="' + src + '" alt="' + alt + '">';
+  }
+  const width = ['text', 'page', 'screen'].includes(hero.width) ? hero.width : 'page';
+  const caption = hero.caption ? '\n<figcaption>' + escapeHTML(hero.caption) + '</figcaption>' : '';
+  return '<figure class="plx-hero plx-hero--' + width + '">\n' + media + caption + '\n</figure>\n';
+}
+
 function publishImage(file, outDir, report, folder = 'figures') {
   const name = path.basename(file);
   const ext = path.extname(file).toLowerCase();
@@ -603,6 +642,12 @@ function build(articleDir, outDir, options) {
   });
   const cardsBlock = cardLinks.length ? '<d-section-cards>\n' + cardLinks.join('\n') + '\n</d-section-cards>\n' : '';
 
+  // An opening picture in the title block, above the cards (which the
+  // template moves into it) or in their place:
+  // a GIF or another web image, or a short looping video, listed in
+  // article.json ("hero") like the cards, as the web version's own.
+  const heroBlock = settings.hero ? renderHero(settings.hero, articleDir, outDir, report) : '';
+
   // The page.
   const base = opts.templateBase.replace(/\/?$/, '/');
   // The abstract, labelled like the byline's columns, then the links.
@@ -633,7 +678,7 @@ ${head}
 </d-front-matter>
 <d-title>
 <h1>${titleHTML}</h1>
-${standfirstHTML ? '<p>' + standfirstHTML + '</p>\n' : ''}</d-title>
+${standfirstHTML ? '<p>' + standfirstHTML + '</p>\n' : ''}${heroBlock}</d-title>
 ${cardsBlock}<d-byline></d-byline>
 <d-article>
 ${toc}${abstractBlock}${article.innerHTML.trim()}

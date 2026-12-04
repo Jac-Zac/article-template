@@ -112,7 +112,7 @@ export function mergeFromYMLFrontmatter(target, source) {
   // Optional Parallax additions to the JSON front matter:
   //   "url": canonical address, used in the citation block and BibTeX
   //   "journal": {"title": "..."} to cite under a name other than "Parallax"
-  //   "githubPath": "org/repo" to show "Updates and Corrections"
+  //   "githubPath": "org/repo" to link the source from "Reuse"
   //   "license": {"name": "CC-BY 4.0", "url": "..."} to show a "Reuse" note
   if (source.url) {
     target.url = source.url;

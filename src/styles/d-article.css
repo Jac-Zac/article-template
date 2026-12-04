@@ -297,14 +297,15 @@ d-article span.equation-mimic {
 
 /* Code outside <d-code> */
 
+/* Inline code (\texttt) is set as a chip, on a pale gold ground. */
 d-article code {
   font-family: var(--plx-font-mono);
   font-size: 0.8em;
   letter-spacing: 0;
   color: var(--plx-ink);
-  background: var(--plx-paper);
-  border-radius: 2px;
-  padding: 0.1em 0.3em;
+  background: var(--plx-card-figure);
+  border-radius: 4px;
+  padding: 0.08em 0.4em;
 }
 
 d-article pre {
@@ -620,8 +621,9 @@ d-article code.plx-chip {
   color: var(--plx-ink);
 }
 
+/* Model chips in pale blue, dataset chips in grey. */
 d-article code.plx-chip--model {
-  background: var(--plx-card-figure);
+  background: var(--plx-chip-model);
 }
 
 d-article code.plx-chip--dataset {
@@ -647,7 +649,7 @@ d-article figure.plx-subfigures > figure > figcaption::before {
   counter-increment: subfigure;
   content: "(" counter(subfigure, lower-alpha) ") ";
   font-weight: 600;
-  color: var(--plx-ink);
+  color: var(--plx-gold-ink);
 }
 
 /* Definitions, propositions and proofs, as in the PDF: a bold label, the
@@ -663,9 +665,10 @@ d-article .plx-proof > :last-child {
   margin-bottom: 0;
 }
 
-d-article .plx-theorem strong:first-child {
+/* The label ("Definition 1", "Proposition 1") in gold, like captions'. */
+d-article .plx-theorem > p:first-child > strong:first-child {
   font-weight: 600;
-  color: var(--plx-ink);
+  color: var(--plx-gold-ink);
 }
 
 d-article .plx-proof .plx-qed {
