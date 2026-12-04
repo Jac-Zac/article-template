@@ -1,5 +1,5 @@
 # Publishes the Overleaf starter project with each version of the template.
-# Pushing a tag such as v1.0.0 builds latex/starter/ into
+# Pushing a tag such as parallax-v1.0.0 builds latex/starter/ into
 # parallax-overleaf-starter.zip (npm run starter) and attaches it to the
 # GitHub Release of that tag. The newest one is always at
 # https://github.com/parallx-ai/article-template/releases/latest/download/parallax-overleaf-starter.zip
@@ -7,7 +7,9 @@ name: Release the Overleaf starter
 
 on:
   push:
-    tags: ['v*']
+    # Parallax's own versions; the v0.x and v2.x tags are Distill's, from
+    # before the fork.
+    tags: ['parallax-v*']
 
 permissions:
   contents: write
