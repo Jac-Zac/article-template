@@ -79,7 +79,7 @@ pre code {
   display: block;
   white-space: pre;
   overflow-x: auto;
-  font-size: 14px;
+  font-size: 12px;
   line-height: 1.6;
   padding: 1.1em 1.4em;
   color: var(--plx-code-text);

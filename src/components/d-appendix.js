@@ -20,8 +20,9 @@ const T = Template('d-appendix', `
 
 d-appendix {
   contain: layout style;
-  font-size: 14px;
-  line-height: 1.7;
+  font-family: var(--plx-font-text);
+  font-size: 15px;
+  line-height: 1.6;
   margin-top: 64px;
   margin-bottom: 0;
   border-top: 1px solid var(--plx-rule-soft);

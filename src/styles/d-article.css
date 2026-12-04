@@ -310,7 +310,7 @@ d-article code {
 
 d-article pre {
   font-family: var(--plx-font-mono);
-  font-size: 14px;
+  font-size: 12px;
   line-height: 1.6;
   letter-spacing: 0;
   color: var(--plx-code-text);

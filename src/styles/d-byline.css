@@ -93,6 +93,14 @@ d-byline .byline-meta {
   gap: 0.85rem;
 }
 
+/* Affiliations, date and DOI are set in the text face, at the captions'
+   size; the small labels above them stay in the interface face. */
+d-byline .byline-meta p {
+  font-family: var(--plx-font-text);
+  font-size: 15px;
+  line-height: 1.5;
+}
+
 d-byline .byline-affiliations sup {
   margin: 0 0.25em 0 0;
 }
