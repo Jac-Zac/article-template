@@ -413,7 +413,7 @@ See \cref{def:sel,prop:bound} and \cref{alg:probe}.
     });
 
     it_("should label the abstract", function() {
-      expect(html).to.match(/<div class="plx-abstract" role="region" aria-labelledby="plx-abstract-label">\s*<div class="plx-abstract__label" id="plx-abstract-label">Abstract<\/div>\s*<p>This project is the starting point/);
+      expect(html).to.match(/<div class="plx-abstract" role="region" aria-labelledby="plx-abstract-label">\s*<div class="plx-abstract__label" id="plx-abstract-label">Abstract<\/div>\s*<p>This project is a starting template/);
     });
 
     it_("should link the code and models, but not the page itself, with icons", function() {

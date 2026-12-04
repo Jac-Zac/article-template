@@ -27,9 +27,9 @@
 \author[affiliation=university, corresponding=priya@example.com]{Priya Mockup}
 
 \abstract{%
-This project is the starting point for a Parallax article. You write it in Overleaf like any paper, and the same source becomes a PDF and an article on parallx.ai, where figures can be interactive. This document describes itself: the front matter, sections and figures, citations and maths, and how an article is published. Copy the project, keep \texttt{parallax.cls} and the \texttt{parallax-assets} folder, and replace the rest with your own.
+This project is a starting template for authoring Parallax articles in \LaTeX{} and publishing them in PDF and HTML. Articles can be written in Overleaf and auto-converted to Distill-like web articles where figures can be interactive. This document describes the format for writing the front matter, sections and figures, citations and maths, and how an article is published. Copy the project, keep \texttt{parallax.cls} and the \texttt{parallax-assets} folder, and replace the rest with your own.
 }
-\website{https://www.parallx.ai/research/writing-for-parallax/}
+\website{https://parallx.ai/research/article-template}
 \github{https://github.com/parallx-ai/article-template}
 \huggingface{https://huggingface.co/parallx-ai}[Example models]
 
@@ -37,12 +37,12 @@ This project is the starting point for a Parallax article. You write it in Overl
 
 \maketitle
 
-The article is ordinary \LaTeX{} with a class of its own. Text, maths, citations, footnotes and cross-references are written as in any paper; a few commands described below take care of what only the web version can do. The class adapts the template Goodfire released with its work on neuron communities~\citep{shilov2026neuron}.
+The article is ordinary \LaTeX{} with a custom class for Parallax styling. A few commands described below handle specific components for the web version.
 
 \section{The page}
 \label{sec:page}
 
-The first page opens with a panel holding the title, an optional standfirst, the authors and the abstract. On the web, the same information fills the title block and the byline: the headline is set in the website's display serif, core contributors carry an asterisk and the corresponding author a dagger, and affiliations and the date sit to the side.\footnote{This is a footnote, written with \texttt{\textbackslash footnote}, the one command for notes. On the web every footnote is also set in the margin beside its mark, where the screen is wide enough; a long one like this is cut short there and unrolls under the pointer, and the list at the end of the article keeps them all.}
+The first page opens with a panel holding the title, an optional standfirst subtitle, the authors and the abstract. On the web, the same information fills the title block and the byline.\footnote{This is a footnote, written with \texttt{\textbackslash footnote}. On the web, footnotes appear in the footer, and in the margin beside their marks when the screen is wide enough. Long ones like this one are cut short and unroll when hovered.}
 
 \subsection{Front matter}
 \label{sec:front-matter}
@@ -56,11 +56,11 @@ Everything above \texttt{\textbackslash begin\{document\}} describes the article
   \item \texttt{\textbackslash abstract} and, optionally, links with icons: \texttt{\textbackslash website\{url\}}, \texttt{\textbackslash github}, \texttt{\textbackslash huggingface}, \texttt{\textbackslash arxiv} and \texttt{\textbackslash resource}, each with an optional \texttt{[text]} to show instead of the address.
 \end{itemize}
 
-Affiliations are numbered only when the authors do not all share the same ones, as here. The running text of the PDF is set as in the NeurIPS style, so that it sits close to the maths.
+Affiliations are numbered only when the authors do not all share the same ones.
 
 \subsection{Sections and contents}
 
-Sections, subsections and subsubsections are numbered. On the web the contents sit in the left margin beside the start of the article, and once you scroll past them they fold into a card in the top left corner that names the section you are reading and opens the full list.
+Sections, subsections and subsubsections are numbered. On the web, the table of contents sits in the left margin beside the start of the article, and once you scroll past it, it folds into a card in the top left corner that names the section you are reading and opens the full list.
 
 \paragraph{Run-in headings.} A \texttt{\textbackslash paragraph} starts a paragraph with a bold label, in the PDF and on the web.
 
@@ -84,12 +84,12 @@ Names of models and datasets can go in small chips: we probe \model{Llama-3.1-8B
 \subsection{House style}
 \label{sec:style}
 
-Parallax articles are written in British English: \emph{colour}, \emph{analyse}, \emph{modelling}. Headings, captions, chart titles and table headers are in sentence case, with a capital only for the first word and for names, as throughout this document.
+Parallax articles are written in British English: \emph{colour}, \emph{analyse}, \emph{modelling}. Headings, captions, chart titles and table headers are in sentence case, with a capital only for the first word and for names as in this document.
 
 \section{Figures}
 \label{sec:figures}
 
-Charts are made with \href{https://github.com/parallx-ai/plxviz}{plxviz}, Parallax's chart library for Python, which gives them the palette and type of the website: gold for the condition a figure is about, grey for the control, as in \cref{fig:probe}. A \texttt{figure*} spans the page on the web.
+Charts are made with \href{https://github.com/parallx-ai/plxviz}{plxviz}, Parallax's chart library for Python, which uses the website's palette and types: gold for the condition a figure is about, grey for the control, as in \cref{fig:probe}. A \texttt{figure*} spans the page on the web.
 
 \begin{figure*}[t]
   \centering
@@ -128,7 +128,7 @@ Figures take the width of the text. One drawn narrower keeps its width on the we
   \label{fig:selectivity}
 \end{figure}
 
-Give every image a description with \texttt{alt=\{\ldots\}} in \texttt{\textbackslash includegraphics}: on the web, screen readers read it out, and the sync warns about any image without one. Say what a reader should take from the image, such as the trend and the numbers that matter, not only what kind of chart it is.
+Give every image a description with \texttt{alt=\{\ldots\}} in \texttt{\textbackslash includegraphics}: on the web, screen readers read it out, and the sync warns about any image without one. Say what a reader should take from the image, such as the trend and the key numbers.
 
 Subfigures, made with \texttt{subfigure}, set panels side by side, each with a caption and a label of its own: \cref{fig:panels} compares two of the models in \cref{tab:models}, and \cref{fig:panels-large} is its second panel.
 
@@ -162,24 +162,24 @@ On the web, a figure can be drawn in the browser with \texttt{figures.v1.js}. \C
 \begin{figure*}[t]
   \centering
   \includegraphics[width=\linewidth, alt={Accuracy of a linear probe and of a control by layer, and an exchange shaded by the probe's score at layer 16.}]{figures/probe-explorer}
-  \caption{\webonly{Choose a layer with the slider or by clicking the chart: }\pdfonly{At layer 16, }the exchange is shaded by the probe's score for each token\webonly{ at that layer}, blue where it reads the concept and coral where it reads its absence. The control was trained on shuffled labels; whiskers show 95\% intervals over five seeds. Example data.}
+  \caption{\webonly{Choose a layer with the slider or by clicking the chart: }\pdfonly{At layer 16, }the exchange is shaded by the probe's score for each token\webonly{ at that layer}, blue where it reads the concept and coral where it reads its absence. The control was trained on shuffled labels; whiskers show 95\% intervals over five seeds.}
   \label{fig:explorer}
 \end{figure*}
 
-Text can follow the same state: at layer \plxspan{layer-number}{16}, the linear probe is right \plxspan{layer-probe}{88\%} of the time and the control \plxspan{layer-control}{51\%}, and the likeliest next token after ``All the tests'' is \plxspan{layer-next}{``failed''}. On the web, readers drag the layer number and \cref{fig:explorer,fig:lens} move with it.
+Text can follow the same state: at layer \plxspan{layer-number}{16}, the linear probe is right \plxspan{layer-probe}{88\%} of the time and the control \plxspan{layer-control}{51\%}, and the likeliest next token after ``All the tests'' is \plxspan{layer-next}{``failed''}. On the web, the layer number is draggable and modifies the selected contents in \cref{fig:explorer,fig:lens}, and the values mentioned in this paragraph.
 
 \begin{figure}[t]
   \centering
   \plxlayout{outset}
-  \includegraphics[width=\linewidth, alt={The likeliest next tokens after the reply so far, at layer 16 and at the last layer.}]{figures/logit-lens}
-  \caption{The likeliest next tokens after ``Assistant: All the tests'', read from \webonly{the chosen layer}\pdfonly{layer 16} with a logit lens, and at the last layer. Midway through, the model leans towards \emph{failed} before it says \emph{passed}. Example data.}
+  \includegraphics[width=\linewidth, alt={The most likely next tokens after the reply so far, at layer 16 and at the last layer.}]{figures/logit-lens}
+  \caption{The most likely next tokens after ``Assistant: All the tests'', read from \webonly{the chosen layer}\pdfonly{layer 16} with a logit lens, and at the last layer. Midway through, the model leans towards \emph{failed} before it says \emph{passed}.}
   \label{fig:lens}
 \end{figure}
 
 \section{Notes, citations and maths}
 \label{sec:notes}
 
-Links are written with \texttt{\textbackslash href\{address\}\{text\}}, as for plxviz in \cref{sec:figures}, or \texttt{\textbackslash url\{address\}}, and both versions set them in gold. Citations come from \texttt{references.bib}: \citet{olah2020zoom} appear in the PDF by author and year, and on the web as numbered references with a preview on hover. Footnotes are numbered in both versions.\footnote{Footnotes can hold maths, $\sigma(Wx + b)$, and citations~\citep{elhage2021mathematical}.}
+Links are written with \texttt{\textbackslash href\{address\}\{text\}}, as for plxviz in \cref{sec:figures}, or \texttt{\textbackslash url\{address\}}, and both versions set them in gold. Citations come from \texttt{references.bib}: \citet{olah2020zoom} appear in the PDF by author and year, and on the web as numbered references with a preview on hover.\footnote{Footnotes can hold maths, $\sigma(Wx + b)$, and citations~\citep{elhage2021mathematical}.}
 
 Inline maths such as $h_\ell = f_\ell(h_{\ell-1})$ or $\hat{y} = \softmax(W h_\ell)$ is set with KaTeX on the web. Numbered equations keep their numbers:
 \begin{equation}
@@ -220,7 +220,7 @@ The usual environments work in both versions. \texttt{theorem}, \texttt{proposit
 \section{Code, algorithms and tables}
 \label{sec:code}
 
-Code listings are written with \texttt{lstlisting}. Both versions set them on a light gold panel. On the web each has a button that copies it, and in the PDF a listing that fits on a page is never split across two.
+Code listings are written with \texttt{lstlisting}. Both versions set them on a light gold panel. On the web, each has a copy button, and in the PDF, a listing that fits on a page is never split across two pages.
 
 \begin{lstlisting}[language=Python]
 import torch
@@ -296,7 +296,7 @@ A larger table can be wider than the text on the web. Like a figure, a \texttt{t
 \section{Publishing}
 \label{sec:publishing}
 
-Each article has a folder on the website, holding the web versions of its figures, their data, and the picture cards that open the web page, one per section. There, \texttt{npm run sync} copies the project from Overleaf and builds the page for a preview. The text only ever moves one way, from Overleaf to the website, so edit it here. The PDF compiles with pdf\LaTeX, so the same project can go to arXiv.
+Each article has a folder on the website that holds the web versions of its figures, their data, and the picture cards that open the web page, one per section. There, \texttt{npm run sync} copies the project from Overleaf and builds the page for a preview. The text only ever moves from Overleaf to the website, so edits must only be performed in the Overleaf version of the article. The PDF compiles with pdf\LaTeX, so you can publish the same article directly on arXiv.
 
 \webonly{This paragraph appears only on the web: \texttt{\textbackslash webonly} and \texttt{\textbackslash pdfonly} hold text for one version.}
 
