@@ -59,7 +59,7 @@ export function appendixTemplate(frontMatter) {
     <p>For attribution in academic contexts, please cite this work as</p>
     <d-code block wrap class="citation short" language="plain" copy-label="Copy citation">${escapeHTML(`${frontMatter.concatenatedAuthors}, "${frontMatter.title}", ${journal}, ${frontMatter.publishedYear}.`)}</d-code>
     <p>BibTeX citation</p>
-    <d-code block class="citation long" language="bibtex" copy-label="Copy BibTeX">${escapeHTML(serializeFrontmatterToBibtex(frontMatter))}</d-code>
+    <d-code block hang class="citation long" language="bibtex" copy-label="Copy BibTeX">${escapeHTML(serializeFrontmatterToBibtex(frontMatter))}</d-code>
     `;
   }
 

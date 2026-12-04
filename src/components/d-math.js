@@ -123,6 +123,50 @@ export class DMath extends Mutating(T(HTMLElement)) {
         console.warn('d-math: ' + error.message);
         katex.render(this.textContent, container, Object.assign({}, this.options, { throwOnError: false }));
       }
+      if (this.hasAttribute('block')) this.watchNumber();
+    }
+  }
+
+  // Keeps a display's equation number beside it while there is room, and
+  // moves it below otherwise, checking again when the width or fonts change.
+  watchNumber() {
+    if (this.numberObserver) this.numberObserver.disconnect();
+    const html = this.root.querySelector('.katex-display > .katex > .katex-html');
+    if (!html || !html.querySelector(':scope > .tag')) return;
+    const fit = () => {
+      cancelAnimationFrame(this.numberFrame);
+      this.numberFrame = requestAnimationFrame(() => DMath.fitNumber(html));
+    };
+    if (typeof ResizeObserver !== 'undefined') {
+      this.numberObserver = new ResizeObserver(fit);
+      this.numberObserver.observe(html);
+    }
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(fit);
+    fit();
+  }
+
+  static fitNumber(html) {
+    const tag = html.querySelector(':scope > .tag');
+    if (!tag) return;
+    html.classList.remove('plx-tag-below');
+    const box = html.getBoundingClientRect();
+    if (!box.width) return;
+    let right = box.left;
+    for (const child of html.children) {
+      if (child !== tag) right = Math.max(right, child.getBoundingClientRect().right);
+    }
+    const gap = 0.5 * parseFloat(getComputedStyle(html).fontSize);
+    if (right - box.left + gap + tag.getBoundingClientRect().width > box.width) {
+      let below = html.nextElementSibling;
+      if (!below || !below.classList.contains('plx-number-below')) {
+        below = document.createElement('span');
+        below.className = 'plx-number-below';
+        below.setAttribute('aria-hidden', 'true');
+        html.after(below);
+      }
+      const numbers = [...tag.querySelectorAll('.mord.text')].map(n => n.textContent);
+      below.textContent = (numbers.length ? numbers : [tag.textContent]).join(', ');
+      html.classList.add('plx-tag-below');
     }
   }
 

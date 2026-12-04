@@ -75,6 +75,20 @@ pre {
   padding-right: 6.5em;
 }
 
+/* A block such as the BibTeX citation wraps instead of scrolling, each line
+   under a hanging indent. */
+:host([hang]) pre code {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+:host([hang]) pre code .line {
+  display: block;
+  min-height: 1.6em;
+  padding-left: 6ch;
+  text-indent: -6ch;
+}
+
 pre code {
   display: block;
   white-space: pre;
@@ -203,6 +217,33 @@ pre .token.italic {
 
 `);
 
+/* Highlighted HTML as one span per line: tokens a line leaves open are
+   closed at its end and opened again on the next, so each line can wrap on
+   its own. */
+function linesOf(html) {
+  const lines = [];
+  const open = [];
+  let line = '';
+  const parts = /(<span[^>]*>)|(<\/span>)|(\n)|([^<\n]+|<)/g;
+  let m;
+  while ((m = parts.exec(html))) {
+    if (m[1]) {
+      open.push(m[1]);
+      line += m[1];
+    } else if (m[2]) {
+      open.pop();
+      line += m[2];
+    } else if (m[3]) {
+      lines.push(line + '</span>'.repeat(open.length));
+      line = open.join('');
+    } else {
+      line += m[4];
+    }
+  }
+  lines.push(line + '</span>'.repeat(open.length));
+  return lines.map(l => '<span class="line">' + l + '</span>').join('');
+}
+
 /* Copies text, with the older execCommand route where the Clipboard API is
    missing or refused (in some embedded frames, say). Resolves to success. */
 function copyToClipboard(text) {
@@ -265,7 +306,8 @@ export class Code extends Mutating(T(HTMLElement)) {
     }
 
     codeTag.className = `language-${this.languageName}`;
-    codeTag.innerHTML = Prism.highlight(content, language);
+    const highlighted = Prism.highlight(content, language);
+    codeTag.innerHTML = this.hasAttribute('hang') ? linesOf(highlighted) : highlighted;
     if (this.hasAttribute('block')) this.addCopyButton(content);
   }
 

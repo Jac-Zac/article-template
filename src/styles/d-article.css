@@ -662,7 +662,13 @@ d-article figure.plx-subfigures > figure > figcaption::before {
    sets it so), and a square closing each proof at the right. */
 d-article .plx-theorem,
 d-article .plx-proof {
-  margin: 1.1em 0 1.2em;
+  margin: 0.4em 0 1.4em;
+}
+
+/* The article is a grid, so margins add up instead of collapsing: one after
+   another, they keep the same gap as around them. */
+d-article :is(.plx-theorem, .plx-proof) + :is(.plx-theorem, .plx-proof) {
+  margin-top: 0;
 }
 
 d-article .plx-theorem > :last-child,

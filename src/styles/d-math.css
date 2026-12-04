@@ -21,6 +21,24 @@ span.katex-display {
   margin: 0.5em 0 0.5em 1em;
 }
 
+/* An equation number that does not fit beside its equation, on a narrow
+   screen, goes on a line of its own below it, at the right, as amsmath
+   does: d-math measures, then hides KaTeX's number and shows a copy below
+   (several, from an align, in order). */
+.plx-number-below {
+  display: none;
+}
+
+.katex-html.plx-tag-below > .tag {
+  display: none;
+}
+
+.katex-html.plx-tag-below + .plx-number-below {
+  display: block;
+  margin-top: 0.15em;
+  text-align: right;
+}
+
 span.katex {
   -webkit-font-smoothing: antialiased;
   color: var(--plx-ink-1);
