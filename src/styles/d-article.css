@@ -769,7 +769,7 @@ d-article .plx-pseudocode__comment::before {
 /* The abstract and its links, on the page itself: labelled like the
    byline's columns, and ruled off from the article like the byline. */
 d-article .plx-abstract {
-  margin-bottom: 2.25rem;
+  margin-bottom: 3.5rem;
   padding-bottom: 2rem;
   border-bottom: 1px solid var(--plx-rule-soft);
   color: var(--plx-ink-1);
