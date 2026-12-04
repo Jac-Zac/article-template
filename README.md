@@ -6,7 +6,7 @@ An article is written once, in LaTeX on Overleaf, and becomes both a PDF (for ar
 
 ## Creating a new article
 
-1. **Start the LaTeX project.** Run `npm run starter` and upload `dist/parallax-overleaf-starter.zip` in Overleaf with *New Project → Upload Project*. Its `main.tex` is the authors' guide: it describes every feature by using it, so read its PDF, then replace its text with yours. Share the project with your co-authors. It compiles with pdfLaTeX, so arXiv accepts it as it is.
+1. **Start the LaTeX project.** [Open the starter in Overleaf](https://www.overleaf.com/docs?snip_uri=https%3A%2F%2Fgithub.com%2Fparallx-ai%2Farticle-template%2Freleases%2Flatest%2Fdownload%2Fparallax-overleaf-starter.zip&engine=pdflatex), which creates a new project from it, or download [`parallax-overleaf-starter.zip`](https://github.com/parallx-ai/article-template/releases/latest/download/parallax-overleaf-starter.zip) and upload it in Overleaf with *New Project → Upload Project*. Both links give the starter of the latest release; each release (a tag such as `v1.0.0`) keeps its own. Its `main.tex` is the authors' guide: it describes every feature by using it, so read its PDF, then replace its text with yours. Share the project with your co-authors. It compiles with pdfLaTeX, so arXiv accepts it as it is.
 2. **Make the article's web folder** in the website repository, `research/<slug>/`, starting from `latex/starter-web/`:
 
    ```
@@ -100,6 +100,8 @@ npm run build    # builds dist/: template.v2.js, figures.v1.js, fonts/ and katex
 npm test         # the converter's tests need Pandoc
 npm run starter  # zips latex/starter/ into dist/ for Overleaf
 ```
+
+- **Releasing**: tag a version and push the tag (`git tag v1.1.0 && git push origin v1.1.0`). The *Release the Overleaf starter* workflow builds the starter zip and attaches it to that tag's GitHub Release, which the links above then serve.
 
 - **Deploying**: serve `dist/` as one folder. The template loads Inter and KaTeX from it, so no font or maths service is contacted; only the polyfills for very old browsers still come from distill.pub.
 - **Brand**: colours and fonts are CSS properties in `src/styles/parallax-tokens.css` (`--plx-*`, mirrored from the website's `global.css`), and articles can use them too. Names, links and logos are in `src/distill-components/parallax-brand.js`; keep them in sync with the website's `SiteNav.astro` and `SiteFooter.astro`. One departure from the website: link text uses a darker gold, `#896600`, to reach WCAG AA contrast on cream.
