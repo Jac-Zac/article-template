@@ -1,0 +1,59 @@
+<div id="probe-explorer"></div>
+<script>
+  plx.figure("#probe-explorer", async (mount, context) => {
+    const [rows, tokens, scores] = await Promise.all([
+      plx.load("data/probe-layers.parquet"),
+      plx.load("data/tokens.json"),
+      plx.load("data/token-scores.npy"),
+    ]);
+    const color = plx.roles({ intervention: "Linear probe", control: "Shuffled labels" });
+    const layout = d3.select(mount).append("div.probe-explorer").classed("is-wide", context.width >= 760);
+    plx.slider(layout.append("div.probe-explorer__controls"),
+      { state: probeLayer, key: "layer", min: 0, max: 32, label: "Layer" });
+
+    // Accuracy by layer, with the chosen layer marked.
+    const c = plx.chart(layout.append("div"), { height: 270, margin: { right: 112 } });
+    c.x.domain([0, 32]);
+    c.y.domain([0.4, 1]);
+    plx.axes(c, { xLabel: "Layer", yLabel: "Accuracy", yFormat: ".0%", xTickValues: [0, 8, 16, 24, 32] });
+    const series = [["Linear probe", "probe"], ["Shuffled labels", "shuffled"]].map(([name, key]) =>
+      ({ name, key, color: color(name), values: rows.map(r => [r.layer, r[key]]) }));
+    const line = d3.line().x(d => c.x(d[0])).y(d => c.y(d[1]));
+    c.g.appendMany("path", series).at({ d: s => line(s.values), stroke: s => s.color, fill: "none", strokeWidth: 2.25 });
+    plx.labelEnds(c, series);
+    // 95% intervals over five seeds, at every fourth layer.
+    for (const s of series) {
+      plx.errorBars(c, rows.filter(r => r.layer % 4 === 0), {
+        x: r => c.x(r.layer), lo: r => c.y(r[s.key + "_lo"]), hi: r => c.y(r[s.key + "_hi"]),
+      });
+    }
+    const rule = c.g.append("line.probe-explorer__rule").at({ y1: 0, y2: c.height });
+    const dots = c.g.appendMany("circle.probe-explorer__dot", series).at({ r: 4.5, fill: s => s.color });
+    const pct = d3.format(".0%");
+    plx.nearest(c, series.flatMap(s => rows.map(r => ({ s, r }))), {
+      x: d => c.x(d.r.layer),
+      y: d => c.y(d.r[d.s.key]),
+      html: d => "<b>Layer " + d.r.layer + "</b><br><span class='plx-swatch' style='background:" + d.s.color +
+        "'></span>" + d.s.name + ": " + pct(d.r[d.s.key]) +
+        " (" + pct(d.r[d.s.key + "_lo"]) + "\u2013" + pct(d.r[d.s.key + "_hi"]) + ")",
+    });
+    c.svg.on("click", event => {
+      const layer = Math.round(c.x.invert(d3.pointer(event, c.g.node())[0]));
+      probeLayer.set({ layer: Math.max(0, Math.min(32, layer)) });
+    });
+
+    // The exchange, shaded by the probe's score at the chosen layer.
+    const panel = layout.append("div.probe-explorer__tokens");
+    const heading = panel.append("h4");
+    const text = plx.tokens(panel, tokens.map(t => [t, 0]), { domain: [-1, 1], label: "Probe score" });
+
+    context.watch(probeLayer, ({ layer }) => {
+      rule.at({ x1: c.x(layer), x2: c.x(layer) });
+      dots.at({ cx: c.x(layer), cy: s => c.y(rows[layer][s.key]) });
+      heading.text("Probe scores at layer " + layer);
+      text.update(tokens.map((t, i) => scores.get(layer, i)));
+    });
+  });
+
+  plx.captionKey("#fig-explorer", { "probe's": "gold", "shuffled labels": { bg: "control" } });
+</script>

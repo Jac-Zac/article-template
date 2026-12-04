@@ -1,0 +1,321 @@
+\documentclass{parallax}
+
+% Your own macros work in the PDF and on the web.
+\newcommand{\probe}{p_W}
+\DeclareMathOperator{\softmax}{softmax}
+
+\title{Writing for Parallax in \LaTeX}
+\standfirst{How to write an article in Overleaf that becomes both a PDF and a page on parallx.ai.}
+
+\affiliation{parallax}{Parallax}[https://www.parallx.ai/]
+\affiliation{university}{A University}
+\affiliation{institute}{An Institute of Technology}
+\affiliation{lab}{A Research Lab}
+\affiliation{nonprofit}{A Nonprofit}
+
+\author[affiliation=parallax, core]{Alex Example}
+\author[affiliation={parallax, university}, core, corresponding=sam@example.com]{Sam Placeholder}
+\author[affiliation=parallax, core]{Robin Sample}
+\authorgroup
+\author[affiliation=institute]{Noor Specimen}
+\author[affiliation={university, lab}]{Mateo Draft}
+\author[affiliation=lab]{Yuki Prototype}
+\author[affiliation=parallax]{Ada Instance}
+\author[affiliation=nonprofit]{Kwame Sketch}
+\author[affiliation={institute, lab}]{Lena Exemplar}
+\authorgroup
+\author[affiliation=university, corresponding=priya@example.com]{Priya Mockup}
+
+\abstract{%
+This project is a starting template for authoring Parallax articles in \LaTeX{} and publishing them in PDF and HTML. Articles can be written in Overleaf and auto-converted to Distill-like web articles where figures can be interactive. This document describes the format for writing the front matter, sections and figures, citations and maths, and how an article is published. Copy the project, keep \texttt{parallax.cls} and the \texttt{parallax-assets} folder, and replace the rest with your own.
+}
+\website{https://parallx.ai/research/article-template}
+\github{https://github.com/parallx-ai/article-template}
+\huggingface{https://huggingface.co/parallx-ai}[Example models]
+
+\begin{document}
+
+\maketitle
+
+The article is ordinary \LaTeX{} with a custom class for Parallax styling. A few commands described below handle specific components for the web version.
+
+\section{The page}
+\label{sec:page}
+
+The first page opens with a panel holding the title, an optional standfirst subtitle, the authors and the abstract. On the web, the same information fills the title block and the byline.\footnote{This is a footnote, written with \texttt{\textbackslash footnote}. On the web, footnotes appear in the footer, and in the margin beside their marks when the screen is wide enough. Long ones like this one are cut short and unroll when hovered.}
+
+\subsection{Front matter}
+\label{sec:front-matter}
+
+Everything above \texttt{\textbackslash begin\{document\}} describes the article:
+
+\begin{itemize}
+  \item \texttt{\textbackslash title} and, if you like, \texttt{\textbackslash standfirst} for a line under it, which the class option \texttt{nostandfirst} leaves out of the PDF;
+  \item \texttt{\textbackslash affiliation\{key\}\{Name\}[url]} once for each affiliation;
+  \item \texttt{\textbackslash author[affiliation=key, core, corresponding=email]\{Name\}} for each author, in order, with \texttt{affiliation=\{a, b\}} for several, and \texttt{\textbackslash authorgroup} between two of them to start a new group of authors on a new line, as for the core contributors and the last author here;
+  \item \texttt{\textbackslash abstract} and, optionally, links with icons: \texttt{\textbackslash website\{url\}}, \texttt{\textbackslash github}, \texttt{\textbackslash huggingface}, \texttt{\textbackslash arxiv} and \texttt{\textbackslash resource}, each with an optional \texttt{[text]} to show instead of the address.
+\end{itemize}
+
+Affiliations are numbered only when the authors do not all share the same ones.
+
+\subsection{Sections and contents}
+
+Sections, subsections and subsubsections are numbered. On the web, the table of contents sits in the left margin beside the start of the article, and once you scroll past it, it folds into a card in the top left corner that names the section you are reading and opens the full list.
+
+\paragraph{Run-in headings.} A \texttt{\textbackslash paragraph} starts a paragraph with a bold label, in the PDF and on the web.
+
+\subsection{Lists, quotations and callouts}
+
+\begin{enumerate}
+  \item Numbered lists use muted numerals, as here.
+  \item Bulleted lists, as in \cref{sec:front-matter}, carry gold markers.
+\end{enumerate}
+
+\begin{quote}
+Quotations sit on a light gold panel with a gold rule, in the PDF and on the web.
+\end{quote}
+
+\begin{callout}{A finding worth stating on its own}
+A \texttt{callout} box holds a result or a definition the reader should not miss. It works in both versions, with or without a title.
+\end{callout}
+
+Names of models and datasets can go in small chips: we probe \model{Llama-3.1-8B} on \dataset{TinyStories}.
+
+\subsection{House style}
+\label{sec:style}
+
+Parallax articles are written in British English: \emph{colour}, \emph{analyse}, \emph{modelling}. Headings, captions, chart titles and table headers are in sentence case, with a capital only for the first word and for names as in this document.
+
+\section{Figures}
+\label{sec:figures}
+
+Charts are made with \href{https://github.com/parallx-ai/plxviz}{plxviz}, Parallax's chart library for Python, which uses the website's palette and types: gold for the condition a figure is about, grey for the control, as in \cref{fig:probe}. A \texttt{figure*} spans the page on the web.
+
+\begin{figure*}[t]
+  \centering
+  \includegraphics[width=0.9\linewidth, alt={Line chart of probe accuracy by layer: a linear probe rises from 52\% at layer 0 to 88\% at layer 16, then falls to 66\% at layer 32, while a probe trained on shuffled labels stays near 50\%. Example data.}]{figures/probe-light}
+  \caption{A chart in the Parallax style, made with plxviz from example data. Probing classifiers~\citep{alain2016understanding,belinkov2022probing} are a common first look inside a model.}
+  \label{fig:probe}
+\end{figure*}
+
+A chart takes a few lines of Python. The scripts behind the charts in this document are in the template's \texttt{examples} folder, at \url{https://github.com/parallx-ai/article-template/tree/main/examples}; this one draws \cref{fig:selectivity}:
+
+\begin{lstlisting}[language=Python]
+# pip install "viz @ git+https://github.com/parallx-ai/plxviz"
+import viz
+
+selectivity = {"0": 2, "8": 19, "16": 37, "24": 27, "32": 16}
+viz.bars(selectivity, highlight="16", sort=False, unit="",
+         ylabel="Probe minus control (points)",
+         title="Selectivity peaks at layer 16").save("figures/selectivity.png", scale=3)
+\end{lstlisting}
+
+Diagrams can be drawn once for both versions, or twice: the PDF uses the image in \texttt{figures/}, and the web uses a file with the same name in the article's folder on the website when there is one. \Cref{fig:parallax} is a PDF here and inline SVG on the web, drawn with the website's colours.
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=0.7\linewidth, alt={Two viewpoints see one object against two different points of a distant background.}]{figures/parallax-diagram}
+  \caption{Parallax: seen from A and from B, the object O falls on different points of the background, A$'$ and B$'$.}
+  \label{fig:parallax}
+\end{figure}
+
+Figures take the width of the text. One drawn narrower keeps its width on the web too, as a share of the text column: \cref{fig:selectivity} is set at 55\% of the line in both versions.
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=0.55\linewidth, alt={Bar chart of the probe's selectivity, its accuracy minus the control's, by layer: 2 points at layer 0, rising to 37 at layer 16, then falling to 16 at layer 32. Example data.}]{figures/selectivity}
+  \caption{A smaller figure, at 55\% of the line: the accuracy of the probe in \cref{fig:probe} minus the control's, layer by layer. Example data.}
+  \label{fig:selectivity}
+\end{figure}
+
+Give every image a description with \texttt{alt=\{\ldots\}} in \texttt{\textbackslash includegraphics}: on the web, screen readers read it out, and the sync warns about any image without one. Say what a reader should take from the image, such as the trend and the key numbers.
+
+Subfigures, made with \texttt{subfigure}, set panels side by side, each with a caption and a label of its own: \cref{fig:panels} compares two of the models in \cref{tab:models}, and \cref{fig:panels-large} is its second panel.
+
+\begin{figure}[t]
+  \centering
+  \begin{subfigure}{0.49\linewidth}
+    \centering
+    \includegraphics[width=\linewidth, alt={Bar chart of the selectivity of Example S by layer, highest at 24 points at layer 8 of 16. Example data.}]{figures/selectivity-small}
+    \caption{Example S, with 16 layers.}
+    \label{fig:panels-small}
+  \end{subfigure}\hfill
+  \begin{subfigure}{0.49\linewidth}
+    \centering
+    \includegraphics[width=\linewidth, alt={Bar chart of the selectivity of Example L by layer, highest at 41 points at layer 40 of 80. Example data.}]{figures/selectivity-large}
+    \caption{Example L, with 80 layers.}
+    \label{fig:panels-large}
+  \end{subfigure}
+  \caption{Selectivity by layer for a small model and a large one, on the same scale: each peaks halfway through its layers. Example data.}
+  \label{fig:panels}
+\end{figure}
+
+\subsection{Cross-references}
+
+Label figures, tables, sections and equations as usual and refer to them with \texttt{\textbackslash cref}, \texttt{\textbackslash ref} or \texttt{\textbackslash eqref}. Both versions number them the same way: \cref{fig:probe}, \cref{sec:code}, \cref{tab:probe}, \cref{app:convert} and \eqref{eq:loss}.
+
+\subsection{Interactive figures}
+\label{sec:interactive}
+
+On the web, a figure can be drawn in the browser with \texttt{figures.v1.js}. \Cref{fig:explorer} is a screenshot here; on the web it is a chart and a text you can explore, linked by one slider.\pdfonly{ The interactive version is at the address under the abstract.}
+
+\begin{figure*}[t]
+  \centering
+  \includegraphics[width=\linewidth, alt={Accuracy of a linear probe and of a control by layer, and an exchange shaded by the probe's score at layer 16.}]{figures/probe-explorer}
+  \caption{\webonly{Choose a layer with the slider or by clicking the chart: }\pdfonly{At layer 16, }the exchange is shaded by the probe's score for each token\webonly{ at that layer}, blue where it reads the concept and coral where it reads its absence. The control was trained on shuffled labels; whiskers show 95\% intervals over five seeds.}
+  \label{fig:explorer}
+\end{figure*}
+
+Text can follow the same state: at layer \plxspan{layer-number}{16}, the linear probe is right \plxspan{layer-probe}{88\%} of the time and the control \plxspan{layer-control}{51\%}, and the likeliest next token after ``All the tests'' is \plxspan{layer-next}{``failed''}. On the web, the layer number is draggable and modifies the selected contents in \cref{fig:explorer,fig:lens}, and the values mentioned in this paragraph.
+
+\begin{figure}[t]
+  \centering
+  \plxlayout{outset}
+  \includegraphics[width=\linewidth, alt={The most likely next tokens after the reply so far, at layer 16 and at the last layer.}]{figures/logit-lens}
+  \caption{The most likely next tokens after ``Assistant: All the tests'', read from \webonly{the chosen layer}\pdfonly{layer 16} with a logit lens, and at the last layer. Midway through, the model leans towards \emph{failed} before it says \emph{passed}.}
+  \label{fig:lens}
+\end{figure}
+
+\section{Notes, citations and maths}
+\label{sec:notes}
+
+Links are written with \texttt{\textbackslash href\{address\}\{text\}}, as for plxviz in \cref{sec:figures}, or \texttt{\textbackslash url\{address\}}, and both versions set them in gold. Citations come from \texttt{references.bib}: \citet{olah2020zoom} appear in the PDF by author and year, and on the web as numbered references with a preview on hover.\footnote{Footnotes can hold maths, $\sigma(Wx + b)$, and citations~\citep{elhage2021mathematical}.}
+
+Inline maths such as $h_\ell = f_\ell(h_{\ell-1})$ or $\hat{y} = \softmax(W h_\ell)$ is set with KaTeX on the web. Numbered equations keep their numbers:
+\begin{equation}
+  \mathcal{L}(W) = -\frac{1}{N} \sum_{i=1}^{N} \log \probe\!\left(y_i \mid h_\ell^{(i)}\right),
+  \label{eq:loss}
+\end{equation}
+and so do aligned ones, line by line:
+\begin{align}
+  h_\ell &= h_{\ell-1} + \mathrm{Attn}_\ell(h_{\ell-1}) + \mathrm{MLP}_\ell(h_{\ell-1}), \label{eq:residual}\\
+  \hat{y} &= \softmax(W_U h_L). \notag
+\end{align}
+Unnumbered displays use \texttt{equation*}, \texttt{align*} or \texttt{\textbackslash[\ldots\textbackslash]}:
+\[
+  \operatorname{sel}(\ell) = \mathrm{acc}_{\text{probe}}(\ell) - \mathrm{acc}_{\text{control}}(\ell).
+\]
+
+\subsection{Definitions, propositions and proofs}
+\label{sec:theorems}
+
+The usual environments work in both versions. \texttt{theorem}, \texttt{proposition}, \texttt{lemma} and \texttt{corollary} set their text in italic, and \texttt{definition}, \texttt{example} and \texttt{remark} upright; each kind is numbered on its own, \texttt{\textbackslash newtheorem} adds others, and a \texttt{proof} ends with a square.
+
+\begin{definition}[Selectivity]
+  \label{def:selectivity}
+  The selectivity of a probe at layer $\ell$ is its accuracy minus that of a control probe trained on shuffled labels: $\operatorname{sel}(\ell) = \mathrm{acc}_{\text{probe}}(\ell) - \mathrm{acc}_{\text{control}}(\ell)$.
+\end{definition}
+
+\begin{proposition}
+  \label{prop:selectivity}
+  On a balanced task with two labels, if the control is at chance, then $\operatorname{sel}(\ell) \le \tfrac{1}{2}$.
+\end{proposition}
+
+\begin{proof}
+  A probe's accuracy is at most $1$, and a control at chance is right half of the time, so \cref{def:selectivity} gives $\operatorname{sel}(\ell) \le 1 - \tfrac{1}{2}$.
+\end{proof}
+
+\Cref{prop:selectivity} follows from \cref{def:selectivity}, and \texttt{\textbackslash cref} names both in either version.
+
+\section{Code, algorithms and tables}
+\label{sec:code}
+
+Code listings are written with \texttt{lstlisting}. Both versions set them on a light gold panel. On the web, each has a copy button, and in the PDF, a listing that fits on a page is never split across two pages.
+
+\begin{lstlisting}[language=Python]
+import torch
+
+def probe_accuracy(probe, activations, labels):
+    """Share of examples the probe labels correctly."""
+    with torch.no_grad():
+        predictions = probe(activations).argmax(dim=-1)
+    return (predictions == labels).float().mean().item()
+\end{lstlisting}
+
+Algorithms go in an \texttt{algorithm} float and are written with the commands of \texttt{algpseudocode}, such as \texttt{\textbackslash State}, \texttt{\textbackslash If} and \texttt{\textbackslash For}. Their caption sits above, as in \cref{alg:probe}, and \texttt{[1]} after \texttt{\textbackslash begin\{algorithmic\}} numbers the lines, in both versions.
+
+\begin{algorithm}[t]
+  \caption{Training a linear probe at one layer}
+  \label{alg:probe}
+  \begin{algorithmic}[1]
+    \Require activations $h_\ell^{(i)}$ with labels $y_i$, for $i = 1, \dots, N$
+    \Ensure the probe's weights $W$
+    \State $W \gets 0$
+    \For{$t = 1, \dots, T$}
+      \For{each batch $B$}
+        \State $W \gets W - \eta \nabla_W \mathcal{L}_B(W)$ \Comment{the loss of \eqref{eq:loss}, on $B$}
+      \EndFor
+    \EndFor
+    \State \Return $W$
+  \end{algorithmic}
+\end{algorithm}
+
+Tables use \texttt{booktabs} rules in the PDF. On the web they have a fine rule under every row, unless the table holds \texttt{\textbackslash plxtablestyle\{booktabs\}}, as \cref{tab:probe} does.
+
+\begin{table}[t]
+  \centering
+  \plxtablestyle{booktabs}
+  \begin{tabular}{rrrr}
+    \toprule
+    Layer & Probe accuracy & Shuffled labels & Selectivity \\
+    \midrule
+    8 & 69.0\% & 50.0\% & 19.0 \\
+    16 & 88.0\% & 51.0\% & 37.0 \\
+    24 & 79.0\% & 52.0\% & 27.0 \\
+    \bottomrule
+  \end{tabular}
+  \caption{Example data, as in \cref{fig:probe}.}
+  \label{tab:probe}
+\end{table}
+
+A larger table can be wider than the text on the web. Like a figure, a \texttt{table*} spans the page there, and \texttt{\textbackslash plxlayout} sets another width; in the PDF it stays within the text, set smaller. In any table, \texttt{\textbackslash best} and \texttt{\textbackslash secondbest} shade the best result and the second best in gold, and \texttt{\textbackslash tablesection\{n\}\{label\}} starts a group of rows on a tinted band, in both versions. \Cref{tab:models} compares five models.
+
+\begin{table*}[t]
+  \centering
+  \small
+  \setlength{\tabcolsep}{4.5pt}
+  \begin{tabular}{lrrrrrrrrr}
+    \toprule
+    & & & \multicolumn{4}{c}{Probe accuracy at depth (\%)} & & & \\
+    \cmidrule(lr){4-7}
+    Model & Parameters & Layers & 25\% & 50\% & 75\% & 100\% & Best layer & Control (\%) & Selectivity \\
+    \midrule
+    \tablesection{10}{Up to 8B parameters} \\
+    Example XS & 125M & 12 & 61.2 & 66.4 & 63.0 & 58.1 & 6 & 50.4 & 16.0 \\
+    Example S & 1B & 16 & 64.5 & 74.9 & 70.2 & 62.3 & 8 & 50.8 & 24.1 \\
+    Example M & 8B & 32 & 69.0 & 88.0 & 79.0 & 66.0 & 16 & 51.0 & 37.0 \\
+    \tablesection{10}{Larger models} \\
+    Example L & 70B & 80 & \secondbest{72.4} & \best{91.2} & \secondbest{84.3} & \best{72.9} & 40 & 50.6 & \best{40.6} \\
+    Example XL & 405B & 126 & \best{73.9} & \secondbest{90.8} & \best{86.0} & \secondbest{72.5} & 63 & 50.9 & \secondbest{39.9} \\
+    \bottomrule
+  \end{tabular}
+  \caption{A larger table, wider than the text on the web: the probe of \cref{fig:probe} on five models of different sizes, by relative depth, against the shuffled-label control at the best layer. Selectivity is the difference, in points. Gold marks the best result in each column, pale gold the second. Example data.}
+  \label{tab:models}
+\end{table*}
+
+\section{Publishing}
+\label{sec:publishing}
+
+Each article has a folder on the website that holds the web versions of its figures, their data, and the picture cards that open the web page, one per section. There, \texttt{npm run sync} copies the project from Overleaf and builds the page for a preview. The text only ever moves from Overleaf to the website, so edits must only be performed in the Overleaf version of the article. The PDF compiles with pdf\LaTeX, so you can publish the same article directly on arXiv.
+
+\webonly{This paragraph appears only on the web: \texttt{\textbackslash webonly} and \texttt{\textbackslash pdfonly} hold text for one version.}
+
+\webonly{So does this one, about the opening of the page, which is set in the folder's \texttt{article.json} rather than here, since the PDF has none of it. Under \texttt{cards}, list one picture card per section, each with the section's label, a picture from the \texttt{cards} folder and, if you like, a shorter title. Under \texttt{hero}, name an opening picture, an image or a GIF, from the \texttt{hero} folder, with a description of it for readers who cannot see it and, if you like, a caption: it goes under the title, above the cards or in their place. The template's \href{https://github.com/parallx-ai/article-template}{README} lists the other options.}
+
+\bibliographystyle{plainnat}
+\bibliography{references}
+
+\appendix
+
+\section{\LaTeX{} to HTML conversion}
+\label{app:convert}
+
+\subsection{Supported}
+
+Sections, \texttt{\textbackslash paragraph}, lists, quotations, emphasis, links, footnotes, citations, labels and references, inline and display maths with your own macros, definitions, propositions, proofs and the other \texttt{amsthm} environments, figures and subfigures with \texttt{\textbackslash includegraphics}, tables built with \texttt{tabular}, code in \texttt{lstlisting} or \texttt{verbatim}, algorithms written with \texttt{algpseudocode} in an \texttt{algorithm} float, and the class's own commands.
+
+\subsection{Not supported}
+
+Drawings in TikZ or PGFPlots, other custom environments and complex table layouts do not convert. Turn drawings into images, and the sync will name anything else it cannot convert.
+
+\end{document}

@@ -1,4 +1,6 @@
 // Copyright 2018 The Distill Template Authors
+// Modifications copyright 2026 Parallax: section and figure numbers,
+// cross-references, section cards and the folding contents.
 //
 // Licensed under the Apache License, Version 2.0 (the "License");
 // you may not use this file except in compliance with the License.
@@ -18,6 +20,9 @@ import { collect_citations } from "./helpers/citation.js";
 import { domContentLoaded } from "./helpers/domContentLoaded.js";
 import { parseFrontmatter } from "./components/d-front-matter";
 import optionalComponents from "./transforms/optional-components";
+import { renderStructure } from "./helpers/structure";
+import { renderTOC, enhanceTOC } from "./components/d-toc";
+import { renderSidenotes } from "./helpers/sidenotes";
 
 const frontMatter = new FrontMatter();
 
@@ -131,6 +136,7 @@ export const Controller = {
         const footnotes = document.querySelectorAll("d-footnote");
         footnotesList.footnotes = footnotes;
       }
+      if (document.readyState !== "loading") renderSidenotes(document);
     },
 
     onFrontMatterChanged(event) {
@@ -184,6 +190,16 @@ export const Controller = {
         console.debug("Runlevel 4: Controller running DOMContentLoaded");
       }
 
+      // A looping video at the top waits for its controls when the reader
+      // asks for reduced motion (a GIF shows its still, if it has one).
+      if (window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+        for (const video of document.querySelectorAll(".plx-hero video")) {
+          video.removeAttribute("autoplay");
+          video.pause();
+          video.controls = true;
+        }
+      }
+
       const frontMatterTag = document.querySelector("d-front-matter");
       if (frontMatterTag) {
         const data = parseFrontmatter(frontMatterTag);
@@ -207,6 +223,29 @@ export const Controller = {
       if (footnotesList) {
         const footnotes = document.querySelectorAll("d-footnote");
         footnotesList.footnotes = footnotes;
+      }
+
+      // Section and figure numbers, cross-references, section cards and the
+      // contents (already done if the page was prerendered; repeating is
+      // harmless).
+      const sections = renderStructure(document);
+      const toc = document.querySelector("d-toc");
+      if (toc) {
+        renderTOC(document, toc, sections);
+        enhanceTOC(document);
+      }
+      // Footnotes in the margin, where there is room.
+      renderSidenotes(document);
+
+      // Headings may only now have their ids: honour a #section address.
+      if (window.location.hash && !window.scrollY) {
+        let target = null;
+        try {
+          target = document.getElementById(decodeURIComponent(window.location.hash.slice(1)));
+        } catch (e) {
+          target = null;
+        }
+        if (target) target.scrollIntoView();
       }
     }
   } // listeners

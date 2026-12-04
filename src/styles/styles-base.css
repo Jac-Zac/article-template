@@ -1,5 +1,6 @@
 /*
  * Copyright 2018 The Distill Template Authors
+ * Modifications copyright 2026 Parallax: Parallax typography and colours.
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -15,28 +16,45 @@
  */
 
 html {
-  font-size: 14px;
-	line-height: 1.6em;
-  /* font-family: "Libre Franklin", "Helvetica Neue", sans-serif; */
-  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Oxygen, Ubuntu, Cantarell, "Fira Sans", "Droid Sans", "Helvetica Neue", Arial, sans-serif;
-  /*, "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol";*/
+  font-size: 16px;
+  line-height: 1.6;
+  font-family: var(--plx-font-body);
+  font-feature-settings: "ss01", "cv11", "kern";
+  letter-spacing: -0.006em;
+  color: var(--plx-ink);
+  background-color: var(--plx-page);
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
   text-size-adjust: 100%;
   -ms-text-size-adjust: 100%;
   -webkit-text-size-adjust: 100%;
-}
-
-@media(min-width: 768px) {
-  html {
-    font-size: 16px;
-  }
+  /* A little room above anchor targets (the header scrolls away). */
+  scroll-padding-top: 1.5rem;
 }
 
 body {
   margin: 0;
+  color: var(--plx-ink);
+  background-color: var(--plx-page);
 }
 
 a {
-  color: #004276;
+  color: var(--plx-gold-ink);
+}
+
+a:hover {
+  color: var(--plx-gold-deep);
+}
+
+:focus-visible {
+  outline: 2px solid var(--plx-gold);
+  outline-offset: 4px;
+}
+
+::selection {
+  background-color: rgba(200, 154, 42, 0.3);
+  background-color: color-mix(in srgb, var(--plx-gold) 30%, transparent);
 }
 
 figure {
@@ -44,16 +62,16 @@ figure {
 }
 
 table {
-	border-collapse: collapse;
-	border-spacing: 0;
+  border-collapse: collapse;
+  border-spacing: 0;
 }
 
 table th {
-	text-align: left;
+  text-align: left;
 }
 
 table thead {
-  border-bottom: 1px solid rgba(0, 0, 0, 0.05);
+  border-bottom: 1px solid var(--plx-rule-soft);
 }
 
 table thead th {
@@ -85,11 +103,30 @@ sub {
   top: 0.4em;
 }
 
-.kicker,
-.marker {
-  font-size: 15px;
+/* One bold weight throughout: semibold. */
+b,
+strong {
   font-weight: 600;
-  color: rgba(0, 0, 0, 0.5);
+}
+
+/* Small labels. `.eyebrow` is the gold label the website sets above article
+   titles; `.kicker` and `.marker` are the Distill equivalents. */
+
+.eyebrow,
+.kicker {
+  font-family: var(--plx-font-body);
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 1.4;
+  letter-spacing: 0;
+  color: var(--plx-gold-ink);
+}
+
+.marker {
+  font-family: var(--plx-font-body);
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--plx-ink-2);
 }
 
 
@@ -105,50 +142,56 @@ sub {
 
 figure {
   position: relative;
-  margin-bottom: 2.5em;
+  margin-bottom: 2em;
   margin-top: 1.5em;
-}
-
-figcaption+figure {
-
 }
 
 figure img {
   width: 100%;
 }
 
-figure svg text,
-figure svg tspan {
+figure > figcaption {
+  margin-top: 0.75rem;
 }
 
+/* Captions, subcaptions included, in the running text's face (STIX Two
+   Text), smaller than the text. */
 figcaption,
 .figcaption {
-  color: rgba(0, 0, 0, 0.6);
-  font-size: 12px;
-  line-height: 1.5em;
+  font-family: var(--plx-font-text);
+  color: #424242;
+  font-size: 14.5px;
+  line-height: 1.5;
+  letter-spacing: 0;
 }
 
-@media(min-width: 1024px) {
-figcaption,
-.figcaption {
-    font-size: 13px;
+@media(min-width: 600px) {
+  figcaption,
+  .figcaption {
+    font-size: 15px;
   }
 }
 
 figure.external img {
-  background: white;
-  border: 1px solid rgba(0, 0, 0, 0.1);
-  box-shadow: 0 1px 8px rgba(0, 0, 0, 0.1);
+  background: var(--plx-white);
+  border: 1px solid var(--plx-rule-soft);
+  box-shadow: 0 1px 8px rgba(17, 20, 17, 0.08);
   padding: 18px;
   box-sizing: border-box;
 }
 
 figcaption a {
-  color: rgba(0, 0, 0, 0.6);
+  color: inherit;
 }
 
 figcaption b,
-figcaption strong, {
+figcaption strong {
   font-weight: 600;
-  color: rgba(0, 0, 0, 1.0);
+  color: var(--plx-ink);
+}
+
+/* A caption's label ("Figure 6:", "Table 2:", "Algorithm 1:") in gold. */
+figcaption .fig-num {
+  font-weight: 600;
+  color: var(--plx-gold-ink);
 }

@@ -1,0 +1,16 @@
+<div id="lens-lists"></div>
+<script>
+  plx.figure("#lens-lists", async mount => {
+    const lens = await plx.load("data/logit-lens.json");
+    const colors = { " failed": "intervention", " passed": "second" };
+    const layout = d3.select(mount).append("div.lens-lists");
+    const chosen = plx.topk(layout.append("div"), [], { colors, title: "Layer 16" });
+    plx.topk(layout.append("div"), lens.layers[32], { colors, title: "Last layer (32)" });
+    const title = d3.select(chosen.node).select(".plx-topk__title");
+    return probeLayer.on(({ layer }) => {
+      title.text("Layer " + layer);
+      chosen.update(lens.layers[layer]);
+    });
+  });
+  plx.captionKey("#fig-lens", { failed: "gold", passed: "blue" });
+</script>

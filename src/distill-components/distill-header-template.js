@@ -1,79 +1,144 @@
-import logo from '../assets/distill-logo.svg';
+// Copyright 2018 The Distill Template Authors
+// Modifications copyright 2026 Parallax: the www.parallx.ai navigation bar.
+//
+// Licensed under the Apache License, Version 2.0 (the "License");
+// you may not use this file except in compliance with the License.
+// You may obtain a copy of the License at
+//
+//      http://www.apache.org/licenses/LICENSE-2.0
+//
+// Unless required by applicable law or agreed to in writing, software
+// distributed under the License is distributed on an "AS IS" BASIS,
+// WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+// See the License for the specific language governing permissions and
+// limitations under the License.
 
+import { logos, nav, SITE_URL } from './parallax-brand';
+
+// Same structure and measurements as SiteNav.astro, 76px tall, except that
+// it scrolls away with the article instead of staying at the top;
+// translucent cream with a blur, wordmark on the left, About and a gold
+// "Join us" pill on the right. (The website's light/dark toggle is left
+// out: articles use the light theme only.)
 export const headerTemplate = `
 <style>
 distill-header {
   position: relative;
-  height: 60px;
-  background-color: hsl(200, 60%, 15%);
+  z-index: 50;
+  height: var(--plx-nav-height);
   width: 100%;
   box-sizing: border-box;
-  z-index: 2;
-  color: rgba(0, 0, 0, 0.8);
-  border-bottom: 1px solid rgba(0, 0, 0, 0.08);
-  box-shadow: 0 1px 6px rgba(0, 0, 0, 0.05);
+  color: var(--plx-ink);
+  font-family: var(--plx-font-body);
+  /* Beige, as on the rest of the website, over the white article. */
+  background-color: var(--plx-cream);
+  background-color: color-mix(in srgb, var(--plx-cream) 88%, transparent);
+  -webkit-backdrop-filter: blur(12px) saturate(1.4);
+  backdrop-filter: blur(12px) saturate(1.4);
+  border-bottom: 1px solid var(--plx-rule-soft);
 }
+/* The website's Container (1180px, 32px gutters), so the wordmark and links
+   sit exactly where they do on www.parallx.ai. */
 distill-header .content {
-  height: 70px;
-  grid-column: page;
+  grid-column: screen;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  width: 100%;
+  max-width: 1180px;
+  height: 100%;
+  margin: 0 auto;
+  padding: 0 32px;
+  box-sizing: border-box;
 }
 distill-header a {
-  font-size: 16px;
-  height: 60px;
-  line-height: 60px;
   text-decoration: none;
-  color: rgba(255, 255, 255, 0.8);
-  padding: 22px 0;
-}
-distill-header a:hover {
-  color: rgba(255, 255, 255, 1);
-}
-distill-header svg {
-  width: 24px;
-  position: relative;
-  top: 4px;
-  margin-right: 2px;
-}
-@media(min-width: 1080px) {
-  distill-header {
-    height: 70px;
-  }
-  distill-header a {
-    height: 70px;
-    line-height: 70px;
-    padding: 28px 0;
-  }
-  distill-header .logo {
-  }
-}
-distill-header svg path {
-  fill: none;
-  stroke: rgba(255, 255, 255, 0.8);
-  stroke-width: 3px;
+  border-bottom: none;
 }
 distill-header .logo {
-  font-size: 17px;
-  font-weight: 200;
+  display: inline-flex;
+  align-items: center;
+  flex-shrink: 0;
+}
+distill-header .logo img {
+  display: block;
+  width: 120px;
+  height: auto;
+  background: none;
 }
 distill-header .nav {
-  float: right;
-  font-weight: 300;
+  display: flex;
+  align-items: center;
+  gap: 28px;
+  font-size: 16px;
+  line-height: 1.5;
 }
-distill-header .nav a {
-  font-size: 12px;
-  margin-left: 24px;
-  text-transform: uppercase;
+distill-header .nav-link {
+  position: relative;
+  padding: 6px 0;
+  font-weight: 600;
+  color: var(--plx-ink-1);
+}
+distill-header .nav-link:hover {
+  color: var(--plx-ink-1);
+}
+distill-header .nav-link::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 1px;
+  background: var(--plx-gold);
+  display: none;
+}
+distill-header .nav-link:hover::after {
+  display: block;
+}
+distill-header .join {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 999px;
+  background: var(--plx-gold-button);
+  padding: 8px 16px;
+  font-weight: 600;
+  line-height: 1;
+  color: #fff;
+}
+distill-header .join:hover,
+distill-header .join:active {
+  color: #fff;
+}
+@media (max-width: 600px) {
+  distill-header .content {
+    padding: 0 16px;
+  }
+  distill-header .logo img {
+    width: 100px;
+  }
+  distill-header .nav {
+    gap: 14px;
+    font-size: 15px;
+  }
+  distill-header .join {
+    padding: 8px 10px;
+  }
+}
+@media print {
+  distill-header {
+    display: none;
+  }
 }
 </style>
 <div class="content">
-  <a href="/" class="logo">
-    ${logo}
-    Distill
+  <a href="${SITE_URL}" class="logo" aria-label="Parallax">
+    <img src="${logos.wordmarkOnLight}" alt="Parallax" width="120" height="42">
   </a>
-  <nav class="nav">
-    <a href="/about/">About</a>
-    <a href="/prize/">Prize</a>
-    <a href="/journal/">Submit</a>
+  <nav class="nav" aria-label="Primary">
+    <a class="nav-link" href="${nav.about.href}">${nav.about.label}</a>
+    <a class="join" href="${nav.join.href}">${nav.join.label}</a>
   </nav>
 </div>
 `;

@@ -1,4 +1,5 @@
 // Copyright 2018 The Distill Template Authors
+// Modifications copyright 2026 Parallax: themed footnote marks.
 //
 // Licensed under the Apache License, Version 2.0 (the "License");
 // you may not use this file except in compliance with the License.
@@ -13,9 +14,10 @@
 // limitations under the License.
 
 import { Template } from '../mixins/template.js';
+import { inMargin } from '../helpers/sidenotes.js';
 
-const T = Template('d-footnote', `
-<style>
+// No space between the parts: the mark must sit right against its word.
+const T = Template('d-footnote', `<style>
 
 d-math[block] {
   display: block;
@@ -34,27 +36,28 @@ sup {
 }
 
 span {
-  color: hsla(206, 90%, 20%, 0.7);
+  color: var(--plx-gold-ink);
+  font-family: var(--plx-font-body);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
   cursor: default;
+  transition: color 140ms ease;
 }
 
-.footnote-container {
-  padding: 10px;
+/* While its note in the margin is pointed at, or the mark itself. */
+:host(.plx-footnote--active) span {
+  color: var(--plx-ink);
 }
 
-</style>
+.footnote-container ::slotted(p) {
+  margin: 0;
+}
 
-<d-hover-box>
+</style><d-hover-box>
   <div class="footnote-container">
     <slot id="slot"></slot>
   </div>
-</d-hover-box>
-
-<sup>
-  <span id="fn-" data-hover-ref=""></span>
-</sup>
-
-`);
+</d-hover-box><sup><span id="fn-" data-hover-ref=""></span></sup>`);
 
 export class Footnote extends T(HTMLElement) {
 
@@ -78,6 +81,8 @@ export class Footnote extends T(HTMLElement) {
     // console.warn(slot.textContent);
     // slot.addEventListener('slotchange', this.notify);
     this.hoverBox = this.root.querySelector('d-hover-box');
+    // No pop-up while the note is shown in the margin (sidenotes.js).
+    this.hoverBox.suppress = () => inMargin(this);
     window.customElements.whenDefined('d-hover-box').then(() => {
       this.hoverBox.listen(this);
     });

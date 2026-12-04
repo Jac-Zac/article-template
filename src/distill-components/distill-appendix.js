@@ -1,4 +1,7 @@
 // Copyright 2018 The Distill Template Authors
+// Modifications copyright 2026 Parallax: Parallax citation text, set in
+// code blocks with a copy button, and an optional, front-matter driven
+// "Reuse" note; no "Updates and Corrections" section.
 //
 // Licensed under the Apache License, Version 2.0 (the "License");
 // you may not use this file except in compliance with the License.
@@ -20,20 +23,10 @@ const styles = `
     contain: layout style;
   }
 
-  distill-appendix .citation {
-    font-size: 11px;
-    line-height: 15px;
-    border-left: 1px solid rgba(0, 0, 0, 0.1);
-    padding-left: 18px;
-    border: 1px solid rgba(0,0,0,0.1);
-    background: rgba(0, 0, 0, 0.02);
-    padding: 10px 18px;
-    border-radius: 3px;
-    color: rgba(150, 150, 150, 1);
-    overflow: hidden;
-    margin-top: -12px;
-    white-space: pre-wrap;
-    word-wrap: break-word;
+  /* The citations are code blocks, as in the article, pulled up to the
+     line that introduces them. */
+  distill-appendix d-code.citation {
+    margin-top: -0.35em;
   }
 
   distill-appendix > * {
@@ -42,36 +35,31 @@ const styles = `
 </style>
 `;
 
+function escapeHTML(text) {
+  return String(text).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+}
+
 export function appendixTemplate(frontMatter) {
   let html = styles;
 
-  if (typeof frontMatter.githubUrl !== 'undefined') {
-    html += `
-    <h3 id="updates-and-corrections">Updates and Corrections</h3>
-    <p>`;
-    if (frontMatter.githubCompareUpdatesUrl) {
-      html += `<a href="${frontMatter.githubCompareUpdatesUrl}">View all changes</a> to this article since it was first published.`;
-    }
-    html += `
-    If you see mistakes or want to suggest changes, please <a href="${frontMatter.githubUrl + '/issues/new'}">create an issue on GitHub</a>. </p>
-    `;
-  }
-
-  const journal = frontMatter.journal;
-  if (typeof journal !== 'undefined' && journal.title === 'Distill') {
+  const license = frontMatter.license;
+  if (license && license.name) {
+    const licenseName = license.url ? `<a href="${license.url}">${license.name}</a>` : license.name;
+    const source = frontMatter.githubUrl ? ` with the <a class="github" href="${frontMatter.githubUrl}">source available on GitHub</a>` : '';
     html += `
     <h3 id="reuse">Reuse</h3>
-    <p>Diagrams and text are licensed under Creative Commons Attribution <a href="https://creativecommons.org/licenses/by/4.0/">CC-BY 4.0</a> with the <a class="github" href="${frontMatter.githubUrl}">source available on GitHub</a>, unless noted otherwise. The figures that have been reused from other sources don’t fall under this license and can be recognized by a note in their caption: “Figure from …”.</p>
+    <p>Diagrams and text are licensed under ${licenseName}${source}, unless noted otherwise. Figures reused from other sources are not covered by this licence and are marked in their captions.</p>
     `;
   }
 
   if (typeof frontMatter.publishedDate !== 'undefined') {
+    const journal = (frontMatter.journal && frontMatter.journal.title) || 'Parallax';
     html += `
     <h3 id="citation">Citation</h3>
     <p>For attribution in academic contexts, please cite this work as</p>
-    <pre class="citation short">${frontMatter.concatenatedAuthors}, "${frontMatter.title}", Distill, ${frontMatter.publishedYear}.</pre>
+    <d-code block wrap class="citation short" language="plain" copy-label="Copy citation">${escapeHTML(`${frontMatter.concatenatedAuthors}, "${frontMatter.title}", ${journal}, ${frontMatter.publishedYear}.`)}</d-code>
     <p>BibTeX citation</p>
-    <pre class="citation long">${serializeFrontmatterToBibtex(frontMatter)}</pre>
+    <d-code block hang class="citation long" language="bibtex" copy-label="Copy BibTeX">${escapeHTML(serializeFrontmatterToBibtex(frontMatter))}</d-code>
     `;
   }
 

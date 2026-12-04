@@ -1,26 +1,30 @@
 {
-  "name": "distill-template",
+  "name": "parallax-article-template",
   "version": "2.8.0",
-  "description": "Template for creating Distill articles.",
+  "description": "Template for Parallax research articles, adapted from the Distill template.",
   "main": "dist/template.v2.js",
   "bin": {
-    "distill-render": "./bin/render.js"
+    "distill-render": "./bin/render.js",
+    "plx-article": "./bin/plx-article.js"
   },
-  "author": "Shan Carter",
-  "homepage": "https://github.com/distillpub/distill-template#readme",
+  "author": "Parallax (adapted from the Distill template by Shan Carter and contributors)",
+  "homepage": "https://github.com/parallx-ai/article-template#readme",
   "bugs": {
-    "url": "https://github.com/distillpub/distill-template/issues"
+    "url": "https://github.com/parallx-ai/article-template/issues"
   },
   "scripts": {
     "dev": "rollup -c rollup.config.dev.js -w",
     "serve": "http-server",
     "test": "mocha",
     "lint": "eslint",
-    "build": "rollup -c rollup.config.prod.js",
-    "prepare": "npm run build"
+    "build": "rollup -c rollup.config.prod.js && node bin/build-figures.js",
+    "prepare": "npm run build",
+    "build:figures": "node bin/build-figures.js",
+    "article": "node bin/plx-article.js",
+    "starter": "cd latex/starter && rm -f ../../dist/parallax-overleaf-starter.zip && mkdir -p ../../dist && zip -qr ../../dist/parallax-overleaf-starter.zip . -x 'main.pdf' '*.aux' '*.log' '*.out' '*.bbl' '*.blg' '*.fls' '*.fdb_latexmk' '*.synctex.gz'"
   },
   "repository": {
-    "url": "git+https://github.com/distillpub/distill-template.git",
+    "url": "git+https://github.com/parallx-ai/article-template.git",
     "type": "git"
   },
   "devDependencies": {
@@ -28,18 +32,19 @@
     "@rollup/plugin-babel": "^5.0.0",
     "bibtex-parse-js": "^0.0.23",
     "chai": "^3.5.0",
+    "esbuild": "^0.28.2",
     "eslint": "^4.19.1",
     "eslint-config-google": "^0.9.1",
     "js-yaml": "^3.13.1",
     "jsdom": "11.3.0",
     "jsdom-global": "3.0.2",
+    "katex": "^0.16.47",
     "marked": "^0.8.2",
     "mocha": "^5.2.0",
     "prismjs": "^1.20.0",
     "rollup": "^2.7.3",
     "rollup-plugin-commonjs": "^10.1.0",
     "rollup-plugin-copy": "^0.2.3",
-    "rollup-plugin-grapher": "^0.2.0",
     "rollup-plugin-gzip": "^1.4.0",
     "rollup-plugin-node-resolve": "^2.0.0",
     "rollup-plugin-serve": "^1.0.1",
@@ -53,14 +58,15 @@
     "@webcomponents/webcomponentsjs": "^1.3.3",
     "assert": "^1.5.0",
     "commander": "^2.20.3",
+    "d3": "^7.9.2",
     "d3-array": "^2.4.0",
     "d3-drag": "^1.2.5",
     "d3-scale": "^3.2.1",
     "d3-selection": "^1.4.1",
     "d3-time-format": "^2.2.3",
     "escape-html": "^1.0.3",
+    "hyparquet": "^1.33.1",
     "intersection-observer": "^0.4.3",
-    "jsdom-wc": "^11.0.0-alpha-1",
-    "katex": "^0.8.3"
+    "jsdom-wc": "^11.0.0-alpha-1"
   }
 }

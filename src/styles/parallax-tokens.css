@@ -1,0 +1,100 @@
+/*
+ * Parallax design tokens.
+ *
+ * Mirrors the tokens of www.parallx.ai (src/styles/global.css in
+ * parallx-ai/parallx-ai.github.io), namespaced with --plx- so they cannot
+ * collide with an article's own CSS. Article authors can use them too, e.g.
+ * `fill: var(--plx-gold)` in a figure. Articles use the light theme only.
+ */
+
+:root {
+  color-scheme: light;
+
+  /* Surfaces */
+  --plx-cream: #f4f1ea;
+  /* Articles sit on white; the beige (--plx-cream) marks the site's menu
+     bar. Anything drawn "on the page" uses --plx-page. */
+  --plx-page: #ffffff;
+  --plx-paper: #eef1ed;
+  --plx-paper-2: #e5e9e4;
+  --plx-white: #fff;
+
+  /* Ink */
+  --plx-ink: #111411;
+  --plx-ink-1: #303631;
+  --plx-ink-2: #606a63;
+  --plx-ink-3: #88918b; /* decorative only: 2.9:1 on cream */
+
+  /* Rules */
+  --plx-rule: #cfd6d0;
+  --plx-rule-soft: #e1e6e1;
+
+  /* Accent */
+  --plx-gold: #c89a2a;
+  --plx-gold-deep: #a37f1f;
+  --plx-gold-soft: #e8c97a;
+  --plx-gold-button: #ba8e25;
+  --plx-gold-dotted: #b28c44;
+  /* Gold for small text (links, citation and footnote marks). It is the
+     site's gold-deep darkened in OKLCH to reach 4.7:1 on cream; #a37f1f
+     itself only reaches 3.3:1, below WCAG AA for body text. */
+  --plx-gold-ink: #896600;
+
+  /* Code blocks: a dark panel in the footer's ink, with the plxviz palette
+     lightened for it (each 6.5:1 or more). Inline code stays on paper. */
+  /* Tables: the best result and the second best (\best, \secondbest), the
+     band of a section row and the tint of the row under the pointer. */
+  --plx-best: color-mix(in srgb, var(--plx-gold-soft) 75%, var(--plx-page));
+  --plx-secondbest: color-mix(in srgb, var(--plx-gold-soft) 32%, var(--plx-page));
+  --plx-table-section: color-mix(in srgb, var(--plx-ink) 5%, var(--plx-page));
+  --plx-table-hover: color-mix(in srgb, var(--plx-ink) 3%, transparent);
+  --plx-table-hover-solid: color-mix(in srgb, var(--plx-ink) 3%, var(--plx-page));
+
+  /* Code blocks: a light gold panel, as in the PDF. */
+  --plx-code-bg: #fbf6e9;
+  --plx-code-border: #e9ddbc;
+  --plx-code-text: #111411;
+  --plx-code-comment: #606a63;
+  --plx-code-keyword: #896600;
+  --plx-code-string: #303631;
+  --plx-code-number: #111411;
+  --plx-code-function: #111411;
+  --plx-code-tag: #8f4a2e;
+  --plx-code-punctuation: #606a63;
+
+  /* Quotations and callouts: a light gold panel, as pale as code's. */
+  --plx-gold-tint: #fbf5e7;
+
+  /* Cards: the research cards of parallx.ai, on warm paper with a gold
+     hairline that deepens on hover. */
+  --plx-card: #fbf8f0;
+  --plx-card-figure: #eee8da;
+  --plx-chip-model: #e2ebf4;
+  --plx-card-border: #c6b99b80;
+  --plx-card-border-hover: #b48c42;
+
+  /* Type. Display type is the bookish system-serif stack of parallx.ai, with
+     Palatino clones ahead of Georgia so Linux and Android get the same feel. */
+  --plx-font-display: "Iowan Old Style", "Palatino Linotype", "Book Antiqua", Palatino, "TeX Gyre Pagella", P052, "URW Palladio L", Georgia, serif;
+  --plx-font-body: "Inter", ui-sans-serif, system-ui, -apple-system, "Segoe UI", "Helvetica Neue", Arial, sans-serif;
+  /* The running text of an article: STIX Two Text, self-hosted. */
+  --plx-font-text: "STIX Two Text", Georgia, "Times New Roman", serif;
+  --plx-font-mono: ui-monospace, "SF Mono", Menlo, Consolas, "Liberation Mono", monospace;
+
+  /* Layout */
+  --plx-nav-height: 76px;
+  /* The text column keeps this width until the window is too narrow for it
+     and its padding; only then does it narrow (styles-layout.css). */
+  --plx-text-width: 650px;
+  /* Room on each side of the text for wider figures: twice this, each side,
+     for figures across the page (shrinks first when space runs short). */
+  --plx-outset: 92px;
+  /* The least space between the text and the edge of the window. */
+  --plx-pad: 16px;
+}
+
+@media (min-width: 600px) {
+  :root {
+    --plx-pad: 24px;
+  }
+}

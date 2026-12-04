@@ -1,4 +1,5 @@
 // Copyright 2018 The Distill Template Authors
+// Modifications copyright 2026 Parallax: appendix typography and colours.
 //
 // Licensed under the Apache License, Version 2.0 (the "License");
 // you may not use this file except in compliance with the License.
@@ -19,46 +20,83 @@ const T = Template('d-appendix', `
 
 d-appendix {
   contain: layout style;
-  font-size: 0.8em;
-  line-height: 1.7em;
-  margin-top: 60px;
+  font-family: var(--plx-font-text);
+  font-size: 15px;
+  line-height: 1.6;
+  margin-top: 64px;
   margin-bottom: 0;
-  border-top: 1px solid rgba(0, 0, 0, 0.1);
-  color: rgba(0,0,0,0.5);
-  padding-top: 60px;
-  padding-bottom: 48px;
+  border-top: 1px solid var(--plx-rule-soft);
+  color: var(--plx-ink-2);
+  padding-top: 56px;
+  padding-bottom: 72px;
 }
 
 d-appendix h3 {
-  grid-column: page-start / text-start;
-  font-size: 15px;
-  font-weight: 500;
-  margin-top: 1em;
+  grid-column: text;
+  font-family: var(--plx-font-display);
+  font-size: 18px;
+  font-weight: 600;
+  line-height: 1.3;
+  letter-spacing: -0.015em;
+  margin-top: 2rem;
   margin-bottom: 0;
-  color: rgba(0,0,0,0.65);
+  color: var(--plx-ink);
 }
 
 d-appendix h3 + * {
-  margin-top: 1em;
+  margin-top: 0.6rem;
 }
 
-d-appendix ol {
-  padding: 0 0 0 15px;
-}
-
-@media (min-width: 768px) {
-  d-appendix ol {
-    padding: 0 0 0 30px;
-    margin-left: -30px;
+/* On wide screens headings sit in the left margin, level with their text. */
+@media (min-width: 1000px) {
+  d-appendix h3 {
+    grid-column: page-start / text-start;
+    margin-top: 1.75rem;
   }
+
+  d-appendix h3 + * {
+    margin-top: 1.75rem;
+  }
+}
+
+/* Numbers start on the text edge, like the rest of the appendix, and the
+   item text hangs at a fixed indent after them. */
+d-appendix ol {
+  list-style: none;
+  counter-reset: plx-item;
+  padding: 0;
+  margin-left: 0;
+}
+
+d-appendix ol > li {
+  counter-increment: plx-item;
+  position: relative;
+  padding-left: 2em;
+}
+
+d-appendix ol > li::before {
+  content: counter(plx-item) ".";
+  position: absolute;
+  left: 0;
+  color: var(--plx-ink-2);
+  font-variant-numeric: tabular-nums;
 }
 
 d-appendix li {
   margin-bottom: 1em;
 }
 
+/* Gold links, underlined only while pointed at, as in the article. */
 d-appendix a {
-  color: rgba(0, 0, 0, 0.6);
+  color: var(--plx-gold-ink);
+  text-decoration: none;
+  border-bottom: 1px solid transparent;
+  transition: color 0.15s, border-color 0.15s;
+}
+
+d-appendix a:hover {
+  color: var(--plx-ink);
+  border-bottom-color: var(--plx-ink);
 }
 
 d-appendix > * {

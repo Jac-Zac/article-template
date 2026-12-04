@@ -1,5 +1,7 @@
 /*
  * Copyright 2018 The Distill Template Authors
+ * Modifications copyright 2026 Parallax: one grid with a text column of
+ * fixed width, and aside typography.
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -44,80 +46,33 @@ d-citation-list,
 distill-footer {
   display: grid;
   justify-items: stretch;
-  grid-template-columns: [screen-start] 8px [page-start kicker-start text-start gutter-start middle-start] 1fr 1fr 1fr 1fr 1fr 1fr 1fr 1fr [text-end page-end gutter-end kicker-end middle-end] 8px [screen-end];
-  grid-column-gap: 8px;
+  /* One template at every width. The text column is as wide as
+     --plx-text-width allows, leaving --plx-pad on each side; whatever space
+     is left goes first to the outset columns (up to --plx-outset each), which
+     wider figures span, and then to the outer margins. So the text narrows
+     only on small screens, and the margins shrink before it does. */
+  grid-template-columns:
+    [screen-start] minmax(var(--plx-pad), 1fr)
+    [page-start kicker-start] minmax(0, var(--plx-outset))
+    [middle-start] minmax(0, var(--plx-outset))
+    [text-start kicker-end] min(var(--plx-text-width), 100% - 2 * var(--plx-pad))
+    [text-end gutter-start] minmax(0, var(--plx-outset))
+    [middle-end] minmax(0, var(--plx-outset))
+    [page-end gutter-end] minmax(var(--plx-pad), 1fr)
+    [screen-end];
+  grid-column-gap: 0;
 }
 
 .grid {
   display: grid;
-  grid-column-gap: 8px;
-}
-
-@media(min-width: 768px) {
-  .base-grid,
-  distill-header,
-  d-title,
-  d-abstract,
-  d-article,
-  d-appendix,
-  distill-appendix,
-  d-byline,
-  d-footnote-list,
-  d-citation-list,
-  distill-footer {
-    grid-template-columns: [screen-start] 1fr [page-start kicker-start middle-start text-start] 45px 45px 45px 45px 45px 45px 45px 45px [ kicker-end text-end gutter-start] 45px [middle-end] 45px [page-end gutter-end] 1fr [screen-end];
-    grid-column-gap: 16px;
-  }
-
-  .grid {
-    grid-column-gap: 16px;
-  }
-}
-
-@media(min-width: 1000px) {
-  .base-grid,
-  distill-header,
-  d-title,
-  d-abstract,
-  d-article,
-  d-appendix,
-  distill-appendix,
-  d-byline,
-  d-footnote-list,
-  d-citation-list,
-  distill-footer {
-    grid-template-columns: [screen-start] 1fr [page-start kicker-start] 50px [middle-start] 50px [text-start kicker-end] 50px 50px 50px 50px 50px 50px 50px 50px [text-end gutter-start] 50px [middle-end] 50px [page-end gutter-end] 1fr [screen-end];
-    grid-column-gap: 16px;
-  }
-
-  .grid {
-    grid-column-gap: 16px;
-  }
+  grid-column-gap: 16px;
 }
 
 @media(min-width: 1180px) {
-  .base-grid,
-  distill-header,
-  d-title,
-  d-abstract,
-  d-article,
-  d-appendix,
-  distill-appendix,
-  d-byline,
-  d-footnote-list,
-  d-citation-list,
-  distill-footer {
-    grid-template-columns: [screen-start] 1fr [page-start kicker-start] 60px [middle-start] 60px [text-start kicker-end] 60px 60px 60px 60px 60px 60px 60px 60px [text-end gutter-start] 60px [middle-end] 60px [page-end gutter-end] 1fr [screen-end];
-    grid-column-gap: 32px;
-  }
-
   .grid {
     grid-column-gap: 32px;
   }
 }
-
-
-
 
 .base-grid {
   grid-column: screen;
@@ -162,7 +117,7 @@ d-figure {
 .l-screen-inset {
   grid-column: screen;
   padding-left: 16px;
-  padding-left: 16px;
+  padding-right: 16px;
 }
 
 
@@ -170,12 +125,26 @@ d-figure {
 
 d-article aside {
   grid-column: gutter;
-  font-size: 12px;
-  line-height: 1.6em;
-  color: rgba(0, 0, 0, 0.6)
+  box-sizing: border-box;
+  padding-left: 24px;
+  font-family: var(--plx-font-body);
+  font-size: 13px;
+  line-height: 1.55;
+  letter-spacing: 0;
+  color: var(--plx-ink-2);
 }
 
-@media(min-width: 768px) {
+/* The gutter is wide enough for asides from 1100px; below that they go in
+   the text column, kept apart from the text around them. */
+@media(max-width: 1099px) {
+  d-article aside {
+    grid-column: text;
+    padding-left: 0;
+    margin-bottom: 1.15em;
+  }
+}
+
+@media(min-width: 1100px) {
   aside {
     grid-column: gutter;
   }
