@@ -103,6 +103,12 @@ sub {
   top: 0.4em;
 }
 
+/* One bold weight throughout: semibold. */
+b,
+strong {
+  font-weight: 600;
+}
+
 /* Small labels. `.eyebrow` is the gold label the website sets above article
    titles; `.kicker` and `.marker` are the Distill equivalents. */
 

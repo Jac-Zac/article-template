@@ -80,7 +80,7 @@ d-byline .name {
 
 d-byline sup {
   margin-left: 0.1em;
-  font-size: 0.72em;
+  font-size: 0.75em;
   font-weight: 600;
   line-height: 0;
   color: var(--plx-gold-ink);
@@ -115,7 +115,8 @@ d-byline .byline-affiliations sup {
 
 d-byline .byline-notes {
   grid-column: 1 / -1;
-  font-size: 12.5px;
+  font-family: var(--plx-font-text);
+  font-size: 13px;
   line-height: 1.5;
   color: var(--plx-ink-2);
 }

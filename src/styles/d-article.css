@@ -197,7 +197,7 @@ d-article p {
 
 d-article strong,
 d-article b {
-  font-weight: 700;
+  font-weight: 600;
   color: var(--plx-ink);
 }
 
@@ -297,8 +297,10 @@ d-article span.equation-mimic {
 
 /* Code outside <d-code> */
 
-/* Inline code (\texttt) is set as a chip, on a pale gold ground. */
-d-article code {
+/* Inline code (\texttt) is set as a chip, on a pale gold ground, in the
+   article and in the closing sections. */
+d-article code,
+d-appendix code {
   font-family: var(--plx-font-mono);
   font-size: 0.8em;
   letter-spacing: 0;
@@ -610,23 +612,26 @@ d-article .plx-callout > :last-child {
 d-article .plx-callout .plx-callout__title {
   margin-bottom: 0.25rem;
   font-size: 1em;
-  font-weight: 700;
+  font-weight: 600;
   color: var(--plx-ink);
   text-wrap: balance;
 }
 
-d-article code.plx-chip {
+d-article code.plx-chip,
+d-appendix code.plx-chip {
   padding: 0.08em 0.4em;
   border-radius: 4px;
   color: var(--plx-ink);
 }
 
 /* Model chips in pale blue, dataset chips in grey. */
-d-article code.plx-chip--model {
+d-article code.plx-chip--model,
+d-appendix code.plx-chip--model {
   background: var(--plx-chip-model);
 }
 
-d-article code.plx-chip--dataset {
+d-article code.plx-chip--dataset,
+d-appendix code.plx-chip--dataset {
   background: var(--plx-paper-2);
 }
 
@@ -893,7 +898,7 @@ d-article > .plx-sidenotes {
     margin-right: 0.4em;
     color: var(--plx-gold-ink);
     font-family: var(--plx-font-body);
-    font-size: 0.85em;
+    font-size: 11px;
     font-weight: 600;
     font-variant-numeric: tabular-nums;
   }

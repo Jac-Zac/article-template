@@ -29,11 +29,16 @@ const T = Template(
   color: var(--plx-gold-ink);
 }
 
+strong,
+b {
+  font-weight: 600;
+}
+
 .citation-number {
   cursor: default;
   white-space: nowrap;
   font-family: var(--plx-font-body);
-  font-size: 72%;
+  font-size: 75%;
   font-weight: 600;
   font-variant-numeric: tabular-nums;
   letter-spacing: 0;
@@ -44,13 +49,6 @@ const T = Template(
   position: relative;
   top: -2px;
   margin: 0 2px;
-}
-
-figcaption .citation-number {
-  font-size: 11px;
-  font-weight: normal;
-  top: -2px;
-  line-height: 1em;
 }
 
 ul {
