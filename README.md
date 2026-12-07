@@ -34,6 +34,15 @@ An article is written once, in LaTeX on Overleaf, and becomes both a PDF (for ar
    ```
 
    The build checks every formula, citation, reference and figure, and names any LaTeX it cannot convert (TikZ, say). Errors fail the build, but the page is still written so that you can look at it.
+
+   For live preview, run `npm ci` once with Node.js 18.3 or newer and start the viewer.
+
+   ```bash
+   npm run preview -- path/to/research/my-article --open
+   ```
+
+   The preview rebuilds on local saves and shows the last successful build. To preview the text from Overleaf, set `overleaf` in `article.json` to the project ID and configure [Git authentication](https://docs.overleaf.com/integrations-and-add-ons/git-integration-and-github-synchronization/git-integration/git-integration-authentication-tokens) with a credential helper. Use `--source <folder>` to preview a local copy. Refresh `source/` before publishing.
+
 5. **Publish.** Submit the Overleaf project to arXiv for the PDF. Publish the built folder at `parallx.ai/research/<slug>/`, with this template's `dist/` served at `/template/` (the default `--template-base`).
 
 To change the article later, edit it in Overleaf, replace `source/` with a fresh download and build again. Web-only content (figure versions, data, `head.html`) is edited in the web folder.

@@ -21,7 +21,8 @@
     "prepare": "npm run build",
     "build:figures": "node bin/build-figures.js",
     "article": "node bin/plx-article.js",
-    "starter": "cd latex/starter && rm -f ../../dist/parallax-overleaf-starter.zip && mkdir -p ../../dist && zip -qr ../../dist/parallax-overleaf-starter.zip . -x 'main.pdf' '*.aux' '*.log' '*.out' '*.bbl' '*.blg' '*.fls' '*.fdb_latexmk' '*.synctex.gz'"
+    "starter": "cd latex/starter && rm -f ../../dist/parallax-overleaf-starter.zip && mkdir -p ../../dist && zip -qr ../../dist/parallax-overleaf-starter.zip . -x 'main.pdf' '*.aux' '*.log' '*.out' '*.bbl' '*.blg' '*.fls' '*.fdb_latexmk' '*.synctex.gz'",
+    "preview": "node bin/preview.js"
   },
   "repository": {
     "url": "git+https://github.com/parallx-ai/article-template.git",
@@ -32,6 +33,7 @@
     "@rollup/plugin-babel": "^5.0.0",
     "bibtex-parse-js": "^0.0.23",
     "chai": "^3.5.0",
+    "chokidar-v4": "npm:chokidar@4.0.3",
     "esbuild": "^0.28.2",
     "eslint": "^4.19.1",
     "eslint-config-google": "^0.9.1",
@@ -41,6 +43,7 @@
     "katex": "^0.16.47",
     "marked": "^0.8.2",
     "mocha": "^5.2.0",
+    "opener": "1.4.3",
     "prismjs": "^1.20.0",
     "rollup": "^2.7.3",
     "rollup-plugin-commonjs": "^10.1.0",
@@ -51,6 +54,7 @@
     "rollup-plugin-string": "^2.0.2",
     "rollup-plugin-uglify": "^1.0.1",
     "rollup-watch": "^4.3.1",
+    "serve-static": "2.2.1",
     "should": "^13.2.3",
     "source-map-support": "^0.5.19"
   },
