@@ -26,7 +26,7 @@ An article is written once, in LaTeX on Overleaf, and becomes both a PDF (for ar
 
    Fill `source/` from Overleaf (*Menu → Download → Source*, unzipped) or with Overleaf's Git integration.
 3. **Add web versions of figures** where the web can do better than the PDF. For `\includegraphics{figures/probe}`, a `figures/probe.html` fragment (drawn with [`figures.v1.js`](#interactive-figures)) or a `figures/probe.png` in the web folder replaces the PDF's image on the page. Figures without one use the project's image.
-4. **Build and preview.** From a checkout of this repository, with [Pandoc](https://pandoc.org) 3.9 and Poppler (`pdftocairo`) installed:
+4. **Build and preview.** From a checkout of this repository, with [Pandoc](https://pandoc.org) (tested with 3.9 and 3.14) and Poppler (`pdftocairo`) installed:
 
    ```bash
    npm run article -- build path/to/research/<slug> --out dist/<slug> --template-base ../
