@@ -575,6 +575,15 @@ filter = {
     return el
   end,
 
+  Table = function(el)
+    -- Since Pandoc 3.10 a LaTeX table label is on the table itself.
+    -- Restore the enclosing Div used by the layout and HTML passes.
+    if el.identifier == '' then return nil end
+    local id = el.identifier
+    el.identifier = ''
+    return pandoc.Div({ el }, pandoc.Attr(id))
+  end,
+
   Header = function(el)
     el.level = el.level + 1
     local title = header_title(el)
